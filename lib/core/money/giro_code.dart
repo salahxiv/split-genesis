@@ -2,11 +2,33 @@ import 'dart:convert';
 
 /// Account numbers and the QR code European banking apps read (EPC069-12).
 class GiroCode {
-  /// Removes spaces and checks length and check digits. Null if not valid.
+  /// The countries of the European Economic Area and how long their account
+  /// numbers are. For others the code would need the BIC of the bank, too.
+  static const _lengths = {
+    'AT': 20, 'BE': 16, 'BG': 22, 'CY': 28, 'CZ': 24, 'DE': 22, 'DK': 18, //
+    'EE': 20, 'ES': 24, 'FI': 18, 'FR': 27, 'GR': 27, 'HR': 21, 'HU': 28, //
+    'IE': 22, 'IS': 26, 'IT': 27, 'LI': 21, 'LT': 20, 'LU': 20, 'LV': 21, //
+    'MT': 31, 'NL': 18, 'NO': 15, 'PL': 28, 'PT': 25, 'RO': 24, 'SE': 24, //
+    'SI': 19, 'SK': 24,
+  };
+
+  static String _compact(String text) =>
+      text.replaceAll(RegExp(r'\s'), '').toUpperCase();
+
+  /// Whether this belongs to a country the code does not work with.
+  static bool isOutside(String text) {
+    final country = RegExp(r'^[A-Z]{2}(?=\d{2})').stringMatch(_compact(text));
+    return country != null && !_lengths.containsKey(country);
+  }
+
+  /// Removes spaces and checks country, length and check digits. Null if not
+  /// valid.
   static String? normalizeIban(String text) {
-    final iban = text.replaceAll(RegExp(r'\s'), '').toUpperCase();
-    if (!RegExp(r'^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$').hasMatch(iban)) return null;
-    if (iban.startsWith('DE') && iban.length != 22) return null;
+    final iban = _compact(text);
+    if (!RegExp(r'^[A-Z]{2}\d{2}[A-Z0-9]+$').hasMatch(iban)) return null;
+    if (iban.length != _lengths[iban.substring(0, 2)]) return null;
+    if (iban.startsWith('DE') && !RegExp(r'^DE\d+$').hasMatch(iban))
+      return null;
     var rest = 0;
     for (final c in (iban.substring(4) + iban.substring(0, 4)).codeUnits) {
       final value = c < 58 ? c - 48 : c - 55;
@@ -33,10 +55,11 @@ class GiroCode {
     if (cents < 1 || cents > 99999999999) return null;
     final amount =
         '${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}';
-    final content = [
-      'BCD', '002', '1', 'SCT', '', receiver, account, 'EUR$amount', '', '',
-      _line(purpose, 140), //
-    ].join('\n');
+    final content =
+        [
+          'BCD', '002', '1', 'SCT', '', receiver, account, 'EUR$amount', '', '',
+          _line(purpose, 140), //
+        ].join('\n').trimRight(); // The last line must not be empty.
     return utf8.encode(content).length <= 331 ? content : null;
   }
 

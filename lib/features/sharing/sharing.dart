@@ -2,7 +2,6 @@ import '../../data/store.dart';
 import '../../sync/cloud.dart';
 import '../../sync/sync_runner.dart';
 import '../../sync/sync_server.dart';
-import '../groups/group_copy.dart';
 
 /// Everything that involves other devices. Every method needs a network and
 /// throws [SyncUnavailable] without one.
@@ -47,11 +46,15 @@ class Sharing {
     await store.setMyMember(groupId, memberId);
   }
 
-  /// Own changes are sent first, so nobody misses them.
-  Future<void> leave(String groupId) async {
-    final group = await store.group(groupId);
-    if (group?.syncState == GroupSyncState.on) {
-      await runner.engine.sync(groupId);
+  /// Own changes are sent first, so nobody misses them. Returns how many did
+  /// not get through: then the group stays, unless [evenIfUnsent] is set.
+  Future<int> leave(String groupId, {bool evenIfUnsent = false}) async {
+    Future<bool> hasAccess() async =>
+        (await store.group(groupId))?.syncState == GroupSyncState.on;
+    if (await hasAccess()) await runner.engine.sync(groupId);
+    final unsent = await store.unsentCount(groupId);
+    if (unsent > 0 && !evenIfUnsent) return unsent;
+    if (await hasAccess()) {
       try {
         await cloud.leaveGroup(groupId);
       } on SyncAccessDenied {
@@ -59,6 +62,7 @@ class Sharing {
       }
     }
     await store.forgetGroup(groupId);
+    return 0;
   }
 
   Future<void> deleteForEverybody(String groupId) async {
@@ -115,6 +119,10 @@ class Sharing {
   /// Deletes the account on the server. The groups stay on this device as own
   /// copies.
   Future<void> deleteAccount() async {
+    // Without its key the phone cannot delete anything there any more.
+    if (!cloud.isSignedIn && await store.hasSharedGroups()) {
+      throw const SyncSignedOut();
+    }
     await cloud.deleteAccount();
     await continueWithoutServer();
   }
@@ -124,7 +132,7 @@ class Sharing {
   Future<void> continueWithoutServer() async {
     for (final g in await store.groups()) {
       if (g.syncState == GroupSyncState.on) {
-        await continueAsCopy(store, g.id);
+        await store.continueAsCopy(g.id);
       }
     }
   }

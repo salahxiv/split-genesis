@@ -21,6 +21,12 @@ class FakeCloud implements Cloud {
   /// What the code `ABCD-EFGH-JKMN` opens.
   String? invitedTo;
 
+  /// Names behind other codes, for the preview only.
+  final otherInvites = <String, String>{};
+
+  /// Holds back the answer to a preview until the test lets it go.
+  Future<void> Function(String code)? duringPreview;
+
   /// Every call fails like without a network, or like without a session.
   SyncUnavailable? problem;
 
@@ -56,7 +62,7 @@ class FakeCloud implements Cloud {
   );
 
   @override
-  bool get isSignedIn => true;
+  bool isSignedIn = true;
 
   @override
   Future<void> createGroup(String groupId, String? myMemberId) => _answer(
@@ -85,22 +91,27 @@ class FakeCloud implements Cloud {
       _answer('revokeInvite', null);
 
   @override
-  Future<InvitePreview> previewInvite(String code) => _answer(
-    'previewInvite',
-    code == 'ABCDEFGHJKMN' && invitedTo != null
-        ? const InvitePreview(
-          CodeStatus.ok,
-          groupName: 'Rom 2026',
-          memberCount: 3,
-        )
-        : const InvitePreview(CodeStatus.expired),
-  );
+  Future<InvitePreview> previewInvite(String code) async {
+    await duringPreview?.call(code);
+    final name =
+        code == 'ABCDEFGHJKMN' && invitedTo != null
+            ? 'Rom 2026'
+            : otherInvites[code];
+    return _answer(
+      'previewInvite',
+      name == null
+          ? const InvitePreview(CodeStatus.expired)
+          : InvitePreview(CodeStatus.ok, groupName: name, memberCount: 3),
+    );
+  }
 
   @override
   Future<(CodeStatus, String?)> redeemInvite(String code) async {
-    await _answer('redeemInvite', null);
-    if (invitedTo case final id?) await _net.addAccess(id, _me);
-    return (CodeStatus.ok, invitedTo);
+    await _answer('redeemInvite $code', null);
+    final id = code == 'ABCDEFGHJKMN' ? invitedTo : null;
+    if (id == null) return (CodeStatus.invalid, null);
+    await _net.addAccess(id, _me);
+    return (CodeStatus.ok, id);
   }
 
   @override

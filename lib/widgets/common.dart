@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../app/context.dart';
+import 'one_at_a_time.dart';
 
 /// The big sentence at the top of a screen.
 class Lead extends StatelessWidget {
@@ -62,7 +65,7 @@ class Marked extends StatelessWidget {
   const Marked(this.text, {super.key, this.actions = const []});
 
   final String text;
-  final List<(String, VoidCallback)> actions;
+  final List<(String, FutureOr<void> Function())> actions;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -83,22 +86,25 @@ class Marked extends StatelessWidget {
           ),
         ),
         if (actions.isNotEmpty)
-          Wrap(
-            spacing: 18,
-            children: [
-              for (final (label, onTap) in actions)
-                TextButton(
-                  onPressed: onTap,
-                  style: TextButton.styleFrom(
-                    foregroundColor: context.colors.onMark,
-                    padding: EdgeInsets.zero,
-                    textStyle: context.text.labelLarge?.copyWith(
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                  child: Text(label),
+          OneAtATime(
+            builder:
+                (context, run) => Wrap(
+                  spacing: 18,
+                  children: [
+                    for (final (label, onTap) in actions)
+                      TextButton(
+                        onPressed: () => run(onTap),
+                        style: TextButton.styleFrom(
+                          foregroundColor: context.colors.onMark,
+                          padding: EdgeInsets.zero,
+                          textStyle: context.text.labelLarge?.copyWith(
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                        child: Text(label),
+                      ),
+                  ],
                 ),
-            ],
           ),
       ],
     ),
@@ -346,5 +352,35 @@ class LoadError extends StatelessWidget {
       context.l10n.loadError,
       actions: [(context.l10n.tryAgain, onRetry)],
     ),
+  );
+}
+
+/// One of several to choose from. The chosen one shows a check mark in place of
+/// its symbol: drawn on top of it, nobody could make it out.
+class IconChip extends StatelessWidget {
+  const IconChip({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) => ChoiceChip(
+    avatar: Icon(
+      selected ? Icons.check : icon,
+      size: 18,
+      color: context.colors.pen,
+    ),
+    showCheckmark: false,
+    label: Text(label),
+    selected: selected,
+    onSelected: (_) => onSelected(),
   );
 }

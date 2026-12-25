@@ -22,6 +22,7 @@
   "cancel": "Cancel",
   "catAccommodation": "Accommodation",
   "catDrinks": "Drinks",
+  "category": "Category",
   "catEntertainment": "Entertainment",
   "catFood": "Food",
   "catGeneral": "General",
@@ -34,7 +35,6 @@
   "catTransport": "Transport",
   "catTravel": "Travel",
   "catUtilities": "Rent and utilities",
-  "category": "Category",
   "choose": "Choose",
   "close": "Close",
   "closeSearch": "Close search",
@@ -67,7 +67,6 @@
     }
   },
   "continueAsCopy": "Continue as my own copy",
-  "copiesBody": "All shared groups go on as copies that only exist on this phone. Changes of the others no longer arrive here.",
   "converted": "about {amount}, {rate}",
   "@converted": {
     "placeholders": {
@@ -80,6 +79,7 @@
     }
   },
   "copied": "Copied",
+  "copiesBody": "All shared groups go on as copies that only exist on this phone. Changes of the others no longer arrive here.",
   "copy": "Copy",
   "copyIban": "Copy IBAN",
   "createFirstGroup": "Create first group",
@@ -112,12 +112,12 @@
   "deleteAccount": "Delete my data on the server",
   "deleteAccountBody": "You leave all shared groups. Groups without anybody else are deleted on the server. In groups with others your entries stay, because their balances depend on them. On this device everything is kept as your own copy.",
   "deleteAccountHint": "Ends your access to all shared groups",
+  "deleted": "Deleted",
   "deleteDigit": "Delete last digit",
   "deleteForAll": "Delete group for everybody",
   "deleteForAllHint": "The group is deleted on the server and nobody can edit it together any more. Every device keeps its last state.",
   "deleteGroup": "Delete group",
   "deleteHint": "The group exists only on this device. It cannot be brought back. Export it first if you still need the numbers.",
-  "deleted": "Deleted",
   "discard": "Discard",
   "discardBody": "What you entered has not been saved.",
   "discardTitle": "Discard changes?",
@@ -170,6 +170,7 @@
   "exportTitle": "Export",
   "fetchRates": "Get rates",
   "formerMember": "No longer in the group, but something is still open",
+  "formerSettled": "No longer in the group",
   "fromRepetition": "Created automatically from a repeating expense",
   "giroHint": "Let {name} scan this with a banking app. Receiver, amount and purpose are filled in.",
   "@giroHint": {
@@ -239,6 +240,7 @@
   },
   "ibanHint": "For the transfer QR code. Stays on this device.",
   "ibanInvalid": "This is not a valid IBAN. Check it for typos.",
+  "ibanOutside": "The QR code only works with an account in the European Economic Area.",
   "importFailed": "The data from the previous app version could not be taken over yet. It is still stored on this device.",
   "incomplete": "{count, plural, =1{One expense has nobody who paid or takes part. It does not count yet.} other{{count} expenses have nobody who paid or takes part. They do not count yet.}}",
   "@incomplete": {
@@ -249,6 +251,14 @@
     }
   },
   "invite": "Invite",
+  "invitedBy": "invited by {name}",
+  "@invitedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "inviteHint": "Whoever has the invitation can see and edit everything in this group.",
   "inviteHintFirst": "So far this group exists only on this device. With the first invitation it is also stored on the server, so that everybody sees the same. Whoever has the invitation can see and edit everything in it.",
   "inviteMessage": "Join “{group}” in Split Genesis: {link}\n\nOr open the app, tap “Join” and enter this code: {code}",
@@ -267,14 +277,6 @@
   },
   "inviteReady": "The invitation is ready",
   "inviteScanHint": "Let the others scan the code or send it to them.",
-  "invitedBy": "invited by {name}",
-  "@invitedBy": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "inviteTitle": "Invite others to “{group}”",
   "@inviteTitle": {
     "placeholders": {
@@ -328,6 +330,14 @@
   "leaveGroup": "Leave group",
   "leaveHint": "The group disappears from this device. Your entries stay for the others.",
   "leaveOpenBalance": "You are not settled yet.",
+  "leaveUnsent": "{count, plural, =1{One of your changes has not reached the others. It is lost when you leave.} other{{count} of your changes have not reached the others. They are lost when you leave.}}",
+  "@leaveUnsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "lessFor": "Less for {name}",
   "@lessFor": {
     "placeholders": {
@@ -356,7 +366,6 @@
   "loadError": "This could not be loaded.",
   "loading": "Loading …",
   "markPaid": "Mark as paid",
-  "meObject": "me",
   "memberGets": "{name} gets {amount}",
   "@memberGets": {
     "placeholders": {
@@ -388,6 +397,7 @@
     }
   },
   "membersTitle": "People",
+  "meObject": "me",
   "missing": "Missing",
   "missingRates": "{count, plural, =1{One entry has no exchange rate and does not count yet.} other{{count} entries have no exchange rate and do not count yet.}}",
   "@missingRates": {
@@ -427,24 +437,26 @@
   "newGroup": "New group",
   "next": "Next",
   "noAccess": "You no longer have access to this group.",
+  "nobodyPaid": "Nobody paid",
+  "nobodyTakesPart": "At least one person has to take part.",
   "noConnection": "No connection to the server. Try again later.",
   "noEntriesYet": "There are no entries yet.",
   "noExpenses": "Nothing entered yet. Start with the first expense.",
   "noGroups": "No groups yet",
   "noGroupsHint": "Create a group for a trip or your home, or join one with an invitation.",
   "noLongerShared": "You no longer have access to this group. The last state stays readable here.",
-  "nobodyPaid": "Nobody paid",
-  "nobodyTakesPart": "At least one person has to take part.",
-  "notANumber": "Not a number",
   "notAnInvite": "This is not an invitation to Split Genesis.",
+  "notANumber": "Not a number",
   "notChosenYet": "Has not chosen a name yet",
-  "notInTheList": "I am not in the list",
-  "notSentYet": "Not transferred yet",
   "note": "Note",
   "noteGet": "you get",
   "noteOwe": "you still pay",
   "noteSettled": "settled",
   "nothingFound": "Nothing found",
+  "notInTheList": "I am not in the list",
+  "notSaved": "This could not be saved. Check the free space of the phone and try again.",
+  "notSentYet": "Not transferred yet",
+  "offlineNever": "Not connected. This group has never been synced.",
   "offlineSince": "Not connected. State of {time}",
   "@offlineSince": {
     "placeholders": {
@@ -463,16 +475,16 @@
     }
   },
   "onlyMine": "Only mine",
+  "onlyOnePaid": "Only one person paid",
   "onlyOnThisDevice": "Only on this device",
   "onlyOnThisDeviceHint": "Nothing of it is on a server. Tap to share it or back it up.",
-  "onlyOnePaid": "Only one person paid",
   "openInvites": "Open invitations",
   "otherDetails": "other details",
   "otherPayment": "Enter another payment",
   "otherPeople": "other people take part",
   "otherSplit": "split differently",
-  "ownShare": "own share",
   "owner": "manages the group",
+  "ownShare": "own share",
   "paidBy": "paid by {names}",
   "@paidBy": {
     "placeholders": {
@@ -584,8 +596,8 @@
   "rateManual": "own rate",
   "rateMissing": "Rate is missing",
   "rateMissingLong": "The exchange rate is missing. Until then this does not count.",
-  "rateTooLarge": "With this rate the amount becomes impossibly large. Check the rate.",
   "rateNotFound": "No exchange rate found. You can enter it yourself or save without it and add it later.",
+  "rateTooLarge": "With this rate the amount becomes impossibly large. Check the rate.",
   "recovered": "{count, plural, =0{No further groups found} =1{One group is back} other{{count} groups are back}}",
   "@recovered": {
     "placeholders": {
@@ -626,8 +638,6 @@
     }
   },
   "remove": "Remove",
-  "removeFromGroup": "Remove from the group",
-  "removeHint": "Entries and balance stay",
   "removed": "{name} was removed",
   "@removed": {
     "placeholders": {
@@ -644,6 +654,8 @@
       }
     }
   },
+  "removeFromGroup": "Remove from the group",
+  "removeHint": "Entries and balance stay",
   "rename": "Change name",
   "repeat": "Repeat",
   "repeatHint": "The expense is entered again on every due date. You can pause it in the group settings.",
@@ -661,6 +673,7 @@
   },
   "reviewThis": "In the previous app version the parts of this expense did not add up to the amount. Check the split and save.",
   "revoke": "Withdraw",
+  "sameNameTwice": "several people use this name",
   "save": "Save",
   "saveAmount": "Save {amount}",
   "@saveAmount": {
@@ -687,12 +700,11 @@
   "settings": "Settings",
   "settleUp": "Settle up",
   "severalPaid": "Several people paid",
+  "sharedElsewhere": "This group was already shared from another device, and this one has no access to it. Ask for an invitation, or continue with your own copy.",
   "sharingUnavailable": "Sharing is not set up in this version",
   "sharingUnavailableHint": "Everything else works. The group stays on this device.",
   "show": "Show",
   "showGiroCode": "QR code for the transfer",
-  "sameNameTwice": "several people use this name",
-  "sharedElsewhere": "This group was already shared from another device, and this one has no access to it. Ask for an invitation, or continue with your own copy.",
   "signedOut": "This phone has lost its access to your shared groups. Nothing on it is gone. Enter your recovery code. Without one, go on with your own copies, and then let somebody invite you again.",
   "signedOutShort": "This phone has lost its access. Enter your recovery code first.",
   "since": "since {date}",
@@ -738,11 +750,11 @@
   "sumShare": "Own share",
   "syncing": "Updating …",
   "theGroup": "the group",
-  "theRepetition": "a repeating expense",
-  "theRest": "The rest",
   "themeDark": "Dark",
   "themeLight": "Light",
   "themeSystem": "Automatic",
+  "theRepetition": "a repeating expense",
+  "theRest": "The rest",
   "thisDevice": "this device",
   "titleField": "Title",
   "today": "Today",
@@ -792,9 +804,6 @@
       }
     }
   },
-  "useMine": "Use my version",
-  "useRecovery": "Use recovery code",
-  "useRecoveryHint": "Brings back the groups from your old phone",
   "usedOnOtherDevice": "Already used on another device",
   "usedTimes": "Used {uses} of {max} times",
   "@usedTimes": {
@@ -807,6 +816,9 @@
       }
     }
   },
+  "useMine": "Use my version",
+  "useRecovery": "Use recovery code",
+  "useRecoveryHint": "Brings back the groups from your old phone",
   "validUntil": "Valid until {date}",
   "@validUntil": {
     "placeholders": {
@@ -885,7 +897,6 @@
       }
     }
   },
-  "youSettled": "You are settled",
   "yourIban": "Your IBAN",
   "yourName": "Your name",
   "yourShare": "Your share {amount}",
@@ -903,5 +914,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "youSettled": "You are settled"
 }

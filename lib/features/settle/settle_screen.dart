@@ -10,7 +10,9 @@ import '../../data/store.dart';
 import '../../domain/group_data.dart';
 import '../../domain/models.dart';
 import '../../widgets/common.dart';
+import '../../widgets/one_at_a_time.dart';
 import '../../widgets/with_group.dart';
+import '../groups/notices.dart';
 import 'giro_code_screen.dart';
 import 'payment_editor_screen.dart';
 
@@ -47,9 +49,23 @@ class SettleScreen extends ConsumerWidget {
                   : l.transfersNeeded(transfers.length),
               sub: transfers.isEmpty ? null : l.transfersHint,
             ),
+            ...balanceNotices(context, g),
             const SizedBox(height: 12),
-            for (final t in [...mine, ...others])
-              _Transfer(group: g, transfer: t, canEdit: canEdit),
+            OneAtATime(
+              builder:
+                  (context, run) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final t in [...mine, ...others])
+                        _Transfer(
+                          group: g,
+                          transfer: t,
+                          canEdit: canEdit,
+                          run: run,
+                        ),
+                    ],
+                  ),
+            ),
             if (canEdit && g.active.length > 1)
               Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -77,11 +93,13 @@ class _Transfer extends ConsumerWidget {
     required this.group,
     required this.transfer,
     required this.canEdit,
+    required this.run,
   });
 
   final GroupData group;
   final Transfer transfer;
   final bool canEdit;
+  final void Function(Future<void> Function() action) run;
 
   Future<void> _paid(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
@@ -90,20 +108,23 @@ class _Transfer extends ConsumerWidget {
     final id = const Uuid().v4();
     final g = group;
     final messenger = ScaffoldMessenger.of(context);
-    await store.write(g.id, [
-      Write(
-        EntryType.payment,
-        id,
-        Payment(
-          id: id,
-          from: transfer.from,
-          to: transfer.to,
-          amount: transfer.amount,
-          currency: g.currency,
-          date: DateTime(now.year, now.month, now.day),
-        ).toJson(),
-      ),
-    ]);
+    final done = await context.save(
+      () => store.write(g.id, [
+        Write(
+          EntryType.payment,
+          id,
+          Payment(
+            id: id,
+            from: transfer.from,
+            to: transfer.to,
+            amount: transfer.amount,
+            currency: g.currency,
+            date: DateTime(now.year, now.month, now.day),
+          ).toJson(),
+        ),
+      ]),
+    );
+    if (!done) return;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -147,7 +168,7 @@ class _Transfer extends ConsumerWidget {
               if (canEdit)
                 TextButton(
                   style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                  onPressed: () => _paid(context, ref),
+                  onPressed: () => run(() => _paid(context, ref)),
                   child: Text(l.markPaid),
                 ),
               if (canEdit)

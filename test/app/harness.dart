@@ -22,13 +22,14 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// The whole app on a phone-sized screen with a database in memory.
 class AppHarness {
-  AppHarness._(this.tester, this.store, this.links, this.runner);
+  AppHarness._(this.tester, this.store, this.links, this.cloud, this.runner);
 
   final WidgetTester tester;
   final Store store;
   final StreamController<Uri> links;
 
   /// Only with a server.
+  final Cloud? cloud;
   final SyncRunner? runner;
   static final _boundary = GlobalKey();
 
@@ -46,6 +47,7 @@ class AppHarness {
     Future<void> Function(Store store)? prepare,
     List<Override> overrides = const [],
     Cloud? cloud,
+    Store Function(Database db) open = Store.new,
   }) async {
     await loadFonts();
     FlutterSecureStorageFake.install();
@@ -53,7 +55,7 @@ class AppHarness {
     final dispatcher = tester.binding.platformDispatcher;
     dispatcher
       ..localesTestValue = [Locale(language)]
-      ..localeTestValue = Locale(language, language == 'de' ? 'DE' : 'US')
+      ..localeTestValue = Locale(language, {'de': 'DE', 'en': 'US'}[language])
       ..platformBrightnessTestValue = brightness
       ..textScaleFactorTestValue = textScale;
     tester.view
@@ -70,7 +72,7 @@ class AppHarness {
       factory: databaseFactoryFfiNoIsolate,
       path: inMemoryDatabasePath,
     );
-    final store = Store(db);
+    final store = open(db);
     await prepare?.call(store);
     final links = StreamController<Uri>();
     final runner = cloud == null ? null : SyncRunner(store, cloud);
@@ -91,8 +93,11 @@ class AppHarness {
     );
     runner?.start();
     await tester.pumpAndSettle();
-    return AppHarness._(tester, store, links, runner);
+    return AppHarness._(tester, store, links, cloud, runner);
   }
+
+  ProviderContainer get container =>
+      ProviderScope.containerOf(tester.element(find.byType(SplitApp)));
 
   NavigatorState get _navigator =>
       tester.state<NavigatorState>(find.byType(Navigator).first);

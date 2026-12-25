@@ -79,6 +79,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catDrinks => 'Drinks';
 
   @override
+  String get category => 'Category';
+
+  @override
   String get catEntertainment => 'Entertainment';
 
   @override
@@ -113,9 +116,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catUtilities => 'Rent and utilities';
-
-  @override
-  String get category => 'Category';
 
   @override
   String get choose => 'Choose';
@@ -159,16 +159,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueAsCopy => 'Continue as my own copy';
 
   @override
-  String get copiesBody =>
-      'All shared groups go on as copies that only exist on this phone. Changes of the others no longer arrive here.';
-
-  @override
   String converted(String amount, String rate) {
     return 'about $amount, $rate';
   }
 
   @override
   String get copied => 'Copied';
+
+  @override
+  String get copiesBody =>
+      'All shared groups go on as copies that only exist on this phone. Changes of the others no longer arrive here.';
 
   @override
   String get copy => 'Copy';
@@ -230,6 +230,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountHint => 'Ends your access to all shared groups';
 
   @override
+  String get deleted => 'Deleted';
+
+  @override
   String get deleteDigit => 'Delete last digit';
 
   @override
@@ -245,9 +248,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteHint =>
       'The group exists only on this device. It cannot be brought back. Export it first if you still need the numbers.';
-
-  @override
-  String get deleted => 'Deleted';
 
   @override
   String get discard => 'Discard';
@@ -353,6 +353,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'No longer in the group, but something is still open';
 
   @override
+  String get formerSettled => 'No longer in the group';
+
+  @override
   String get fromRepetition => 'Created automatically from a repeating expense';
 
   @override
@@ -431,6 +434,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ibanInvalid => 'This is not a valid IBAN. Check it for typos.';
 
   @override
+  String get ibanOutside =>
+      'The QR code only works with an account in the European Economic Area.';
+
+  @override
   String get importFailed =>
       'The data from the previous app version could not be taken over yet. It is still stored on this device.';
 
@@ -451,6 +458,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invite => 'Invite';
 
   @override
+  String invitedBy(String name) {
+    return 'invited by $name';
+  }
+
+  @override
   String get inviteHint =>
       'Whoever has the invitation can see and edit everything in this group.';
 
@@ -469,11 +481,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get inviteScanHint =>
       'Let the others scan the code or send it to them.';
-
-  @override
-  String invitedBy(String name) {
-    return 'invited by $name';
-  }
 
   @override
   String inviteTitle(String group) {
@@ -553,6 +560,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leaveOpenBalance => 'You are not settled yet.';
 
   @override
+  String leaveUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count of your changes have not reached the others. They are lost when you leave.',
+      one:
+          'One of your changes has not reached the others. It is lost when you leave.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String lessFor(String name) {
     return 'Less for $name';
   }
@@ -580,9 +600,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get markPaid => 'Mark as paid';
 
   @override
-  String get meObject => 'me';
-
-  @override
   String memberGets(String name, String amount) {
     return '$name gets $amount';
   }
@@ -599,6 +616,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get membersTitle => 'People';
+
+  @override
+  String get meObject => 'me';
 
   @override
   String get missing => 'Missing';
@@ -667,6 +687,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAccess => 'You no longer have access to this group.';
 
   @override
+  String get nobodyPaid => 'Nobody paid';
+
+  @override
+  String get nobodyTakesPart => 'At least one person has to take part.';
+
+  @override
   String get noConnection => 'No connection to the server. Try again later.';
 
   @override
@@ -687,25 +713,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'You no longer have access to this group. The last state stays readable here.';
 
   @override
-  String get nobodyPaid => 'Nobody paid';
-
-  @override
-  String get nobodyTakesPart => 'At least one person has to take part.';
+  String get notAnInvite => 'This is not an invitation to Split Genesis.';
 
   @override
   String get notANumber => 'Not a number';
 
   @override
-  String get notAnInvite => 'This is not an invitation to Split Genesis.';
-
-  @override
   String get notChosenYet => 'Has not chosen a name yet';
-
-  @override
-  String get notInTheList => 'I am not in the list';
-
-  @override
-  String get notSentYet => 'Not transferred yet';
 
   @override
   String get note => 'Note';
@@ -721,6 +735,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nothingFound => 'Nothing found';
+
+  @override
+  String get notInTheList => 'I am not in the list';
+
+  @override
+  String get notSaved =>
+      'This could not be saved. Check the free space of the phone and try again.';
+
+  @override
+  String get notSentYet => 'Not transferred yet';
+
+  @override
+  String get offlineNever => 'Not connected. This group has never been synced.';
 
   @override
   String offlineSince(String time) {
@@ -739,14 +766,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onlyMine => 'Only mine';
 
   @override
+  String get onlyOnePaid => 'Only one person paid';
+
+  @override
   String get onlyOnThisDevice => 'Only on this device';
 
   @override
   String get onlyOnThisDeviceHint =>
       'Nothing of it is on a server. Tap to share it or back it up.';
-
-  @override
-  String get onlyOnePaid => 'Only one person paid';
 
   @override
   String get openInvites => 'Open invitations';
@@ -764,10 +791,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otherSplit => 'split differently';
 
   @override
-  String get ownShare => 'own share';
+  String get owner => 'manages the group';
 
   @override
-  String get owner => 'manages the group';
+  String get ownShare => 'own share';
 
   @override
   String paidBy(String names) {
@@ -908,12 +935,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'The exchange rate is missing. Until then this does not count.';
 
   @override
-  String get rateTooLarge =>
-      'With this rate the amount becomes impossibly large. Check the rate.';
-
-  @override
   String get rateNotFound =>
       'No exchange rate found. You can enter it yourself or save without it and add it later.';
+
+  @override
+  String get rateTooLarge =>
+      'With this rate the amount becomes impossibly large. Check the rate.';
 
   @override
   String recovered(int count) {
@@ -970,12 +997,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remove => 'Remove';
 
   @override
-  String get removeFromGroup => 'Remove from the group';
-
-  @override
-  String get removeHint => 'Entries and balance stay';
-
-  @override
   String removed(String name) {
     return '$name was removed';
   }
@@ -984,6 +1005,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String removedStillAccess(String name) {
     return '$name was removed. Whoever manages the group can end the access under “Invite”.';
   }
+
+  @override
+  String get removeFromGroup => 'Remove from the group';
+
+  @override
+  String get removeHint => 'Entries and balance stay';
 
   @override
   String get rename => 'Change name';
@@ -1028,6 +1055,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get revoke => 'Withdraw';
 
   @override
+  String get sameNameTwice => 'several people use this name';
+
+  @override
   String get save => 'Save';
 
   @override
@@ -1068,6 +1098,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get severalPaid => 'Several people paid';
 
   @override
+  String get sharedElsewhere =>
+      'This group was already shared from another device, and this one has no access to it. Ask for an invitation, or continue with your own copy.';
+
+  @override
   String get sharingUnavailable => 'Sharing is not set up in this version';
 
   @override
@@ -1079,13 +1113,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showGiroCode => 'QR code for the transfer';
-
-  @override
-  String get sameNameTwice => 'several people use this name';
-
-  @override
-  String get sharedElsewhere =>
-      'This group was already shared from another device, and this one has no access to it. Ask for an invitation, or continue with your own copy.';
 
   @override
   String get signedOut =>
@@ -1149,12 +1176,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theGroup => 'the group';
 
   @override
-  String get theRepetition => 'a repeating expense';
-
-  @override
-  String get theRest => 'The rest';
-
-  @override
   String get themeDark => 'Dark';
 
   @override
@@ -1162,6 +1183,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeSystem => 'Automatic';
+
+  @override
+  String get theRepetition => 'a repeating expense';
+
+  @override
+  String get theRest => 'The rest';
 
   @override
   String get thisDevice => 'this device';
@@ -1231,6 +1258,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get usedOnOtherDevice => 'Already used on another device';
+
+  @override
+  String usedTimes(int uses, int max) {
+    return 'Used $uses of $max times';
+  }
+
+  @override
   String get useMine => 'Use my version';
 
   @override
@@ -1238,14 +1273,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get useRecoveryHint => 'Brings back the groups from your old phone';
-
-  @override
-  String get usedOnOtherDevice => 'Already used on another device';
-
-  @override
-  String usedTimes(int uses, int max) {
-    return 'Used $uses of $max times';
-  }
 
   @override
   String validUntil(String date) {
@@ -1356,9 +1383,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get youSettled => 'You are settled';
-
-  @override
   String get yourIban => 'Your IBAN';
 
   @override
@@ -1373,4 +1397,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String yourVersion(String text) {
     return 'Your version: $text';
   }
+
+  @override
+  String get youSettled => 'You are settled';
 }

@@ -7,14 +7,17 @@ import 'package:split_genesis/core/money/split.dart';
 import 'package:split_genesis/data/local_db.dart';
 import 'package:split_genesis/data/store.dart';
 import 'package:split_genesis/domain/models.dart';
+import 'package:split_genesis/features/groups/group_screen.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-/// Loading a group from the file and calculating its balances. The goal is
-/// 300 ms for 1,000 expenses; the limit here is generous because machines of
-/// the CI differ a lot.
+import '../app/harness.dart';
+
+/// How long a group with many expenses takes. The goal is 300 ms for 1,000
+/// expenses on a phone. A computer is faster, so staying below the goal here
+/// only notices when something becomes much slower.
 void main() {
   test(
-    'a group with many expenses opens quickly',
+    'reading a group from the file and calculating its balances',
     () async {
       sqfliteFfiInit();
       final dir = Directory.systemTemp.createTempSync('speed');
@@ -26,7 +29,7 @@ void main() {
         ),
       );
       addTearDown(store.close);
-      const people = ['a', 'b', 'c', 'd', 'e', 'f'];
+
       for (final n in [100, 1000, 10000]) {
         await store.createGroup(
           id: 'g$n',
@@ -37,9 +40,9 @@ void main() {
               'g$n',
               GroupInfo(id: 'g$n', name: 'Group $n', currency: 'EUR').toJson(),
             ),
-            for (final p in people)
+            for (final p in _people)
               Write(EntryType.member, p, Member(id: p, name: p).toJson()),
-            for (var i = 0; i < n; i++) _expense(i, people),
+            for (var i = 0; i < n; i++) _expense(i, _people),
           ],
         );
       }
@@ -59,12 +62,53 @@ void main() {
         String ms(int i) => (times[i] / 1000).toStringAsFixed(1);
         // ignore: avoid_print
         print('$n expenses: median ${ms(3)} ms, ${ms(0)} to ${ms(6)}');
-        if (n == 1000) expect(times[3], lessThan(1000000));
+        if (n == 1000) expect(times[3], lessThan(300000));
       }
     },
     timeout: const Timeout(Duration(minutes: 2)),
   );
+
+  testWidgets('showing a group with 1,000 expenses', (tester) async {
+    sqfliteFfiInit();
+    final app = await AppHarness.start(
+      tester,
+      prepare:
+          (store) => store.createGroup(
+            id: 'g',
+            myMemberId: 'a',
+            writes: [
+              Write(
+                EntryType.group,
+                'g',
+                const GroupInfo(
+                  id: 'g',
+                  name: 'Group',
+                  currency: 'EUR',
+                ).toJson(),
+              ),
+              for (final p in _people)
+                Write(EntryType.member, p, Member(id: p, name: p).toJson()),
+              for (var i = 0; i < 1000; i++) _expense(i, _people),
+            ],
+          ),
+    );
+    final times = <int>[];
+    for (var run = 0; run < 7; run++) {
+      final watch = Stopwatch()..start();
+      await app.open(const GroupScreen(groupId: 'g'));
+      times.add(watch.elapsedMilliseconds);
+      expect(find.byType(GroupScreen), findsOneWidget);
+      await app.back();
+    }
+    times.sort();
+    // Every picture of the transition counts, in the slow test mode.
+    // ignore: avoid_print
+    print('screen: median ${times[3]} ms, ${times.first} to ${times.last}');
+    expect(times[3], lessThan(2000));
+  });
 }
+
+const _people = ['a', 'b', 'c', 'd', 'e', 'f'];
 
 Write _expense(int i, List<String> people) {
   final share = 100 + (i * 37) % 1500;

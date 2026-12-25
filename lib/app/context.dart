@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:sqflite/sqflite.dart' show DatabaseException;
 
 import '../core/money/money_format.dart';
 import '../l10n/app_localizations.dart';
@@ -82,6 +83,18 @@ extension AppContext on BuildContext {
             ),
       ) ??
       false;
+
+  /// Writes something on this phone. Says so if that did not work and returns
+  /// false then.
+  Future<bool> save(Future<void> Function() write) async {
+    try {
+      await write();
+      return true;
+    } on DatabaseException {
+      if (mounted) say(l10n.notSaved);
+      return false;
+    }
+  }
 
   /// Runs something that needs the server. Says so if it did not work and
   /// returns null then.

@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../core/money/currency.dart';
 
 /// Opened once at the start, see main.dart.
 final prefsProvider = Provider<SharedPreferences>(
@@ -55,20 +52,8 @@ class SettingsNotifier extends Notifier<Settings> {
     );
   }
 
-  /// The currency of the region the phone is set to.
-  static String _localCurrency() {
-    final locale = WidgetsBinding.instance.platformDispatcher.locale;
-    try {
-      final code =
-          NumberFormat.simpleCurrency(
-            locale: '${locale.languageCode}_${locale.countryCode ?? ''}',
-          ).currencyName;
-      if (code != null && Currency.isKnown(code)) return code;
-    } catch (_) {
-      // Unknown region.
-    }
-    return 'EUR';
-  }
+  static String _localCurrency() =>
+      currencyOf(WidgetsBinding.instance.platformDispatcher.locale);
 
   Future<void> setName(String v) => _set(() => _prefs.setString(_name, v));
   Future<void> setCurrency(String v) =>
@@ -82,3 +67,22 @@ class SettingsNotifier extends Notifier<Settings> {
     state = _read();
   }
 }
+
+/// The currency of the country the phone is set to. The language says nothing
+/// about it: many people in Germany use their phone in another one.
+String currencyOf(Locale locale) => _currencies[locale.countryCode] ?? 'EUR';
+
+const _currencies = {
+  'US': 'USD', 'PR': 'USD', 'EC': 'USD', 'SV': 'USD', 'PA': 'USD', //
+  'GB': 'GBP', 'GG': 'GBP', 'JE': 'GBP', 'IM': 'GBP', //
+  'CH': 'CHF', 'LI': 'CHF', 'TR': 'TRY', 'SE': 'SEK', 'NO': 'NOK', //
+  'DK': 'DKK', 'FO': 'DKK', 'GL': 'DKK', 'PL': 'PLN', 'CZ': 'CZK', //
+  'HU': 'HUF', 'RO': 'RON', 'IS': 'ISK', 'UA': 'UAH', 'RU': 'RUB', //
+  'CA': 'CAD', 'AU': 'AUD', 'NZ': 'NZD', 'JP': 'JPY', 'CN': 'CNY', //
+  'KR': 'KRW', 'HK': 'HKD', 'SG': 'SGD', 'TH': 'THB', 'VN': 'VND', //
+  'ID': 'IDR', 'MY': 'MYR', 'PH': 'PHP', 'IN': 'INR', 'IL': 'ILS', //
+  'AE': 'AED', 'SA': 'SAR', 'QA': 'QAR', 'KW': 'KWD', 'BH': 'BHD', //
+  'OM': 'OMR', 'JO': 'JOD', 'IQ': 'IQD', 'EG': 'EGP', 'SY': 'SYP', //
+  'LB': 'LBP', 'MA': 'MAD', 'TN': 'TND', 'ZA': 'ZAR', 'MX': 'MXN', //
+  'BR': 'BRL', 'CL': 'CLP', 'CO': 'COP', 'AR': 'ARS',
+};

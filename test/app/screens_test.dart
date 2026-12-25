@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:split_genesis/features/settle/bank_details.dart';
 import 'package:split_genesis/core/money/split.dart';
 import 'package:split_genesis/data/store.dart';
 import 'package:split_genesis/domain/group_data.dart';
@@ -19,6 +20,7 @@ import 'package:split_genesis/features/groups/welcome_screen.dart';
 import 'package:split_genesis/features/groups/why_screen.dart';
 import 'package:split_genesis/features/settings/privacy_screen.dart';
 import 'package:split_genesis/features/settings/settings_screen.dart';
+import 'package:split_genesis/features/settle/giro_code_screen.dart';
 import 'package:split_genesis/features/settle/payment_editor_screen.dart';
 import 'package:split_genesis/features/settle/settle_screen.dart';
 import 'package:split_genesis/features/sharing/invite_screen.dart';
@@ -89,8 +91,12 @@ void main() {
     ('en', Brightness.dark, 1.0, Size(390, 844)),
     ('de', Brightness.dark, 2.0, Size(375, 667)),
     ('en', Brightness.light, 3.0, Size(320, 568)),
+    ('de', Brightness.light, 1.0, Size(844, 390)),
+    ('en', Brightness.dark, 2.0, Size(667, 375)),
   ]) {
-    final name = '$language-${brightness.name}-${scale.toInt()}';
+    final name =
+        '$language-${brightness.name}-${scale.toInt()}'
+        '${size.width > size.height ? '-quer' : ''}';
     testWidgets('every screen: $name', (tester) async {
       final handle = tester.ensureSemantics();
       final cloud = await FakeCloud.connect(FakeServer(), 'anna');
@@ -130,6 +136,11 @@ void main() {
         'statistik': const StatisticsScreen(groupId: 'rome'),
         'ausgleich': const SettleScreen(groupId: 'rome'),
         'zahlung': PaymentEditorScreen(group: g),
+        'bankdaten': const GiroCodeScreen(
+          cents: 6716,
+          groupName: 'Rom 2026',
+          from: 'Ben',
+        ),
         'einstellungen-gruppe': const GroupSettingsScreen(groupId: 'rome'),
         'verlauf': const HistoryScreen(groupId: 'rome'),
         'papierkorb': const TrashScreen(groupId: 'rome'),
@@ -162,6 +173,19 @@ void main() {
         await app.resize(size);
         if (widget != null) await app.back();
       }
+      await app.container
+          .read(ibanProvider.notifier)
+          .set('DE89370400440532013000');
+      await app.open(
+        const GiroCodeScreen(cents: 6716, groupName: 'Rom 2026', from: 'Ben'),
+      );
+      await app.picture('girocode-$name');
+      expect(tester.takeException(), isNull, reason: 'girocode');
+      await check('girocode', [
+        iOSTapTargetGuideline,
+        labeledTapTargetGuideline,
+      ]);
+      await app.back();
       await share(app.store, 'rome');
       await app.open(const InviteScreen(groupId: 'rome'));
       await app.picture('einladen-$name');

@@ -5,10 +5,11 @@ import 'package:split_genesis/data/store.dart';
 import 'package:split_genesis/domain/group_data.dart';
 import 'package:split_genesis/domain/models.dart';
 import 'package:split_genesis/features/expenses/recurring_service.dart';
-import 'package:split_genesis/features/groups/group_copy.dart';
+import 'package:split_genesis/sync/sync_engine.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../app/harness.dart';
+import '../../sync/fake_server.dart';
 
 void main() {
   sqfliteFfiInit();
@@ -50,7 +51,7 @@ void main() {
       const [],
     );
     final before = await read('rome');
-    final id = await continueAsCopy(store, 'rome');
+    final id = await store.continueAsCopy('rome');
     expect(await store.group('rome'), isNull);
     expect(await service.run(id), 0);
     final after = await read(id);
@@ -58,5 +59,86 @@ void main() {
     expect(after.me, 'anna');
     expect(after.row.syncState, GroupSyncState.local);
     expect(after.item(november), isNull);
+  });
+
+  test(
+    'a copy keeps what still has to be decided and what was before',
+    () async {
+      final db = await LocalDb.open(
+        factory: databaseFactoryFfi,
+        path: inMemoryDatabasePath,
+      );
+      addTearDown(db.close);
+      final store = Store(db);
+      await romeTrip(store);
+      final seen =
+          (await store.entry('rome', EntryType.expense, 'dinner'))!.payload;
+      for (final title in ['Pizza', 'Pasta']) {
+        await store.write('rome', [
+          Write(EntryType.expense, 'dinner', {'title': title}, basedOn: seen),
+        ]);
+      }
+      await store.write('rome', [
+        const Write.delete(EntryType.expense, 'taxi'),
+      ]);
+      final conflict = (await store.conflicts('rome')).single;
+      final history = await store.history('rome');
+      await store.setSyncState('rome', GroupSyncState.removed);
+
+      final id = await store.continueAsCopy('rome');
+      expect((await store.conflicts(id)).single.mine, conflict.mine);
+      expect(
+        [for (final c in await store.history(id)) '${c.kind} ${c.payload}'],
+        [for (final c in history) '${c.kind} ${c.payload}'],
+      );
+      final trash = (await store.entries(
+        id,
+        includeDeleted: true,
+      )).where((e) => e.deleted);
+      expect(trash.single.id, 'taxi');
+      await store.write(id, [const Write.restore(EntryType.expense, 'taxi')]);
+      await store.resolveConflict(id, conflict.id, useMine: true);
+      final dinner = await store.entry(id, EntryType.expense, 'dinner');
+      expect(dinner!.payload['title'], 'Pasta');
+    },
+  );
+
+  test('a copy can be shared like a new group', () async {
+    final server = FakeServer();
+    final phones = [
+      for (var i = 0; i < 2; i++)
+        Store(
+          await LocalDb.open(
+            factory: databaseFactoryFfi,
+            path: inMemoryDatabasePath,
+          ),
+        ),
+    ];
+    final [anna, ben] = phones;
+    addTearDown(() async {
+      for (final p in phones) {
+        await p.db.close();
+      }
+    });
+    await romeTrip(anna);
+    await anna.setSyncState('rome', GroupSyncState.on);
+    final engine = SyncEngine(anna, await server.connect('anna'));
+    await engine.sync('rome');
+    await anna.write('rome', [const Write.delete(EntryType.expense, 'taxi')]);
+    final id = await anna.continueAsCopy('rome');
+    await anna.setSyncState(id, GroupSyncState.on);
+    await engine.sync(id);
+    expect(await anna.pendingCount(id), 0);
+    await server.addAccess(id, 'ben');
+    await ben.addJoinedGroup(id);
+    await SyncEngine(ben, await server.connect('ben')).sync(id);
+    String text(List<Entry> all) =>
+        [for (final e in all) '${e.id} ${e.deleted} ${e.payload}'].join('\n');
+    final theirs = await ben.entries(id, includeDeleted: true);
+    expect(theirs, hasLength(8));
+    theirs.sort((a, b) => a.id.compareTo(b.id));
+    final own = await anna.entries(id, includeDeleted: true)
+      ..sort((a, b) => a.id.compareTo(b.id));
+    expect(text(theirs), text(own));
   });
 }

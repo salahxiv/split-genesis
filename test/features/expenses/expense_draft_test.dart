@@ -209,6 +209,20 @@ void main() {
     expect(d.converted, 1200);
   });
 
+  test('who does not take part stays out, also before there is an amount', () {
+    final d = ExpenseDraft.create(group())..setParticipant('cem', false);
+    for (final mode in [
+      SplitMode.exact,
+      SplitMode.percent,
+      SplitMode.shares,
+      SplitMode.equal,
+    ]) {
+      d.setMode(mode);
+    }
+    type(d, '9,00');
+    expect(d.build().shares, {'anna': 450, 'ben': 450});
+  });
+
   test('without knowing who I am the first person pays', () {
     expect(ExpenseDraft.create(group(me: null)).payer, 'anna');
   });

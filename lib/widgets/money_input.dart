@@ -72,9 +72,9 @@ class AmountDisplay extends StatelessWidget {
   }
 }
 
-/// Number pad with a decimal key in the language of the app.
-/// A form with the number pad below it. With the largest text there is no space
-/// for both, so the pad moves into the form, right after the amount.
+/// A form with the number pad below it. With the largest text, or with the
+/// phone on its side, there is no space for both. Then the pad moves into the
+/// form, right after the amount.
 class NumberPadForm extends StatelessWidget {
   const NumberPadForm({
     super.key,
@@ -88,8 +88,10 @@ class NumberPadForm extends StatelessWidget {
   final Widget? pad;
 
   @override
-  Widget build(BuildContext context) {
-    final inside = context.hugeText;
+  Widget build(BuildContext context) => LayoutBuilder(builder: _build);
+
+  Widget _build(BuildContext context, BoxConstraints space) {
+    final inside = context.hugeText || space.maxHeight < NumberPad.height + 160;
     return Column(
       children: [
         Expanded(
@@ -114,7 +116,10 @@ class NumberPadForm extends StatelessWidget {
   }
 }
 
+/// Number pad with a decimal key in the language of the app.
 class NumberPad extends StatelessWidget {
+  static const height = 4 * (_Key.height + 2 * _Key.gap);
+
   const NumberPad({super.key, required this.input, required this.onChanged});
 
   final AmountInput input;
@@ -177,10 +182,13 @@ class _Key extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
+  static const height = 52.0;
+  static const gap = 3.0;
+
   @override
   Widget build(BuildContext context) => Expanded(
     child: Padding(
-      padding: const EdgeInsets.all(3),
+      padding: const EdgeInsets.all(gap),
       child: Semantics(
         button: true,
         enabled: onTap != null,
@@ -195,7 +203,7 @@ class _Key extends StatelessWidget {
             onLongPress: onLongPress,
             borderRadius: BorderRadius.circular(12),
             child: SizedBox(
-              height: 52,
+              height: height,
               child: Center(
                 child:
                     icon != null

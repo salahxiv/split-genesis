@@ -89,7 +89,8 @@ class _SplitAppState extends ConsumerState<SplitApp> {
       darkTheme: _dark,
       themeMode: settings.themeMode,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+      // The first one is for phones in any other language.
+      supportedLocales: const [Locale('en'), Locale('de')],
       home: settings.welcomed ? const OverviewScreen() : const WelcomeScreen(),
     );
   }

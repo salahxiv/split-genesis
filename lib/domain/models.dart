@@ -93,14 +93,6 @@ class GroupInfo {
   /// Never throws: a group with an odd symbol has to open all the same.
   static String _string(Object? value, String fallback) =>
       value is String ? value : fallback;
-
-  GroupInfo copyWith({String? name, String? currency, String? icon}) =>
-      GroupInfo(
-        id: id,
-        name: name ?? this.name,
-        currency: currency ?? this.currency,
-        icon: icon ?? this.icon,
-      );
 }
 
 class Member {
@@ -119,9 +111,6 @@ class Member {
     name: json['name'] as String? ?? '?',
     removed: json['removed'] == true,
   );
-
-  Member copyWith({String? name, bool? removed}) =>
-      Member(id: id, name: name ?? this.name, removed: removed ?? this.removed);
 }
 
 class Expense {

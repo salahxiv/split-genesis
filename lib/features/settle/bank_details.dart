@@ -43,6 +43,8 @@ Future<void> enterIban(BuildContext context, WidgetRef ref) async {
         (t) =>
             t.isEmpty || GiroCode.normalizeIban(t) != null
                 ? null
+                : GiroCode.isOutside(t)
+                ? l.ibanOutside
                 : l.ibanInvalid,
   );
   if (text == null) return;

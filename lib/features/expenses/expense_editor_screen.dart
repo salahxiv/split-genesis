@@ -12,8 +12,8 @@ import '../../core/money/split.dart';
 import '../../data/store.dart';
 import '../../domain/group_data.dart';
 import '../../domain/models.dart';
-import '../../sync/merge.dart';
 import '../../widgets/common.dart';
+import '../../widgets/form_scope.dart';
 import '../../widgets/money_input.dart';
 import '../../widgets/prompt.dart';
 import '../../widgets/rate_prompt.dart';
@@ -47,6 +47,7 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
           );
   late final _title = TextEditingController(text: _draft.title);
   final _titleFocus = FocusNode();
+  Future<void>? _rateLoad;
   var _loadingRate = false;
   var _saving = false;
 
@@ -56,6 +57,10 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
   void initState() {
     super.initState();
     _titleFocus.addListener(() => setState(() {}));
+    if (_draft.isForeign && _draft.rate == null) {
+      _loadingRate = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadRate());
+    }
   }
 
   @override
@@ -66,26 +71,21 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
     super.dispose();
   }
 
-  bool get _changed {
-    if (_draft.isNew) return _draft.amount > 0 || _draft.title.isNotEmpty;
-    if (!_draft.canSave) return true;
-    return !jsonEquals(_draft.build().toJson(), {
-      ..._draft.opened!,
-      'review': false,
-    });
-  }
+  void _loadRate() => _rateLoad = _findRate();
 
-  Future<void> _loadRate() async {
+  Future<void> _findRate() async {
     final draft = _draft;
     if (!draft.isForeign || draft.rate?.source == ExchangeRate.manual) return;
     final (currency, date) = (draft.currency, draft.date);
+    // It belongs to another day.
+    draft.rate = null;
     setState(() => _loadingRate = true);
     final rate = await ref
         .read(ratesProvider)
         .find(currency, _group.currency, date);
     // Something else may have been chosen while waiting.
     if (!mounted || draft.currency != currency || draft.date != date) return;
-    draft.rate = rate;
+    draft.rate ??= rate;
     setState(() => _loadingRate = false);
   }
 
@@ -99,9 +99,9 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
       selected: _draft.currency,
       first: used.toList(),
     );
-    if (code == null) return;
+    if (code == null || code == _draft.currency) return;
     _draft.setCurrency(code);
-    unawaited(_loadRate());
+    _loadRate();
   }
 
   Future<void> _enterRate() async {
@@ -123,9 +123,9 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
       firstDate: DateTime(2000),
       lastDate: DateTime(today.year + 5),
     );
-    if (date == null) return;
+    if (date == null || date == _draft.date) return;
     _draft.date = date;
-    unawaited(_loadRate());
+    _loadRate();
   }
 
   Future<void> _pickCategory() async {
@@ -141,12 +141,11 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
               runSpacing: 4,
               children: [
                 for (final c in categories)
-                  ChoiceChip(
-                    avatar: Icon(c.icon, size: 18, color: context.colors.pen),
-                    showCheckmark: false,
-                    label: Text(c.label(context.l10n)),
+                  IconChip(
+                    icon: c.icon,
+                    label: c.label(context.l10n),
                     selected: c.key == _draft.category,
-                    onSelected: (_) => Navigator.pop(context, c.key),
+                    onSelected: () => Navigator.pop(context, c.key),
                   ),
               ],
             ),
@@ -199,6 +198,10 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
                 ListTile(
                   title: Text(repeatText(context, unit, every)),
                   selected: _draft.repeat == (unit, every),
+                  trailing:
+                      _draft.repeat == (unit, every)
+                          ? const Icon(Icons.check)
+                          : null,
                   onTap: () => Navigator.pop(context, (unit, every)),
                 ),
               Padding(
@@ -216,12 +219,12 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
 
   /// Expenses with the same beginning, to enter the weekly shopping again
   /// with one tap.
-  List<Expense> get _suggestions {
+  List<ExpenseItem> get _suggestions {
     final text = _title.text.trim().toLowerCase();
     if (text.isEmpty || !_draft.isNew) return const [];
-    final found = <String, Expense>{};
-    for (final e in _group.expenses) {
-      final title = e.title.toLowerCase();
+    final found = <String, ExpenseItem>{};
+    for (final e in _group.timeline.whereType<ExpenseItem>()) {
+      final title = e.expense.title.toLowerCase();
       if (title.startsWith(text) && title != text) {
         found.putIfAbsent(title, () => e);
         if (found.length == 4) break;
@@ -230,28 +233,25 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
     return found.values.toList();
   }
 
-  void _useSuggestion(Expense e) {
-    _title.text = e.title;
-    _draft
-      ..title = e.title
-      ..category = e.category;
-    final active = {for (final m in _group.active) m.id};
-    if (e.mode != SplitMode.exact && active.containsAll(e.inputs.keys)) {
-      _draft
-        ..mode = e.mode
-        ..inputs = Map.of(e.inputs);
-    }
-    _draft.touch();
+  void _useSuggestion(ExpenseItem earlier) {
+    _title.text = earlier.expense.title;
+    _draft.repeatFrom(earlier);
     _titleFocus.unfocus();
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     setState(() => _saving = true);
     final navigator = Navigator.of(context);
-    final e = _draft.build();
-    await ref
-        .read(storeProvider)
-        .write(
+    final store = ref.read(storeProvider);
+    // Without its rate the expense would not count.
+    await _rateLoad;
+    if (!mounted) return;
+    var done = false;
+    if (_draft.canSave) {
+      final e = _draft.build();
+      done = await context.save(
+        () => store.write(
           _group.id,
           _draft.isNew && _draft.repeat != null
               ? RecurringService.start(e, _draft.repeat!.$1, _draft.repeat!.$2)
@@ -263,43 +263,31 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
                   basedOn: _draft.opened,
                 ),
               ],
-        );
-    unawaited(HapticFeedback.mediumImpact());
-    navigator.pop();
-  }
-
-  Future<void> _close() async {
-    final l = context.l10n;
-    final navigator = Navigator.of(context);
-    if (!_changed ||
-        await context.confirm(
-          title: l.discardTitle,
-          body: l.discardBody,
-          action: l.discard,
-        )) {
+        ),
+      );
+    }
+    if (done) {
+      unawaited(HapticFeedback.mediumImpact());
       navigator.pop();
+    } else if (mounted) {
+      setState(() => _saving = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: false,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) unawaited(_close());
-    },
-    child: ListenableBuilder(listenable: _draft, builder: _build),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _draft,
+    builder:
+        (context, _) =>
+            FormScope(changed: _draft.isChanged, child: _build(context)),
   );
 
-  Widget _build(BuildContext context, _) {
+  Widget _build(BuildContext context) {
     final l = context.l10n;
     final writing = _titleFocus.hasFocus;
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: l.close,
-          icon: const Icon(Icons.close),
-          onPressed: _close,
-        ),
+        leading: const CloseFormButton(),
         title: Text(_draft.isNew ? l.newExpense : l.editExpense),
       ),
       body: NumberPadForm(
@@ -319,6 +307,8 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
         children: [
           if (_draft.isForeign) _rate(context),
           _sentence(context),
+          if (_problem(context) case (final text, final screen)?)
+            Marked(text, actions: [(l.show, () => context.push(screen))]),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
             child: TextField(
@@ -340,11 +330,11 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
               for (final e in _suggestions)
                 ActionChip(
                   avatar: Icon(
-                    categoryOf(e.category).icon,
+                    categoryOf(e.expense.category).icon,
                     size: 18,
                     color: context.colors.pen,
                   ),
-                  label: Text(e.title),
+                  label: Text(e.expense.title),
                   onPressed: () => _useSuggestion(e),
                 ),
             ]),
@@ -385,6 +375,22 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
         textAlign: TextAlign.center,
       ),
     );
+  }
+
+  /// Why the numbers do not add up, and where that can be changed.
+  (String, Widget)? _problem(BuildContext context) {
+    if (_draft.amount == 0) return null;
+    final missing = _draft.payersMissing;
+    if (missing != 0) {
+      final amount = context.money.format(missing.abs(), _draft.currency);
+      final l = context.l10n;
+      return (
+        missing > 0 ? l.stillMissing(amount) : l.tooMuch(amount),
+        PayersScreen(draft: _draft),
+      );
+    }
+    final text = splitProblem(context, _draft);
+    return text == null ? null : (text, SplitScreen(draft: _draft));
   }
 
   Widget _sentence(BuildContext context) {

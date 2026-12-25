@@ -31,6 +31,27 @@ void main() {
     );
   });
 
+  test('no empty lines at the end', () {
+    expect(
+      GiroCode.build(iban: iban, name: 'Anna', cents: 100),
+      'BCD\n002\n1\nSCT\n\nAnna\n$iban\nEUR1.00',
+    );
+  });
+
+  test('account numbers of the wrong country or shape', () {
+    // The check digits are right, but German ones have only digits.
+    expect(GiroCode.normalizeIban('DE85A70400440532013000'), isNull);
+    expect(GiroCode.normalizeIban('AT611904300234573201'), isNotNull);
+    expect(GiroCode.normalizeIban('NL91ABNA0417164300'), isNotNull);
+    // Outside the EEA the code would need the BIC as well.
+    const swiss = 'CH93 0076 2011 6238 5295 7';
+    expect(GiroCode.normalizeIban(swiss), isNull);
+    expect(GiroCode.isOutside(swiss), isTrue);
+    expect(GiroCode.isOutside(iban), isFalse);
+    expect(GiroCode.isOutside('12'), isFalse);
+    expect(GiroCode.build(iban: swiss, name: 'Anna', cents: 1), isNull);
+  });
+
   test('nothing the standard forbids', () {
     String? code({String name = 'A', int cents = 1, String purpose = ''}) =>
         GiroCode.build(iban: iban, name: name, cents: cents, purpose: purpose);

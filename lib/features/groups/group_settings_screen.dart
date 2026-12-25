@@ -33,8 +33,10 @@ class GroupSettingsScreen extends ConsumerWidget {
     final sharing = ref.watch(sharingProvider);
     final state = g.row.syncState;
     final canEdit = state != GroupSyncState.removed;
-    Future<void> saveGroup(GroupInfo info) =>
-        store.write(g.id, [Write(EntryType.group, g.id, info.toJson())]);
+    // Only what was changed: somebody else may have edited the rest.
+    Future<void> saveGroup(Json change) => context.save(
+      () => store.write(g.id, [Write(EntryType.group, g.id, change)]),
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(l.groupSettings)),
@@ -54,12 +56,12 @@ class GroupSettingsScreen extends ConsumerWidget {
                   maxLength: maxNameLength,
                   check: (t) => t.isEmpty ? l.nameNeeded : null,
                 );
-                if (name != null) await saveGroup(g.info.copyWith(name: name));
+                if (name != null) await saveGroup({'name': name});
               },
             ),
             IconChoice(
               selected: g.info.icon,
-              onSelected: (key) => saveGroup(g.info.copyWith(icon: key)),
+              onSelected: (key) => saveGroup({'icon': key}),
             ),
             ListTile(
               title: Text(l.currency),
@@ -75,21 +77,34 @@ class GroupSettingsScreen extends ConsumerWidget {
                           context,
                           selected: g.currency,
                         );
-                        if (code != null) {
-                          await saveGroup(g.info.copyWith(currency: code));
+                        if (code == null) return;
+                        // An expense may have arrived in the meantime.
+                        final now = await ref.read(groupProvider(g.id).future);
+                        if (now == null || !context.mounted) return;
+                        if (now.hasBookings) {
+                          context.say(l.currencyFixed(now.currency));
+                        } else {
+                          await saveGroup({'currency': code});
                         }
                       },
             ),
           ],
           SectionTitle(l.membersTitle),
-          for (final m in g.members.values)
-            if (!m.removed || g.balance(m.id) != 0)
-              ListTile(
-                title: Text(m.id == g.me ? l.nameAndYou(m.name) : m.name),
-                subtitle: m.removed ? Text(l.formerMember) : null,
-                trailing: canEdit ? const Icon(Icons.edit_outlined) : null,
-                onTap: canEdit ? () => _member(context, ref, g, m) : null,
-              ),
+          for (final m in [
+            ...g.active,
+            ...g.members.values.where((m) => m.removed),
+          ])
+            ListTile(
+              title: Text(m.id == g.me ? l.nameAndYou(m.name) : m.name),
+              subtitle:
+                  m.removed
+                      ? Text(
+                        g.balance(m.id) == 0 ? l.formerSettled : l.formerMember,
+                      )
+                      : null,
+              trailing: canEdit ? const Icon(Icons.edit_outlined) : null,
+              onTap: canEdit ? () => _member(context, ref, g, m) : null,
+            ),
           if (canEdit)
             ListTile(
               leading: const Icon(Icons.add),
@@ -98,7 +113,8 @@ class GroupSettingsScreen extends ConsumerWidget {
             ),
           if (g.recurring.isNotEmpty) ...[
             SectionTitle(l.repetitions),
-            for (final r in g.recurring) _repetition(context, store, g, r),
+            for (final r in g.recurring)
+              _repetition(context, store, g, r, canEdit: canEdit),
           ],
           SectionTitle(l.storage),
           ListTile(
@@ -168,11 +184,18 @@ class GroupSettingsScreen extends ConsumerWidget {
     final navigator = Navigator.of(context);
     final shared = g.row.syncState == GroupSyncState.on;
     final open = g.me != null && g.balance(g.me!) != 0;
+    // Without access they can never be sent any more.
+    final unsent =
+        g.row.syncState == GroupSyncState.removed
+            ? await ref.read(storeProvider).unsentCount(g.id)
+            : 0;
+    if (!context.mounted) return;
     final yes = await context.confirm(
       title: shared ? l.leaveGroup : l.deleteGroup,
       body: [
         shared ? l.leaveHint : l.deleteHint,
         if (shared && open) l.leaveOpenBalance,
+        if (unsent > 0) l.leaveUnsent(unsent),
       ].join('\n\n'),
       action: shared ? l.leave : l.delete,
     );
@@ -180,11 +203,20 @@ class GroupSettingsScreen extends ConsumerWidget {
     if (shared) {
       final sharing = ref.read(sharingProvider);
       if (sharing == null) return;
-      final done = await context.attempt(() async {
-        await sharing.leave(g.id);
-        return true;
-      });
-      if (done == null) return;
+      final lost = await context.attempt(() => sharing.leave(g.id));
+      if (lost == null || !context.mounted) return;
+      if (lost > 0) {
+        final anyway = await context.confirm(
+          title: l.leaveGroup,
+          body: l.leaveUnsent(lost),
+          action: l.leave,
+        );
+        if (!anyway || !context.mounted) return;
+        final done = await context.attempt(
+          () => sharing.leave(g.id, evenIfUnsent: true),
+        );
+        if (done == null) return;
+      }
     } else {
       await ref.read(storeProvider).forgetGroup(g.id);
     }
@@ -195,38 +227,56 @@ class GroupSettingsScreen extends ConsumerWidget {
     BuildContext context,
     Store store,
     GroupData g,
-    Recurring r,
-  ) {
+    Recurring r, {
+    required bool canEdit,
+  }) {
     final l = context.l10n;
     final e = r.template;
-    return SwitchListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-      title: Text(
+    final title =
         '${expenseTitle(context, e)}, '
-        '${context.money.format(e.amount, e.currency)}',
-      ),
+        '${context.money.format(e.amount, e.currency)}';
+    Future<void> delete() async {
+      final yes = await context.confirm(
+        title: l.stopRepetition,
+        body: l.stopRepetitionHint,
+        action: l.delete,
+      );
+      if (yes) {
+        await store.write(g.id, [Write.delete(EntryType.recurring, r.id)]);
+      }
+    }
+
+    // Two separate controls: a SwitchListTile would hide the second one from
+    // screen readers.
+    return ListTile(
+      title: Text(title),
       subtitle: Text(
         r.paused ? l.paused : repeatText(context, r.unit, r.every),
       ),
-      secondary: IconButton(
-        tooltip: l.delete,
-        icon: const Icon(Icons.delete_outline),
-        onPressed: () async {
-          final yes = await context.confirm(
-            title: l.stopRepetition,
-            body: l.stopRepetitionHint,
-            action: l.delete,
-          );
-          if (yes) {
-            await store.write(g.id, [Write.delete(EntryType.recurring, r.id)]);
-          }
-        },
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MergeSemantics(
+            child: Semantics(
+              label: title,
+              child: Switch(
+                value: !r.paused,
+                onChanged:
+                    canEdit
+                        ? (on) => store.write(g.id, [
+                          Write(EntryType.recurring, r.id, {'paused': !on}),
+                        ])
+                        : null,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: l.delete,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: canEdit ? delete : null,
+          ),
+        ],
       ),
-      value: !r.paused,
-      onChanged:
-          (on) => store.write(g.id, [
-            Write(EntryType.recurring, r.id, {'paused': !on}),
-          ]),
     );
   }
 

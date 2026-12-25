@@ -66,7 +66,7 @@ class ExpenseDetailScreen extends ConsumerWidget {
               label: l.undo,
               onPressed:
                   () => store.write(g.id, [
-                    Write(EntryType.expense, e.id, item.entry.payload),
+                    Write.restore(EntryType.expense, e.id),
                   ]),
             ),
           ),
@@ -130,7 +130,11 @@ class ExpenseDetailScreen extends ConsumerWidget {
                 ),
                 if (e.rate case final rate?)
                   Text(
-                    convertedText(context, rate, e.amount),
+                    convertedText(
+                      context,
+                      rate,
+                      e.isRefund ? -e.amount : e.amount,
+                    ),
                     style: context.text.bodySmall,
                   ),
                 const Divider(height: 28),

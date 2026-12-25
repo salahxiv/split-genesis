@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -46,6 +48,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
   }
 
   Future<void> _look(String text) async {
+    if (_busy) return;
     final l = context.l10n;
     final cloud = ref.read(cloudProvider);
     final code = InviteCode.find(text);
@@ -58,7 +61,6 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     setState(() {
       _busy = true;
       _problem = null;
-      _code = code;
       _text.text = InviteCode.pretty(code);
     });
     final preview = await context.attempt(() => cloud.previewInvite(code));
@@ -67,6 +69,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
       _busy = false;
       if (preview?.status == CodeStatus.ok) {
         _preview = preview;
+        _code = code;
       } else if (preview != null) {
         _problem = codeProblem(context, preview.status);
       }
@@ -96,11 +99,12 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     }
     await ref.read(settingsProvider.notifier).setWelcomed();
     final group = await ref.read(storeProvider).group(groupId);
-    navigator
-      ..popUntil((r) => r.isFirst)
-      ..push(
+    // Whatever was open below stays open: a link can arrive at any time.
+    unawaited(
+      navigator.pushReplacement(
         MaterialPageRoute<void>(builder: (_) => GroupScreen(groupId: groupId)),
-      );
+      ),
+    );
     if (group?.myMemberId == null) {
       await navigator.push(
         MaterialPageRoute<void>(
@@ -137,6 +141,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
             padding: const EdgeInsets.all(20),
             child: TextField(
               controller: _text,
+              enabled: !_busy,
               autocorrect: false,
               enableSuggestions: false,
               textCapitalization: TextCapitalization.characters,
@@ -155,7 +160,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: TextButton.icon(
-                onPressed: _scan,
+                onPressed: _busy ? null : _scan,
                 icon: const Icon(Icons.qr_code_scanner),
                 label: Text(l.scan),
               ),

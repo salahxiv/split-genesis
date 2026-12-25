@@ -14,22 +14,33 @@ import '../settle/payment_editor_screen.dart';
 import '../../sync/sync_server.dart';
 import '../settings/settings_screen.dart';
 import '../sharing/who_are_you_screen.dart';
-import 'group_copy.dart';
 import 'group_screen.dart';
+
+/// Entries that do not count yet, so every balance is only a part of it.
+List<Widget> balanceNotices(BuildContext context, GroupData g) => [
+  if (g.ledger.missingRates.isNotEmpty) _MissingRates(g),
+  if (g.ledger.incomplete.isNotEmpty)
+    Marked(
+      context.l10n.incomplete(g.ledger.incomplete.length),
+      actions: [
+        (context.l10n.show, () => _open(context, g, g.ledger.incomplete.first)),
+      ],
+    ),
+];
+
+void _open(BuildContext context, GroupData g, String id) {
+  switch (g.item(id)) {
+    case ExpenseItem():
+      context.push(ExpenseDetailScreen(groupId: g.id, expenseId: id));
+    case final PaymentItem payment:
+      context.push(PaymentEditorScreen(group: g, existing: payment));
+    case null:
+  }
+}
 
 /// Everything in a group that somebody has to decide or look at.
 List<Widget> groupNotices(BuildContext context, GroupData g) {
   final l = context.l10n;
-  void open(String id) {
-    switch (g.item(id)) {
-      case ExpenseItem():
-        context.push(ExpenseDetailScreen(groupId: g.id, expenseId: id));
-      case final PaymentItem payment:
-        context.push(PaymentEditorScreen(group: g, existing: payment));
-      case null:
-    }
-  }
-
   final review = [
     for (final e in g.expenses)
       if (e.needsReview) e.id,
@@ -50,21 +61,19 @@ List<Widget> groupNotices(BuildContext context, GroupData g) {
       ),
     // One after the other: a wall of yellow helps nobody.
     if (g.conflicts.isNotEmpty) _ConflictNotice(g, g.conflicts.first),
-    if (g.ledger.missingRates.isNotEmpty) _MissingRates(g, open),
+    ...balanceNotices(context, g),
     if (review.isNotEmpty)
       Marked(
         l.reviewImported(review.length),
-        actions: [(l.show, () => open(review.first))],
-      ),
-    if (g.ledger.incomplete.isNotEmpty)
-      Marked(
-        l.incomplete(g.ledger.incomplete.length),
-        actions: [(l.show, () => open(g.ledger.incomplete.first))],
+        actions: [(l.show, () => _open(context, g, review.first))],
       ),
     if (g.refused > 0)
       Marked(
         l.refused(g.refused),
-        actions: [if (refused.isNotEmpty) (l.show, () => open(refused.first))],
+        actions: [
+          if (refused.isNotEmpty)
+            (l.show, () => _open(context, g, refused.first)),
+        ],
       ),
     if (g.unreadable > 0) Marked(l.unreadable(g.unreadable)),
   ];
@@ -121,7 +130,7 @@ class _NoAccess extends ConsumerWidget {
         context.l10n.continueAsCopy,
         () async {
           final navigator = Navigator.of(context);
-          final id = await continueAsCopy(ref.read(storeProvider), row.id);
+          final id = await ref.read(storeProvider).continueAsCopy(row.id);
           await navigator.pushReplacement(
             MaterialPageRoute<void>(builder: (_) => GroupScreen(groupId: id)),
           );
@@ -132,10 +141,9 @@ class _NoAccess extends ConsumerWidget {
 }
 
 class _MissingRates extends ConsumerStatefulWidget {
-  const _MissingRates(this.group, this.open);
+  const _MissingRates(this.group);
 
   final GroupData group;
-  final ValueChanged<String> open;
 
   @override
   ConsumerState<_MissingRates> createState() => _MissingRatesState();
@@ -148,6 +156,8 @@ class _MissingRatesState extends ConsumerState<_MissingRates> {
     setState(() => _busy = true);
     final g = widget.group;
     final rates = ref.read(ratesProvider);
+    // The answer can arrive when this is no longer on the screen.
+    final store = ref.read(storeProvider);
     final writes = <Write>[];
     String? stillMissing;
     for (final id in g.ledger.missingRates) {
@@ -169,12 +179,12 @@ class _MissingRatesState extends ConsumerState<_MissingRates> {
         );
       }
     }
-    await ref.read(storeProvider).write(g.id, writes);
+    await store.write(g.id, writes);
     if (!mounted) return;
     setState(() => _busy = false);
     if (stillMissing != null) {
       context.say(context.l10n.rateNotFound);
-      widget.open(stillMissing);
+      _open(context, widget.group, stillMissing);
     }
   }
 
@@ -208,9 +218,11 @@ class _ConflictNotice extends ConsumerWidget {
             ? l.youElsewhere
             : group.name(c.memberId);
     final what = entryName(context, group, c.type, c.theirs);
-    void resolve({required bool useMine}) => ref
-        .read(storeProvider)
-        .resolveConflict(group.id, c.id, useMine: useMine);
+    Future<void> resolve({required bool useMine}) => context.save(
+      () => ref
+          .read(storeProvider)
+          .resolveConflict(group.id, c.id, useMine: useMine),
+    );
     return Marked(
       [
         c.theirsDeleted

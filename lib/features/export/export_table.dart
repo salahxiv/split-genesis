@@ -146,13 +146,18 @@ class ExportTable {
   /// A title that starts like a formula would be run by a spreadsheet, and
   /// titles can come from other people.
   static String _safe(String text) =>
-      text.startsWith(RegExp(r'[=+\-@\t\r]')) ? "'$text" : text;
+      text.startsWith(RegExp(r'\s*[=+\-@\t\r]')) ? "'$text" : text;
+
+  static final _number = RegExp(r'^-?\d+([.,]\d+)?$');
+  static final _plain = RegExp(r'^[\p{L}\p{N} .\-]*$', unicode: true);
 
   String toCsv() {
+    // In quotes unless it is harmless whatever sign the program splits at.
     String cell(String text) =>
-        text.contains(RegExp('["\r\n$separator]'))
-            ? '"${text.replaceAll('"', '""')}"'
-            : text;
+        _plain.hasMatch(text) ||
+                (_number.hasMatch(text) && !text.contains(separator))
+            ? text
+            : '"${text.replaceAll('"', '""')}"';
     // The mark at the start tells Excel that this is UTF-8.
     return '\ufeff${[header, ...rows].map((r) => '${r.map(cell).join(separator)}\r\n').join()}';
   }

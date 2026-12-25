@@ -322,6 +322,18 @@ class Store {
       ) ??
       0;
 
+  /// Own changes that only this phone has: waiting, refused, or displaced by
+  /// a change of somebody else.
+  Future<int> unsentCount(String groupId) async =>
+      Sqflite.firstIntValue(
+        await db.rawQuery(
+          'SELECT (SELECT COUNT(*) FROM entries WHERE group_id = ? AND dirty = 1)'
+          ' + (SELECT COUNT(*) FROM conflicts WHERE group_id = ?)',
+          [groupId, groupId],
+        ),
+      ) ??
+      0;
+
   // ---------------------------------------------------------------- writing
 
   Future<void> createGroup({
@@ -484,6 +496,68 @@ class Store {
   Future<void> forgetGroup(String groupId) async {
     await db.delete('groups', where: 'id = ?', whereArgs: [groupId]);
     _notify(groupId);
+  }
+
+  /// Turns a group that can no longer be shared into an own one that can be
+  /// edited again. Everything comes along: deleted entries, the history, and
+  /// decisions that are still open. Returns the new id.
+  Future<String> continueAsCopy(String groupId) async {
+    final id = _newId();
+    await db.transaction((txn) async {
+      final group = await txn.query(
+        'groups',
+        where: 'id = ?',
+        whereArgs: [groupId],
+      );
+      await txn.insert('groups', {
+        'id': id,
+        'my_member_id': group.single['my_member_id'],
+        'created_at': group.single['created_at'],
+      });
+      for (final (table, column) in [
+        ('entries', 'id'),
+        ('history', 'entry_id'),
+        ('conflicts', 'entry_id'),
+      ]) {
+        // Name and currency are an entry with the id of the group.
+        await txn.update(
+          table,
+          {column: id},
+          where: "group_id = ? AND type = 'group'",
+          whereArgs: [groupId],
+        );
+        await txn.update(
+          table,
+          {'group_id': id},
+          where: 'group_id = ?',
+          whereArgs: [groupId],
+        );
+      }
+      // Should the copy be shared one day, all of it is new to the server. It
+      // would take changes with known numbers for repeated ones.
+      await txn.update(
+        'entries',
+        {
+          'version': 0,
+          'dirty': 1,
+          'base': null,
+          'base_deleted': 0,
+          'rejected': null,
+        },
+        where: 'group_id = ?',
+        whereArgs: [id],
+      );
+      await txn.update(
+        'history',
+        {'seq': null},
+        where: 'group_id = ?',
+        whereArgs: [id],
+      );
+      await txn.delete('groups', where: 'id = ?', whereArgs: [groupId]);
+    });
+    _notify(groupId);
+    _notify(id);
+    return id;
   }
 
   /// Closes a conflict. With [useMine] the own version is written again as a

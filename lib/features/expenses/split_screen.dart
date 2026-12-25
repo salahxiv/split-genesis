@@ -21,69 +21,52 @@ class SplitScreen extends StatelessWidget {
     builder: (context, _) {
       final l = context.l10n;
       final shares = draft.shares;
-      return Scaffold(
-        appBar: AppBar(title: Text(l.splitTitle)),
-        body: ListView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.only(bottom: 24),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-              child: Wrap(
-                spacing: 8,
-                children: [
-                  for (final (mode, label) in [
-                    (SplitMode.equal, l.modeEqual),
-                    (SplitMode.shares, l.modeShares),
-                    (SplitMode.exact, l.modeAmounts),
-                    (SplitMode.percent, l.modePercent),
-                  ])
-                    ChoiceChip(
-                      label: Text(label),
-                      selected: draft.mode == mode,
-                      onSelected: (_) => draft.setMode(mode),
-                    ),
-                ],
+      return PopScope(
+        // A number that cannot be read must not disappear unnoticed.
+        canPop: draft.isReadable,
+        child: Scaffold(
+          appBar: AppBar(title: Text(l.splitTitle)),
+          body: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.only(bottom: 24),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final (mode, label) in [
+                      (SplitMode.equal, l.modeEqual),
+                      (SplitMode.shares, l.modeShares),
+                      (SplitMode.exact, l.modeAmounts),
+                      (SplitMode.percent, l.modePercent),
+                    ])
+                      ChoiceChip(
+                        label: Text(label),
+                        selected: draft.mode == mode,
+                        onSelected: (_) => draft.setMode(mode),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            for (final m in draft.people) _person(context, m, shares[m.id]),
-          ],
-        ),
-        bottomNavigationBar: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_problem(context) case final text?) Marked(text),
-            BottomAction(
-              label: l.done,
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
+              for (final m in draft.people) _person(context, m, shares[m.id]),
+            ],
+          ),
+          bottomNavigationBar: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (splitProblem(context, draft) case final text?) Marked(text),
+              BottomAction(
+                label: l.done,
+                onPressed:
+                    draft.isReadable ? () => Navigator.pop(context) : null,
+              ),
+            ],
+          ),
         ),
       );
     },
   );
-
-  String? _problem(BuildContext context) {
-    final l = context.l10n;
-    switch (draft.split) {
-      case SplitOk():
-        return null;
-      case SplitEmpty():
-        return l.nobodyTakesPart;
-      case SplitMismatch(:final missing):
-        final amount =
-            draft.mode == SplitMode.percent
-                ? _percent(context, missing.abs())
-                : context.money.format(missing.abs(), draft.currency);
-        return missing > 0 ? l.stillMissing(amount) : l.tooMuch(amount);
-    }
-  }
-
-  static String _percent(BuildContext context, int basisPoints) {
-    final text = context.money.plain(basisPoints, 'EUR');
-    final zeros = '${context.money.decimalSeparator}00';
-    return '${text.endsWith(zeros) ? text.substring(0, text.length - 3) : text} %';
-  }
 
   Widget _person(BuildContext context, Member m, int? share) {
     final l = context.l10n;
@@ -168,4 +151,27 @@ class SplitScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Why the split does not add up yet, null if it does.
+String? splitProblem(BuildContext context, ExpenseDraft draft) {
+  final l = context.l10n;
+  switch (draft.split) {
+    case SplitOk():
+      return null;
+    case SplitEmpty():
+      return l.nobodyTakesPart;
+    case SplitMismatch(:final missing):
+      final amount =
+          draft.mode == SplitMode.percent
+              ? _percent(context, missing.abs())
+              : context.money.format(missing.abs(), draft.currency);
+      return missing > 0 ? l.stillMissing(amount) : l.tooMuch(amount);
+  }
+}
+
+String _percent(BuildContext context, int basisPoints) {
+  final text = context.money.plain(basisPoints, 'EUR');
+  final zeros = '${context.money.decimalSeparator}00';
+  return '${text.endsWith(zeros) ? text.substring(0, text.length - 3) : text} %';
 }

@@ -83,7 +83,7 @@ class OverviewScreen extends ConsumerWidget {
   }
 }
 
-/// What is open over all groups, separately for every currency.
+/// What I get and what I owe over all groups, separately for every currency.
 class _Total extends StatelessWidget {
   const _Total(this.groups);
 
@@ -92,18 +92,32 @@ class _Total extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final sums = <String, int>{};
+    // Not offset against each other: these are different people, and both
+    // sides still have to pay.
+    final get = <String, int>{};
+    final owe = <String, int>{};
     for (final g in groups) {
-      if (g.me case final me?) {
-        sums[g.currency] = (sums[g.currency] ?? 0) + g.balance(me);
-      }
+      final mine = g.me == null ? 0 : g.balance(g.me!);
+      if (mine == 0) continue;
+      final sums = mine > 0 ? get : owe;
+      sums[g.currency] = (sums[g.currency] ?? 0) + mine;
     }
-    sums.removeWhere((_, v) => v == 0);
-    if (sums.isEmpty) return Lead(l.allSettled);
+    if (get.isEmpty && owe.isEmpty) {
+      final sure = groups.every(
+        (g) =>
+            g.me != null &&
+            g.ledger.missingRates.isEmpty &&
+            g.ledger.incomplete.isEmpty,
+      );
+      return sure ? Lead(l.youSettled) : const SizedBox.shrink();
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final MapEntry(key: currency, value: sum) in sums.entries)
+        for (final MapEntry(key: currency, value: sum) in [
+          ...get.entries,
+          ...owe.entries,
+        ])
           Lead(
             sum > 0
                 ? l.totalGet(context.money.format(sum, currency))

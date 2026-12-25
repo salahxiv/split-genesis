@@ -80,9 +80,15 @@ final syncActivityProvider = StreamProvider<Set<String>>(
 final invitesProvider = FutureProvider.autoDispose.family<List<Invite>, String>(
   (ref, id) async => await ref.watch(cloudProvider)?.invites(id) ?? const [],
 );
-final accessProvider = FutureProvider.autoDispose.family<List<Access>, String>(
-  (ref, id) async => await ref.watch(cloudProvider)?.access(id) ?? const [],
-);
+final accessProvider = FutureProvider.autoDispose.family<List<Access>, String>((
+  ref,
+  id,
+) async {
+  // A group that is only on this phone is nobody else's business.
+  final group = await ref.watch(storeProvider).group(id);
+  if (group?.syncState != GroupSyncState.on) return const [];
+  return await ref.watch(cloudProvider)?.access(id) ?? const [];
+});
 
 /// Whether the data of the old app version could not be taken over. It is
 /// still in its own file and can be tried again.

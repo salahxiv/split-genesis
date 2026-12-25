@@ -328,9 +328,9 @@ class _SyncLine extends ConsumerWidget {
                 ? l.waitingOffline(group.pending)
                 : l.waiting(group.pending)
             : offline
-            ? l.offlineSince(
-              row.lastSyncedAt == null ? '' : context.moment(row.lastSyncedAt!),
-            )
+            ? row.lastSyncedAt == null
+                ? l.offlineNever
+                : l.offlineSince(context.moment(row.lastSyncedAt!))
             : null;
     if (text == null) return const SizedBox.shrink();
     return Padding(

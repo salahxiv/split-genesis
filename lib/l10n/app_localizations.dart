@@ -230,6 +230,12 @@ abstract class AppLocalizations {
   /// **'Drinks'**
   String get catDrinks;
 
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
   /// No description provided for @catEntertainment.
   ///
   /// In en, this message translates to:
@@ -301,12 +307,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rent and utilities'**
   String get catUtilities;
-
-  /// No description provided for @category.
-  ///
-  /// In en, this message translates to:
-  /// **'Category'**
-  String get category;
 
   /// No description provided for @choose.
   ///
@@ -380,12 +380,6 @@ abstract class AppLocalizations {
   /// **'Continue as my own copy'**
   String get continueAsCopy;
 
-  /// No description provided for @copiesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'All shared groups go on as copies that only exist on this phone. Changes of the others no longer arrive here.'**
-  String get copiesBody;
-
   /// No description provided for @converted.
   ///
   /// In en, this message translates to:
@@ -397,6 +391,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copied'**
   String get copied;
+
+  /// No description provided for @copiesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All shared groups go on as copies that only exist on this phone. Changes of the others no longer arrive here.'**
+  String get copiesBody;
 
   /// No description provided for @copy.
   ///
@@ -506,6 +506,12 @@ abstract class AppLocalizations {
   /// **'Ends your access to all shared groups'**
   String get deleteAccountHint;
 
+  /// No description provided for @deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get deleted;
+
   /// No description provided for @deleteDigit.
   ///
   /// In en, this message translates to:
@@ -535,12 +541,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The group exists only on this device. It cannot be brought back. Export it first if you still need the numbers.'**
   String get deleteHint;
-
-  /// No description provided for @deleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Deleted'**
-  String get deleted;
 
   /// No description provided for @discard.
   ///
@@ -686,6 +686,12 @@ abstract class AppLocalizations {
   /// **'No longer in the group, but something is still open'**
   String get formerMember;
 
+  /// No description provided for @formerSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer in the group'**
+  String get formerSettled;
+
   /// No description provided for @fromRepetition.
   ///
   /// In en, this message translates to:
@@ -818,6 +824,12 @@ abstract class AppLocalizations {
   /// **'This is not a valid IBAN. Check it for typos.'**
   String get ibanInvalid;
 
+  /// No description provided for @ibanOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'The QR code only works with an account in the European Economic Area.'**
+  String get ibanOutside;
+
   /// No description provided for @importFailed.
   ///
   /// In en, this message translates to:
@@ -835,6 +847,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invite'**
   String get invite;
+
+  /// No description provided for @invitedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'invited by {name}'**
+  String invitedBy(String name);
 
   /// No description provided for @inviteHint.
   ///
@@ -865,12 +883,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Let the others scan the code or send it to them.'**
   String get inviteScanHint;
-
-  /// No description provided for @invitedBy.
-  ///
-  /// In en, this message translates to:
-  /// **'invited by {name}'**
-  String invitedBy(String name);
 
   /// No description provided for @inviteTitle.
   ///
@@ -1004,6 +1016,12 @@ abstract class AppLocalizations {
   /// **'You are not settled yet.'**
   String get leaveOpenBalance;
 
+  /// No description provided for @leaveUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One of your changes has not reached the others. It is lost when you leave.} other{{count} of your changes have not reached the others. They are lost when you leave.}}'**
+  String leaveUnsent(int count);
+
   /// No description provided for @lessFor.
   ///
   /// In en, this message translates to:
@@ -1046,12 +1064,6 @@ abstract class AppLocalizations {
   /// **'Mark as paid'**
   String get markPaid;
 
-  /// No description provided for @meObject.
-  ///
-  /// In en, this message translates to:
-  /// **'me'**
-  String get meObject;
-
   /// No description provided for @memberGets.
   ///
   /// In en, this message translates to:
@@ -1075,6 +1087,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'People'**
   String get membersTitle;
+
+  /// No description provided for @meObject.
+  ///
+  /// In en, this message translates to:
+  /// **'me'**
+  String get meObject;
 
   /// No description provided for @missing.
   ///
@@ -1184,6 +1202,18 @@ abstract class AppLocalizations {
   /// **'You no longer have access to this group.'**
   String get noAccess;
 
+  /// No description provided for @nobodyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody paid'**
+  String get nobodyPaid;
+
+  /// No description provided for @nobodyTakesPart.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one person has to take part.'**
+  String get nobodyTakesPart;
+
   /// No description provided for @noConnection.
   ///
   /// In en, this message translates to:
@@ -1220,17 +1250,11 @@ abstract class AppLocalizations {
   /// **'You no longer have access to this group. The last state stays readable here.'**
   String get noLongerShared;
 
-  /// No description provided for @nobodyPaid.
+  /// No description provided for @notAnInvite.
   ///
   /// In en, this message translates to:
-  /// **'Nobody paid'**
-  String get nobodyPaid;
-
-  /// No description provided for @nobodyTakesPart.
-  ///
-  /// In en, this message translates to:
-  /// **'At least one person has to take part.'**
-  String get nobodyTakesPart;
+  /// **'This is not an invitation to Split Genesis.'**
+  String get notAnInvite;
 
   /// No description provided for @notANumber.
   ///
@@ -1238,29 +1262,11 @@ abstract class AppLocalizations {
   /// **'Not a number'**
   String get notANumber;
 
-  /// No description provided for @notAnInvite.
-  ///
-  /// In en, this message translates to:
-  /// **'This is not an invitation to Split Genesis.'**
-  String get notAnInvite;
-
   /// No description provided for @notChosenYet.
   ///
   /// In en, this message translates to:
   /// **'Has not chosen a name yet'**
   String get notChosenYet;
-
-  /// No description provided for @notInTheList.
-  ///
-  /// In en, this message translates to:
-  /// **'I am not in the list'**
-  String get notInTheList;
-
-  /// No description provided for @notSentYet.
-  ///
-  /// In en, this message translates to:
-  /// **'Not transferred yet'**
-  String get notSentYet;
 
   /// No description provided for @note.
   ///
@@ -1292,6 +1298,30 @@ abstract class AppLocalizations {
   /// **'Nothing found'**
   String get nothingFound;
 
+  /// No description provided for @notInTheList.
+  ///
+  /// In en, this message translates to:
+  /// **'I am not in the list'**
+  String get notInTheList;
+
+  /// No description provided for @notSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This could not be saved. Check the free space of the phone and try again.'**
+  String get notSaved;
+
+  /// No description provided for @notSentYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not transferred yet'**
+  String get notSentYet;
+
+  /// No description provided for @offlineNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected. This group has never been synced.'**
+  String get offlineNever;
+
   /// No description provided for @offlineSince.
   ///
   /// In en, this message translates to:
@@ -1316,6 +1346,12 @@ abstract class AppLocalizations {
   /// **'Only mine'**
   String get onlyMine;
 
+  /// No description provided for @onlyOnePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one person paid'**
+  String get onlyOnePaid;
+
   /// No description provided for @onlyOnThisDevice.
   ///
   /// In en, this message translates to:
@@ -1327,12 +1363,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing of it is on a server. Tap to share it or back it up.'**
   String get onlyOnThisDeviceHint;
-
-  /// No description provided for @onlyOnePaid.
-  ///
-  /// In en, this message translates to:
-  /// **'Only one person paid'**
-  String get onlyOnePaid;
 
   /// No description provided for @openInvites.
   ///
@@ -1364,17 +1394,17 @@ abstract class AppLocalizations {
   /// **'split differently'**
   String get otherSplit;
 
-  /// No description provided for @ownShare.
-  ///
-  /// In en, this message translates to:
-  /// **'own share'**
-  String get ownShare;
-
   /// No description provided for @owner.
   ///
   /// In en, this message translates to:
   /// **'manages the group'**
   String get owner;
+
+  /// No description provided for @ownShare.
+  ///
+  /// In en, this message translates to:
+  /// **'own share'**
+  String get ownShare;
 
   /// No description provided for @paidBy.
   ///
@@ -1592,17 +1622,17 @@ abstract class AppLocalizations {
   /// **'The exchange rate is missing. Until then this does not count.'**
   String get rateMissingLong;
 
-  /// No description provided for @rateTooLarge.
-  ///
-  /// In en, this message translates to:
-  /// **'With this rate the amount becomes impossibly large. Check the rate.'**
-  String get rateTooLarge;
-
   /// No description provided for @rateNotFound.
   ///
   /// In en, this message translates to:
   /// **'No exchange rate found. You can enter it yourself or save without it and add it later.'**
   String get rateNotFound;
+
+  /// No description provided for @rateTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'With this rate the amount becomes impossibly large. Check the rate.'**
+  String get rateTooLarge;
 
   /// No description provided for @recovered.
   ///
@@ -1664,18 +1694,6 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get remove;
 
-  /// No description provided for @removeFromGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from the group'**
-  String get removeFromGroup;
-
-  /// No description provided for @removeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Entries and balance stay'**
-  String get removeHint;
-
   /// No description provided for @removed.
   ///
   /// In en, this message translates to:
@@ -1687,6 +1705,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} was removed. Whoever manages the group can end the access under “Invite”.'**
   String removedStillAccess(String name);
+
+  /// No description provided for @removeFromGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the group'**
+  String get removeFromGroup;
+
+  /// No description provided for @removeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries and balance stay'**
+  String get removeHint;
 
   /// No description provided for @rename.
   ///
@@ -1747,6 +1777,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Withdraw'**
   String get revoke;
+
+  /// No description provided for @sameNameTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'several people use this name'**
+  String get sameNameTwice;
 
   /// No description provided for @save.
   ///
@@ -1820,6 +1856,12 @@ abstract class AppLocalizations {
   /// **'Several people paid'**
   String get severalPaid;
 
+  /// No description provided for @sharedElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'This group was already shared from another device, and this one has no access to it. Ask for an invitation, or continue with your own copy.'**
+  String get sharedElsewhere;
+
   /// No description provided for @sharingUnavailable.
   ///
   /// In en, this message translates to:
@@ -1843,18 +1885,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'QR code for the transfer'**
   String get showGiroCode;
-
-  /// No description provided for @sameNameTwice.
-  ///
-  /// In en, this message translates to:
-  /// **'several people use this name'**
-  String get sameNameTwice;
-
-  /// No description provided for @sharedElsewhere.
-  ///
-  /// In en, this message translates to:
-  /// **'This group was already shared from another device, and this one has no access to it. Ask for an invitation, or continue with your own copy.'**
-  String get sharedElsewhere;
 
   /// No description provided for @signedOut.
   ///
@@ -1958,18 +1988,6 @@ abstract class AppLocalizations {
   /// **'the group'**
   String get theGroup;
 
-  /// No description provided for @theRepetition.
-  ///
-  /// In en, this message translates to:
-  /// **'a repeating expense'**
-  String get theRepetition;
-
-  /// No description provided for @theRest.
-  ///
-  /// In en, this message translates to:
-  /// **'The rest'**
-  String get theRest;
-
   /// No description provided for @themeDark.
   ///
   /// In en, this message translates to:
@@ -1987,6 +2005,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automatic'**
   String get themeSystem;
+
+  /// No description provided for @theRepetition.
+  ///
+  /// In en, this message translates to:
+  /// **'a repeating expense'**
+  String get theRepetition;
+
+  /// No description provided for @theRest.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest'**
+  String get theRest;
 
   /// No description provided for @thisDevice.
   ///
@@ -2072,6 +2102,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{One entry comes from a newer app version and is not shown here. Update the app.} other{{count} entries come from a newer app version and are not shown here. Update the app.}}'**
   String unreadable(int count);
 
+  /// No description provided for @usedOnOtherDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Already used on another device'**
+  String get usedOnOtherDevice;
+
+  /// No description provided for @usedTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Used {uses} of {max} times'**
+  String usedTimes(int uses, int max);
+
   /// No description provided for @useMine.
   ///
   /// In en, this message translates to:
@@ -2089,18 +2131,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Brings back the groups from your old phone'**
   String get useRecoveryHint;
-
-  /// No description provided for @usedOnOtherDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'Already used on another device'**
-  String get usedOnOtherDevice;
-
-  /// No description provided for @usedTimes.
-  ///
-  /// In en, this message translates to:
-  /// **'Used {uses} of {max} times'**
-  String usedTimes(int uses, int max);
 
   /// No description provided for @validUntil.
   ///
@@ -2258,12 +2288,6 @@ abstract class AppLocalizations {
   /// **'You pay {name} {amount}'**
   String youPay(String name, String amount);
 
-  /// No description provided for @youSettled.
-  ///
-  /// In en, this message translates to:
-  /// **'You are settled'**
-  String get youSettled;
-
   /// No description provided for @yourIban.
   ///
   /// In en, this message translates to:
@@ -2287,6 +2311,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your version: {text}'**
   String yourVersion(String text);
+
+  /// No description provided for @youSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'You are settled'**
+  String get youSettled;
 }
 
 class _AppLocalizationsDelegate

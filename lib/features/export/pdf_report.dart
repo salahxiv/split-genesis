@@ -14,6 +14,8 @@ final _emoji = RegExp(
   unicode: true,
 );
 final _rightToLeft = RegExp('[\u0590-\u08ff\ufb1d-\ufeff]');
+const _letters = '[\u0600-\u08ff\ufb50-\ufeff]+';
+final _arabicWords = RegExp('$_letters(?: +$_letters)*');
 
 /// Balances, open payments and all entries on A4.
 Future<Uint8List> buildPdf(ExportTable t, ReportFonts fonts) {
@@ -26,21 +28,46 @@ Future<Uint8List> buildPdf(ExportTable t, ReportFonts fonts) {
       fontFallback: [arabic],
     ),
   );
+  final arabicStyle = pw.TextStyle(fontNormal: arabic, fontBold: arabic);
   pw.Widget text(
     String s, {
     double size = 10,
     bool bold = false,
     bool end = false,
-  }) => pw.Text(
-    s.replaceAll(_emoji, '').trim(),
-    textAlign: end ? pw.TextAlign.right : pw.TextAlign.left,
-    textDirection:
-        _rightToLeft.hasMatch(s) ? pw.TextDirection.rtl : pw.TextDirection.ltr,
-    style: pw.TextStyle(
-      fontSize: size,
-      fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
-    ),
-  );
+  }) {
+    // The fallback font is chosen letter by letter, and single letters are not
+    // joined. So Arabic words get their font as a whole.
+    final parts = <pw.InlineSpan>[];
+    s
+        .replaceAll(_emoji, '')
+        .trim()
+        .splitMapJoin(
+          _arabicWords,
+          onMatch: (m) {
+            parts.add(pw.TextSpan(text: m[0], style: arabicStyle));
+            return '';
+          },
+          onNonMatch: (other) {
+            if (other.isNotEmpty) parts.add(pw.TextSpan(text: other));
+            return '';
+          },
+        );
+    return pw.RichText(
+      textAlign: end ? pw.TextAlign.right : pw.TextAlign.left,
+      textDirection:
+          _rightToLeft.hasMatch(s)
+              ? pw.TextDirection.rtl
+              : pw.TextDirection.ltr,
+      text: pw.TextSpan(
+        children: parts,
+        style: pw.TextStyle(
+          fontSize: size,
+          fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+        ),
+      ),
+    );
+  }
+
   pw.Widget heading(String s) => pw.Padding(
     padding: const pw.EdgeInsets.only(top: 18, bottom: 6),
     child: text(s, size: 13, bold: true),

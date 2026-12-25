@@ -54,7 +54,9 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     });
     if (!mounted) return;
     setState(() => _busy = false);
-    if (done ?? false) context.say(context.l10n.backedUp);
+    if (done == null) return;
+    _refresh();
+    context.say(context.l10n.backedUp);
   }
 
   Future<void> _send(GroupData g, Invite invite, BuildContext button) async {
@@ -125,7 +127,14 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
                   _refresh();
                 },
               ),
-              _AccessList(group: g, onChanged: _refresh),
+              _AccessList(
+                group: g,
+                onChanged: () {
+                  // The server ends all open invitations as well.
+                  setState(() => _invite = null);
+                  _refresh();
+                },
+              ),
             ],
           ],
         ),

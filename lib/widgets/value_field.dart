@@ -22,7 +22,9 @@ class ValueField extends StatefulWidget {
   /// Read out by screen readers.
   final String label;
   final String? suffix;
-  final ValueChanged<int> onChanged;
+
+  /// Null while the text is not a number.
+  final ValueChanged<int?> onChanged;
 
   @override
   State<ValueField> createState() => _ValueFieldState();
@@ -63,7 +65,8 @@ class _ValueFieldState extends State<ValueField> {
     final value =
         text.trim().isEmpty ? 0 : context.money.parse(text, widget.currency);
     setState(() => _invalid = value == null);
-    widget.onChanged(_shown = value ?? 0);
+    _shown = value ?? 0;
+    widget.onChanged(value);
   }
 
   @override

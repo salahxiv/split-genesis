@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -114,9 +115,17 @@ void main() {
     expect(german, contains('"a;b\n""c"""'));
     expect(german, contains(';1,00;EUR;'));
     expect((await table('en')).toCsv(), contains(',1.00,EUR,'));
+
+    // People can tell their program to split at other signs as well.
+    await add('hidden', 'Taxi,=1+1,Ende', 100, note: 'a\t=2+2');
+    final csv = (await table('de')).toCsv();
+    expect(csv, contains(';"Taxi,=1+1,Ende";'));
+    expect(csv, contains(';"a\t=2+2"'));
+    await add('hidden', 'Taxi;=1+1', 100);
+    expect((await table('en')).toCsv(), contains(',"Taxi;=1+1",'));
   });
 
-  test('the PDF holds long groups and every script', () async {
+  test('the PDF holds long groups and an Arabic name', () async {
     await store.write('rome', [
       Write(EntryType.group, 'rome', {'name': 'رحلة روما \u{1F355}'}),
     ]);
@@ -130,7 +139,20 @@ void main() {
       bold: font('Roboto-Bold'),
       arabic: font('NotoSansArabic-Regular'),
     ));
-    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    final content = latin1.decode(bytes);
+    expect(content, startsWith('%PDF-'));
+    // 304 rows do not fit on fewer pages. Were they cut off, it would be one.
+    final pages = RegExp(r'/Type\s*/Page\b').allMatches(content).length;
+    expect(pages, inInclusiveRange(7, 20));
+    // Letters are joined: the one in the middle of the first word has another
+    // form there (FEA3) than alone (FEA1).
+    final unpacked =
+        [
+          for (final m in RegExp(r'stream\r?\n').allMatches(content))
+            if (content.startsWith('\x78', m.end)) _unpack(bytes, m.end),
+        ].join().toLowerCase();
+    expect(unpacked, contains('fea3'));
+    expect(unpacked, isNot(contains('fea1')));
     const folder = String.fromEnvironment('PICTURES');
     if (folder.isNotEmpty) File('$folder/export.pdf').writeAsBytesSync(bytes);
   });
@@ -141,4 +163,19 @@ void main() {
     expect(fileName('...'), 'split-genesis');
     expect(fileName('x' * 200), hasLength(60));
   });
+}
+
+/// What starts at [from], as far as it can be read. Fonts are not text.
+String _unpack(Uint8List bytes, int from) {
+  final out = BytesBuilder();
+  final sink = ZLibDecoder().startChunkedConversion(
+    ByteConversionSink.withCallback(out.add),
+  );
+  try {
+    sink.add(Uint8List.sublistView(bytes, from));
+    sink.close();
+  } on FormatException {
+    // The next object follows right after it.
+  }
+  return latin1.decode(out.toBytes());
 }
