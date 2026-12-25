@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../data/store.dart';
 import '../../domain/group_data.dart';
 import '../../widgets/common.dart';
+import '../../widgets/pull_to_sync.dart';
 import '../settings/settings_screen.dart';
 import '../sharing/join_screen.dart';
 import 'group_editor_screen.dart';
@@ -43,28 +44,33 @@ class OverviewScreen extends ConsumerWidget {
               ? groups.hasError
                   ? LoadError(onRetry: () => ref.invalidate(groupsProvider))
                   : null
-              : ListView(
-                padding: const EdgeInsets.only(bottom: 24),
-                children: [
-                  if (ref.watch(importFailedProvider))
-                    Marked(
-                      l.importFailed,
-                      actions: [
-                        (
-                          l.tryAgain,
-                          () => ref.read(importFailedProvider.notifier).retry(),
-                        ),
-                      ],
-                    ),
-                  if (list.any(isSignedOut)) const SignedOutNotice(),
-                  if (list.isEmpty)
-                    Lead(l.noGroups, sub: l.noGroupsHint)
-                  else ...[
-                    _Total(list),
-                    const SizedBox(height: 16),
-                    for (final g in list) _GroupRow(g),
+              : PullToSync(
+                groups: list,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 24),
+                  children: [
+                    if (ref.watch(importFailedProvider))
+                      Marked(
+                        l.importFailed,
+                        actions: [
+                          (
+                            l.tryAgain,
+                            () =>
+                                ref.read(importFailedProvider.notifier).retry(),
+                          ),
+                        ],
+                      ),
+                    if (list.any(isSignedOut)) const SignedOutNotice(),
+                    if (list.isEmpty)
+                      Lead(l.noGroups, sub: l.noGroupsHint)
+                    else ...[
+                      _Total(list),
+                      const SizedBox(height: 16),
+                      for (final g in list) _GroupRow(g),
+                    ],
                   ],
-                ],
+                ),
               ),
       bottomNavigationBar:
           list == null

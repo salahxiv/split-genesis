@@ -8,6 +8,7 @@ import '../../data/store.dart';
 import '../../domain/group_data.dart';
 import '../../widgets/balance_scale.dart';
 import '../../widgets/common.dart';
+import '../../widgets/pull_to_sync.dart';
 import '../../widgets/with_group.dart';
 import '../expenses/expense_detail_screen.dart';
 import '../expenses/expense_editor_screen.dart';
@@ -81,72 +82,81 @@ class _GroupScreenState extends State<GroupScreen> {
           ),
         ],
       ),
-      body: CustomScrollView(
-        slivers: [
-          SliverList.list(
-            children: [
-              if (me != null)
-                Lead(
-                  balanceText(context, g, me),
-                  color: context.colors.of(g.balance(me)),
-                )
-              else if (g.ledger.isSettled)
-                Lead(l.allSettled),
-              _SyncLine(g),
-              ...groupNotices(context, g),
-              if (g.members.length > 1)
-                BalanceScale(
-                  group: g,
-                  onTap:
-                      (id) =>
-                          context.push(WhyScreen(groupId: g.id, memberId: id)),
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    if (!g.ledger.isSettled)
-                      OutlinedButton(
-                        onPressed:
-                            () => context.push(SettleScreen(groupId: g.id)),
-                        child: Text(l.settleUp),
-                      ),
-                    if (g.timeline.isNotEmpty)
-                      OutlinedButton(
-                        onPressed:
-                            () => context.push(StatisticsScreen(groupId: g.id)),
-                        child: Text(l.statistics),
-                      ),
-                  ],
-                ),
-              ),
-              if (g.timeline.isEmpty)
+      body: PullToSync(
+        groups: [g],
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverList.list(
+              children: [
+                if (me != null)
+                  Lead(
+                    balanceText(context, g, me),
+                    color: context.colors.of(g.balance(me)),
+                  )
+                else if (g.ledger.isSettled)
+                  Lead(l.allSettled),
+                _SyncLine(g),
+                ...groupNotices(context, g),
+                if (g.members.length > 1)
+                  BalanceScale(
+                    group: g,
+                    onTap:
+                        (id) => context.push(
+                          WhyScreen(groupId: g.id, memberId: id),
+                        ),
+                  ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                  child: Text(l.noExpenses, style: context.text.bodyLarge),
-                )
-              else
-                _filter(context, g),
-              if (g.timeline.isNotEmpty && rows.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Text(l.nothingFound, style: context.text.bodyLarge),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      if (!g.ledger.isSettled)
+                        OutlinedButton(
+                          onPressed:
+                              () => context.push(SettleScreen(groupId: g.id)),
+                          child: Text(l.settleUp),
+                        ),
+                      if (g.timeline.isNotEmpty)
+                        OutlinedButton(
+                          onPressed:
+                              () =>
+                                  context.push(StatisticsScreen(groupId: g.id)),
+                          child: Text(l.statistics),
+                        ),
+                    ],
+                  ),
                 ),
-            ],
-          ),
-          SliverList.builder(
-            itemCount: rows.length,
-            itemBuilder:
-                (context, i) => switch (rows[i]) {
-                  final DateTime day => SectionTitle(context.day(day)),
-                  final TimelineItem item => TimelineRow(group: g, item: item),
-                  _ => const SizedBox.shrink(),
-                },
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: 24)),
-        ],
+                if (g.timeline.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                    child: Text(l.noExpenses, style: context.text.bodyLarge),
+                  )
+                else
+                  _filter(context, g),
+                if (g.timeline.isNotEmpty && rows.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(l.nothingFound, style: context.text.bodyLarge),
+                  ),
+              ],
+            ),
+            SliverList.builder(
+              itemCount: rows.length,
+              itemBuilder:
+                  (context, i) => switch (rows[i]) {
+                    final DateTime day => SectionTitle(context.day(day)),
+                    final TimelineItem item => TimelineRow(
+                      group: g,
+                      item: item,
+                    ),
+                    _ => const SizedBox.shrink(),
+                  },
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          ],
+        ),
       ),
       bottomNavigationBar:
           removed || g.active.isEmpty

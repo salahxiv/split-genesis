@@ -235,6 +235,32 @@ void main() {
       expect(find.text(l.codeExpired), findsOneWidget);
     });
 
+    testWidgets('pulling down fetches what others added', (tester) async {
+      final (server, benStore, benEngine) = await ben();
+      final cloud = await FakeCloud.connect(server, 'phone');
+      await server.addAccess('rome', 'phone');
+      final app = await AppHarness.start(
+        tester,
+        cloud: cloud,
+        prepare: (store) => store.addJoinedGroup('rome', myMemberId: 'anna'),
+      );
+      await app.sync();
+      await app.open(const GroupScreen(groupId: 'rome'));
+      await benStore.write('rome', [
+        Write(EntryType.expense, 'hotel', {'title': 'Pension'}),
+      ]);
+      await benEngine.sync('rome');
+      await app.sync();
+      expect((await payload(app, 'hotel'))['title'], 'Hotel');
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, 400),
+        1000,
+      );
+      await app.sync();
+      expect((await payload(app, 'hotel'))['title'], 'Pension');
+    });
+
     testWidgets('two people changed the same amount', (tester) async {
       final (server, benStore, benEngine) = await ben();
       final cloud = await FakeCloud.connect(server, 'phone');
