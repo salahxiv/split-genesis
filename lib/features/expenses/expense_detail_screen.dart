@@ -55,22 +55,16 @@ class ExpenseDetailScreen extends ConsumerWidget {
     Future<void> delete() async {
       final store = ref.read(storeProvider);
       final messenger = ScaffoldMessenger.of(context);
+      Future<bool> save(Write write) =>
+          messenger.save(l, () => store.write(g.id, [write]));
       Navigator.pop(context);
-      await store.write(g.id, [Write.delete(EntryType.expense, e.id)]);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(l.deleted),
-            action: SnackBarAction(
-              label: l.undo,
-              onPressed:
-                  () => store.write(g.id, [
-                    Write.restore(EntryType.expense, e.id),
-                  ]),
-            ),
-          ),
+      if (await save(Write.delete(EntryType.expense, e.id))) {
+        messenger.note(
+          l.deleted,
+          action: l.undo,
+          onAction: () => save(Write.restore(EntryType.expense, e.id)),
         );
+      }
     }
 
     void edit() => context.push(

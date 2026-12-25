@@ -218,7 +218,8 @@ class GroupSettingsScreen extends ConsumerWidget {
         if (done == null) return;
       }
     } else {
-      await ref.read(storeProvider).forgetGroup(g.id);
+      final store = ref.read(storeProvider);
+      if (!await context.save(() => store.forgetGroup(g.id))) return;
     }
     navigator.popUntil((r) => r.isFirst);
   }
@@ -235,14 +236,16 @@ class GroupSettingsScreen extends ConsumerWidget {
     final title =
         '${expenseTitle(context, e)}, '
         '${context.money.format(e.amount, e.currency)}';
+    Future<void> save(Write write) =>
+        context.save(() => store.write(g.id, [write]));
     Future<void> delete() async {
       final yes = await context.confirm(
         title: l.stopRepetition,
         body: l.stopRepetitionHint,
         action: l.delete,
       );
-      if (yes) {
-        await store.write(g.id, [Write.delete(EntryType.recurring, r.id)]);
+      if (yes && context.mounted) {
+        await save(Write.delete(EntryType.recurring, r.id));
       }
     }
 
@@ -263,9 +266,9 @@ class GroupSettingsScreen extends ConsumerWidget {
                 value: !r.paused,
                 onChanged:
                     canEdit
-                        ? (on) => store.write(g.id, [
+                        ? (on) => save(
                           Write(EntryType.recurring, r.id, {'paused': !on}),
-                        ])
+                        )
                         : null,
               ),
             ),
@@ -288,6 +291,9 @@ class GroupSettingsScreen extends ConsumerWidget {
   ) async {
     final l = context.l10n;
     final store = ref.read(storeProvider);
+    Future<bool> save(Json change) => context.save(
+      () => store.write(g.id, [Write(EntryType.member, m.id, change)]),
+    );
     final action = await showModalBottomSheet<String>(
       context: context,
       useSafeArea: true,
@@ -318,15 +324,9 @@ class GroupSettingsScreen extends ConsumerWidget {
         capitalization: TextCapitalization.words,
         check: (t) => _nameProblem(context, g, t, except: m.id),
       );
-      if (name == null) return;
-      await store.write(g.id, [
-        Write(EntryType.member, m.id, {'name': name}),
-      ]);
+      if (name != null && context.mounted) await save({'name': name});
     } else {
-      await store.write(g.id, [
-        Write(EntryType.member, m.id, {'removed': !m.removed}),
-      ]);
-      if (m.removed) return;
+      if (!await save({'removed': !m.removed}) || m.removed) return;
       final ended =
           !g.isShared ||
           await (ref.read(sharingProvider)?.endAccessOf(g.id, m.id) ?? false);
@@ -366,12 +366,14 @@ Future<String?> addMember(
     capitalization: TextCapitalization.words,
     check: (t) => _nameProblem(context, g, t),
   );
-  if (name == null) return null;
+  if (name == null || !context.mounted) return null;
   final id = const Uuid().v4();
-  await ref.read(storeProvider).write(g.id, [
-    Write(EntryType.member, id, Member(id: id, name: name).toJson()),
-  ]);
-  return id;
+  final saved = await context.save(
+    () => ref.read(storeProvider).write(g.id, [
+      Write(EntryType.member, id, Member(id: id, name: name).toJson()),
+    ]),
+  );
+  return saved ? id : null;
 }
 
 /// Only shown to the owner. Asks the server who that is.

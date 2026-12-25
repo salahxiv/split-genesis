@@ -154,22 +154,16 @@ class _PaymentEditorScreenState extends ConsumerState<PaymentEditorScreen> {
     final l = context.l10n;
     final store = ref.read(storeProvider);
     final messenger = ScaffoldMessenger.of(context);
+    Future<bool> save(Write write) =>
+        messenger.save(l, () => store.write(_group.id, [write]));
     Navigator.pop(context);
-    await store.write(_group.id, [Write.delete(EntryType.payment, _id)]);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l.deleted),
-          action: SnackBarAction(
-            label: l.undo,
-            onPressed:
-                () => store.write(_group.id, [
-                  Write.restore(EntryType.payment, _id),
-                ]),
-          ),
-        ),
+    if (await save(Write.delete(EntryType.payment, _id))) {
+      messenger.note(
+        l.deleted,
+        action: l.undo,
+        onAction: () => save(Write.restore(EntryType.payment, _id)),
       );
+    }
   }
 
   @override

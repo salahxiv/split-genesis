@@ -298,6 +298,26 @@ void main() {
       expect(find.textContaining(l.leaveUnsent(1)), findsOneWidget);
     });
 
+    testWidgets('a note never covers the number pad', (tester) async {
+      final app = await AppHarness.start(tester, prepare: romeTrip);
+      await app.open(const GroupScreen(groupId: 'rome'));
+      Future<void> pay() async {
+        await app.tap(l.settleUp);
+        await app.tap(l.markPaid);
+        expect(find.text(l.undo), findsOneWidget);
+        await app.back();
+      }
+
+      await pay();
+      await app.tap(l.addExpense);
+      expect(find.text(l.undo), findsNothing);
+      await app.back();
+      // Nobody has to put it away either.
+      await pay();
+      await tester.pumpAndSettle(const Duration(seconds: 10));
+      expect(find.text(l.undo), findsNothing);
+    });
+
     testWidgets('undoing the deletion of a payment', (tester) async {
       final app = await AppHarness.start(tester, prepare: romeTrip);
       final g = await app.group('rome');

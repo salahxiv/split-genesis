@@ -36,24 +36,18 @@ extension AppContext on BuildContext {
   String moment(DateTime d) =>
       DateFormat.MMMd(_locale).add_jm().format(d.toLocal());
 
-  Future<T?> push<T>(Widget screen, {bool fullscreen = false}) =>
-      Navigator.of(this).push<T>(
-        MaterialPageRoute(builder: (_) => screen, fullscreenDialog: fullscreen),
-      );
-
-  void say(String message, {String? action, VoidCallback? onAction}) {
-    final messenger = ScaffoldMessenger.of(this);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(message),
-        action:
-            action == null
-                ? null
-                : SnackBarAction(label: action, onPressed: onAction!),
-      ),
+  /// A note about the last step must not cover the buttons of the next one.
+  Future<T?> push<T>(Widget screen, {bool fullscreen = false}) {
+    ScaffoldMessenger.of(this).hideCurrentSnackBar();
+    return Navigator.of(this).push<T>(
+      MaterialPageRoute(builder: (_) => screen, fullscreenDialog: fullscreen),
     );
   }
+
+  void say(String message, {String? action, VoidCallback? onAction}) =>
+      ScaffoldMessenger.of(
+        this,
+      ).note(message, action: action, onAction: onAction);
 
   /// Asks before something that cannot be taken back.
   Future<bool> confirm({
@@ -86,15 +80,8 @@ extension AppContext on BuildContext {
 
   /// Writes something on this phone. Says so if that did not work and returns
   /// false then.
-  Future<bool> save(Future<void> Function() write) async {
-    try {
-      await write();
-      return true;
-    } on DatabaseException {
-      if (mounted) say(l10n.notSaved);
-      return false;
-    }
-  }
+  Future<bool> save(Future<void> Function() write) =>
+      ScaffoldMessenger.of(this).save(l10n, write);
 
   /// Runs something that needs the server. Says so if it did not work and
   /// returns null then.
@@ -109,5 +96,36 @@ extension AppContext on BuildContext {
       if (mounted) say(l10n.noAccess);
     }
     return null;
+  }
+}
+
+/// For what goes on after a screen was closed.
+extension AppMessenger on ScaffoldMessengerState {
+  /// Disappears on its own. With an action, Flutter would leave it there for
+  /// good, on top of whatever comes next.
+  void note(String message, {String? action, VoidCallback? onAction}) {
+    hideCurrentSnackBar();
+    showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: Duration(seconds: action == null ? 4 : 8),
+        persist: false,
+        action:
+            action == null
+                ? null
+                : SnackBarAction(label: action, onPressed: onAction!),
+      ),
+    );
+  }
+
+  /// See [AppContext.save].
+  Future<bool> save(AppLocalizations l, Future<void> Function() write) async {
+    try {
+      await write();
+      return true;
+    } on DatabaseException {
+      if (mounted) note(l.notSaved);
+      return false;
+    }
   }
 }

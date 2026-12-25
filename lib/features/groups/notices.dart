@@ -130,7 +130,12 @@ class _NoAccess extends ConsumerWidget {
         context.l10n.continueAsCopy,
         () async {
           final navigator = Navigator.of(context);
-          final id = await ref.read(storeProvider).continueAsCopy(row.id);
+          late final String id;
+          final done = await context.save(
+            () async =>
+                id = await ref.read(storeProvider).continueAsCopy(row.id),
+          );
+          if (!done) return;
           await navigator.pushReplacement(
             MaterialPageRoute<void>(builder: (_) => GroupScreen(groupId: id)),
           );
@@ -179,7 +184,11 @@ class _MissingRatesState extends ConsumerState<_MissingRates> {
         );
       }
     }
-    await store.write(g.id, writes);
+    if (!mounted) {
+      await store.write(g.id, writes);
+      return;
+    }
+    await context.save(() => store.write(g.id, writes));
     if (!mounted) return;
     setState(() => _busy = false);
     if (stillMissing != null) {

@@ -119,10 +119,14 @@ class TrashScreen extends ConsumerWidget {
                         g.row.syncState == GroupSyncState.removed
                             ? null
                             : () async {
-                              await store.write(g.id, [
-                                Write(e.type, e.id, e.payload),
-                              ]);
-                              if (context.mounted) context.say(l.restored);
+                              final done = await context.save(
+                                () => store.write(g.id, [
+                                  Write.restore(e.type, e.id),
+                                ]),
+                              );
+                              if (done && context.mounted) {
+                                context.say(l.restored);
+                              }
                             },
                   ),
               ],

@@ -125,18 +125,15 @@ class _Transfer extends ConsumerWidget {
       ]),
     );
     if (!done) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l.paymentSaved),
-          action: SnackBarAction(
-            label: l.undo,
-            onPressed:
-                () => store.write(g.id, [Write.delete(EntryType.payment, id)]),
+    messenger.note(
+      l.paymentSaved,
+      action: l.undo,
+      onAction:
+          () => messenger.save(
+            l,
+            () => store.write(g.id, [Write.delete(EntryType.payment, id)]),
           ),
-        ),
-      );
+    );
   }
 
   @override
