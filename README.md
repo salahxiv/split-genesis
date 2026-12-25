@@ -11,7 +11,7 @@ What the app is meant to be and why: [`docs/KONZEPT.md`](docs/KONZEPT.md) (Germa
 ## Features
 
 - Split equally, by amount, by percentage or by shares, with one or several payers
-- 50 currencies, the rate of the day is stored with the expense and can be changed
+- 49 currencies, the rate of the day is stored with the expense and can be changed
 - Recurring expenses, refunds and deposits
 - As few payments as possible to settle up, with a GiroCode for euro transfers
 - Search, history, statistics, export as CSV and PDF
