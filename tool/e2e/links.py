@@ -117,11 +117,19 @@ class AndroidPhone(Phone):
         end = answer.find("</hierarchy>")
         if end < 0:
             return []
-        return [
+        nodes = [
             (n.get("text") or n.get("content-desc"), n.get("bounds"))
             for n in ElementTree.fromstring(answer[answer.find("<?xml"):end] + "</hierarchy>").iter("node")
             if n.get("text") or n.get("content-desc")
         ]
+        # On a slow computer the start screen of the emulator can hang, and its
+        # message covers everything. One about our own app stays: it is a fault.
+        hangs = next((text for text, _ in nodes if text.endswith("isn't responding")), None)
+        if hangs and "Split Genesis" not in hangs:
+            print("closed:", hangs, flush=True)
+            self.touch(next(bounds for text, bounds in nodes if text == "Wait"))
+            return []
+        return nodes
 
     def texts(self):
         return [text for text, _ in self.nodes()]
@@ -132,7 +140,10 @@ class AndroidPhone(Phone):
         return next(iter(exact + [n for n in nodes if text in n[0]]), None)
 
     def tap(self, text):
-        left, top, right, bottom = map(int, re.findall(r"\d+", self.see(text)[1]))
+        self.touch(self.see(text)[1])
+
+    def touch(self, bounds):
+        left, top, right, bottom = map(int, re.findall(r"\d+", bounds))
         run("adb", "shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
         time.sleep(1)
 
