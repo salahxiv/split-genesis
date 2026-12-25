@@ -626,7 +626,9 @@ end
 $$;
 
 -- Whatever the reason access ends, also when a user is deleted by hand: a group
--- without anybody goes, and a group without an owner gets one.
+-- without anybody goes, and a group without an owner gets one. When the last
+-- device of a person goes, their invitations end, and whom they invited counts
+-- as invited by whoever invited them. So the chain never breaks.
 create function sg_private.access_ended() returns trigger
 language plpgsql security definer set search_path = ''
 as $$
@@ -636,7 +638,19 @@ begin
     select 1 from public.sg_memberships where group_id = old.group_id
   ) then
     delete from public.sg_groups where id = old.group_id;
-  elsif not exists (
+    return null;
+  end if;
+  if not exists (
+    select 1 from public.sg_memberships
+    where group_id = old.group_id and person = old.person
+  ) then
+    update public.sg_invites set revoked_at = now()
+      where group_id = old.group_id and person = old.person
+        and revoked_at is null;
+    update public.sg_memberships set invited_by = old.invited_by
+      where group_id = old.group_id and invited_by = old.person;
+  end if;
+  if not exists (
     select 1 from public.sg_memberships
     where group_id = old.group_id and role = 'owner'
   ) then

@@ -172,6 +172,10 @@ void main() => group('real server', () {
     final phone = Cloud(client, hasSharedGroups: () async => shared);
     await expectLater(phone.pull(g, 0), throwsA(isA<SyncSignedOut>()));
     await expectLater(phone.createInvite(g), throwsA(isA<SyncSignedOut>()));
+    // Even looking at an invitation would make this device a stranger to the
+    // groups it already has.
+    await expectLater(phone.previewInvite('x'), throwsA(isA<SyncSignedOut>()));
+    await expectLater(phone.redeemInvite('x'), throwsA(isA<SyncSignedOut>()));
     expect(phone.isSignedIn, isFalse, reason: 'no new user on the quiet');
     expect(await phone.redeemRecoveryCode(code), CodeStatus.ok);
     expect((await phone.pull(g, 0)).changes, isNotEmpty);

@@ -102,7 +102,7 @@ class SyncUnavailable implements Exception {
 }
 
 /// The session of this device is gone, and with it the access to its groups. A
-/// recovery code or a new invitation brings it back.
+/// recovery code brings it back.
 class SyncSignedOut extends SyncUnavailable {
   const SyncSignedOut() : super(code);
 

@@ -83,9 +83,9 @@ class Cloud implements SyncServer {
 
   bool get isSignedIn => _client.auth.currentSession != null;
 
-  Future<void> _signIn({required bool withCode}) async {
+  Future<void> _signIn({required bool asNewUser}) async {
     if (isSignedIn) return;
-    if (!withCode && await (hasSharedGroups?.call() ?? Future.value(false))) {
+    if (!asNewUser && await (hasSharedGroups?.call() ?? Future.value(false))) {
       throw const SyncSignedOut();
     }
     if (isSignedIn) return;
@@ -95,15 +95,14 @@ class Cloud implements SyncServer {
   }
 
   /// Calls a server function and turns every failure into one of the two
-  /// exceptions the app knows. [withCode]: the person entered a code, which
-  /// gives access whoever this device was before.
+  /// exceptions the app knows. [asNewUser]: works for a lost session, too.
   Future<dynamic> _call(
     String name, [
     Map<String, Object?>? params,
-    bool withCode = false,
+    bool asNewUser = false,
   ]) async {
     try {
-      return await _signIn(withCode: withCode)
+      return await _signIn(asNewUser: asNewUser)
           .then((_) => _client.rpc<dynamic>(name, params: params))
           .timeout(timeout);
     } on PostgrestException catch (e) {
@@ -273,7 +272,7 @@ class Cloud implements SyncServer {
   );
 
   Future<InvitePreview> previewInvite(String code) async {
-    final r = await _call('sg_preview_invite', {'p_code': code}, true);
+    final r = await _call('sg_preview_invite', {'p_code': code});
     return _read(() {
       final json = r as Json;
       return InvitePreview(
@@ -286,7 +285,7 @@ class Cloud implements SyncServer {
 
   /// Joins the group and returns its id, or null with the reason.
   Future<(CodeStatus, String?)> redeemInvite(String code) async {
-    final r = await _call('sg_redeem_invite', {'p_code': code}, true);
+    final r = await _call('sg_redeem_invite', {'p_code': code});
     return _read(() => (_status(r as Json), r['group_id'] as String?));
   }
 
@@ -361,6 +360,7 @@ class Cloud implements SyncServer {
       await _call('sg_create_recovery_code') as String;
 
   Future<CodeStatus> redeemRecoveryCode(String code) async {
+    // Only this code opens the groups of this device again.
     final r = await _call('sg_redeem_recovery_code', {'p_code': code}, true);
     return _read(() => _status(r as Json));
   }

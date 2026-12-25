@@ -305,6 +305,20 @@ rollback to before_removal;
 select t.run('a', format('select public.sg_remove_access(%L, %L, true)', :g1, (select id from sg_memberships where user_id::text like '%01' and group_id = :g1)));
 select t.ok(not exists (select 1 from unnest(array['1', '2', '3', '4']) u where t.reads(u)), 'with the invited ones the whole chain goes');
 select t.ok(t.reads('a') and t.reads('b') and t.reads('c'), 'nobody else is affected');
+rollback to before_removal;
+-- 1 invited 3, 3 invited 4. The one in between leaves first.
+select t.run('3', format('select public.sg_leave_group(%L)', :g1));
+select t.run('a', format('select public.sg_remove_access(%L, %L, true)', :g1, (select id from sg_memberships where user_id::text like '%01' and group_id = :g1)));
+select t.ok(not t.reads('4'), 'the chain holds when somebody in between has left');
+rollback to before_removal;
+insert into t.vars select 'back', t.run('3', format('select public.sg_create_invite(%L)', :g1));
+select t.run('3', format('select public.sg_leave_group(%L)', :g1));
+select t.ok(t.run('3', format('select public.sg_redeem_invite(%L)', value::jsonb ->> 'code'))::jsonb ->> 'status' = 'revoked', 'nobody comes back with an own invitation') from t.vars where name = 'back';
+insert into t.vars select 'two', t.run('1', format('select public.sg_create_invite(%L)', :g1));
+select t.run('2', format('select public.sg_leave_group(%L)', :g1));
+select t.ok(t.run('3', format('select public.sg_redeem_invite(%L)', value::jsonb ->> 'code'))::jsonb ->> 'status' = 'ok', 'an invitation stays as long as one device of the person is there') from t.vars where name = 'two';
+rollback to before_removal;
+select t.run('a', format('select public.sg_remove_access(%L, %L, true)', :g1, (select id from sg_memberships where user_id::text like '%01' and group_id = :g1)));
 select t.run('a', format('select public.sg_remove_access(%L, %L, true)', :g1, (select id from sg_memberships where user_id::text like '%0c' and group_id = :g1)));
 delete from sg_attempts;
 
