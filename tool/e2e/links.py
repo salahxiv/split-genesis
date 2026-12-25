@@ -53,12 +53,21 @@ class Server:
             for t, i, p in entries
         ]
         answers = self.call("sg_push", group_id=id, ops=ops)
-        assert all(a["status"] == "accepted" for a in answers), answers
+        expect(all(a["status"] == "accepted" for a in answers), answers)
         return id, self.call("sg_create_invite", group_id=id, days=7)["code"]
 
     def amounts(self, id):
-        page = self.call("sg_pull", group_id=id, after=0)
-        return [c["payload"]["amount"] for c in page["changes"] if c["type"] == "expense"]
+        """What every expense that is still there costs now."""
+        latest = {}
+        for c in self.call("sg_pull", group_id=id, after=0)["changes"]:
+            if c["type"] == "expense":
+                latest[c["id"]] = c
+        return sorted(c["payload"]["amount"] for c in latest.values() if not c["deleted"])
+
+
+def expect(true, what):
+    if not true:
+        raise AssertionError(what)
 
 
 def until(what, done, seconds=60):
@@ -152,6 +161,9 @@ class Simulator(Phone):
         super().__init__(folder)
         run("xcrun", "simctl", "uninstall", "booted", IOS, check=False)
         run("xcrun", "simctl", "install", "booted", app)
+        # The simulator would ask every time whether the link may open the app.
+        run("xcrun", "simctl", "spawn", "booted", "defaults", "write", "com.apple.launchservices.schemeapproval",
+            "com.apple.CoreSimulator.CoreSimulatorBridge-->splitgenesis", "-string", IOS)
         self.reader = self.folder.resolve() / "read"
         run("swiftc", "-O", str(HERE / "read.swift"), "-o", str(self.reader))
 
@@ -201,13 +213,15 @@ def android(phone, mia):
     phone.tap("Save €42.00")
     phone.see("You still pay €99.00")
     phone.kill()
-    assert 4200 not in mia.amounts(trip)
+    expect(mia.amounts(trip) == [24000], "nothing was sent while offline")
     phone.start()
     phone.see("Lisbon")
     phone.see("€99.00")
     phone.shot("restarted-offline")
     phone.online(True)
-    until("the expense reaches the server", lambda: 4200 in mia.amounts(trip), 120)
+    until("the expense reaches the server", lambda: mia.amounts(trip) != [24000], 120)
+    time.sleep(5)
+    expect(mia.amounts(trip) == [4200, 24000], f"once and complete: {mia.amounts(trip)}")
 
     _, code = mia.group("Flat")
     run("adb", "shell", "input", "keyevent", "KEYCODE_HOME")
@@ -221,7 +235,7 @@ def android(phone, mia):
     phone.kill()
     phone.look()
     phone.start()
-    phone.see("Du zahlst noch")
+    phone.see("Du zahlst insgesamt noch")
     phone.shot("german-dark-large")
     phone.tap("Lisbon")
     phone.see("Ausgabe eintragen")

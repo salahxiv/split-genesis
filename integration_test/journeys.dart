@@ -337,7 +337,7 @@ Future<void> _rights(Phone anna, (OtherPhone, String) trip) async {
   await expectLater(stranger.cloud.createInvite(id), denied);
 
   _step('D2 a member who is not the owner');
-  await expectLater(ben.cloud.deleteGroup(id), throwsA(anything));
+  await expectLater(ben.cloud.deleteGroup(id), denied);
 
   _step('D3 Anna removes Ben');
   final invite = await anna.newInvite(id);
