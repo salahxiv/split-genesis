@@ -54,16 +54,18 @@ class _SplitAppState extends ConsumerState<SplitApp> {
     if (code == null) return;
     // The first link can arrive before the first frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final name = 'join/$code';
-      // People tap twice when nothing seems to happen.
-      if (_screens.inFront?.settings.name == name) return;
-      // On top of whatever is open: a half entered expense must not be lost.
-      _navigator.currentState?.push(
-        MaterialPageRoute<void>(
-          settings: RouteSettings(name: name),
-          builder: (_) => JoinScreen(code: code),
-        ),
+      final next = MaterialPageRoute<void>(
+        settings: RouteSettings(name: 'join/$code'),
+        builder: (_) => JoinScreen(code: code),
       );
+      final front = _screens.inFront;
+      if (front?.settings.name == next.settings.name) {
+        // People tap twice when nothing seems to happen.
+        _navigator.currentState?.replaceWith(front!, next);
+      } else {
+        // On top of whatever is open: a half entered expense must not be lost.
+        _navigator.currentState?.push(next);
+      }
     });
     WidgetsBinding.instance.scheduleFrame();
   }

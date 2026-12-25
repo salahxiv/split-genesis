@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:sqflite/sqflite.dart' show DatabaseException;
 import 'package:uuid/uuid.dart';
 
 import '../../app/context.dart';
@@ -135,7 +136,11 @@ class _Transfer extends ConsumerWidget {
     // In a large group it can take a while until this transfer is gone.
     if (!context.mounted) return;
     ref.invalidate(groupProvider(g.id));
-    await ref.read(groupProvider(g.id).future);
+    try {
+      await ref.read(groupProvider(g.id).future);
+    } on DatabaseException {
+      // The screen says so itself.
+    }
   }
 
   @override

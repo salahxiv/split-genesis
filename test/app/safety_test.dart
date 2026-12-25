@@ -137,6 +137,26 @@ void main() {
       expect(find.text(l.allSettled), findsOneWidget);
     });
 
+    testWidgets('a payment is not offered again if reading fails', (
+      tester,
+    ) async {
+      late _BrokenStore store;
+      final app = await AppHarness.start(
+        tester,
+        open: (db) => store = _BrokenStore(db),
+        prepare: romeTrip,
+      );
+      await app.open(const SettleScreen(groupId: 'rome'));
+      store.broken = true;
+      await app.tap(l.markPaid);
+      expect(find.text(l.markPaid), findsNothing);
+      expect(find.text(l.loadError), findsOneWidget);
+      store.broken = false;
+      await app.tap(l.tryAgain);
+      expect(find.text(l.markPaid), findsOneWidget);
+      expect(payments(await app.group('rome')), hasLength(2));
+    });
+
     testWidgets('saving a payment twice closes one screen', (tester) async {
       final app = await AppHarness.start(
         tester,
@@ -452,6 +472,34 @@ void main() {
       expect(find.byType(OverviewScreen), findsOneWidget);
     });
 
+    testWidgets('joining again while the group is still being left', (
+      tester,
+    ) async {
+      final cloud = await FakeCloud.connect(FakeServer(), 'phone')
+        ..invitedTo = 'rome';
+      final app = await AppHarness.start(
+        tester,
+        cloud: cloud,
+        prepare: (store) async {
+          await romeTrip(store);
+          await share(store, 'rome');
+        },
+      );
+      await app.sync();
+      final answer = Completer<void>();
+      cloud.duringLeave = () => answer.future;
+      final sharing = app.container.read(sharingProvider)!;
+      final left = sharing.leave('rome');
+      await tester.pumpAndSettle();
+      final joined = sharing.join('ABCDEFGHJKMN');
+      await tester.pumpAndSettle();
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect(await left, 0);
+      expect((await joined).$2, 'rome');
+      expect((await app.group('rome')).row.syncState, GroupSyncState.on);
+    });
+
     testWidgets('a link while the groups become own copies', (tester) async {
       final cloud = await FakeCloud.connect(FakeServer(), 'anna')
         ..problem = const SyncSignedOut();
@@ -598,9 +646,21 @@ void main() {
       }
       await app.back();
       expect(find.byType(JoinScreen), findsNothing);
+    });
+
+    testWidgets('a link after another code was typed in', (tester) async {
+      final cloud = await FakeCloud.connect(FakeServer(), 'phone')
+        ..otherInvites['ZZZZZZZZZZZZ'] = 'WG';
+      final app = await AppHarness.start(tester, cloud: cloud);
       app.links.add(Uri.parse('splitgenesis://join/ABCDEFGHJKMN'));
       await tester.pumpAndSettle();
-      expect(find.byType(JoinScreen), findsOneWidget);
+      await app.type(find.byType(TextField), 'ZZZZZZZZZZZZ');
+      await app.tap(save);
+      expect(find.text(l.joinQuestion('WG')), findsOneWidget);
+      cloud.invitedTo = 'trip';
+      app.links.add(Uri.parse('splitgenesis://join/ABCDEFGHJKMN'));
+      await tester.pumpAndSettle();
+      expect(find.text(l.joinQuestion('Rom 2026')), findsOneWidget);
     });
 
     testWidgets('the button is never behind the keyboard', (tester) async {
@@ -613,11 +673,12 @@ void main() {
       final several = ExpenseDraft.create(await app.group('rome'))
         ..setSeveralPayers();
       addTearDown(tester.view.resetViewInsets);
-      const keyboard = 300.0;
+      const keyboard = 270.0;
       for (final (screen, sized) in [
         (const GroupEditorScreen(), const Size(390, 844)),
         (const GroupEditorScreen(), const Size(375, 667)),
         (const JoinScreen(), const Size(375, 667)),
+        (const JoinScreen(), const Size(320, 568)),
         (SplitScreen(draft: draft..setMode(SplitMode.exact)), null),
         (PayersScreen(draft: several), null),
       ]) {
@@ -1360,6 +1421,11 @@ void main() {
       await cloud.createGroup('rome', 'anna');
       await cloud.push('rome', await app.store.takeOutbox('rome'));
       expect(await app.store.hasSharedGroups(), isTrue);
+      // Joined, but the session ended before anything was fetched.
+      await app.store.forgetGroup('rome');
+      expect(await app.store.hasSharedGroups(), isFalse);
+      await app.store.addJoinedGroup('trip');
+      expect(await app.store.hasSharedGroups(), isTrue);
     });
 
     testWidgets('ending an access also ends the invitation on the screen', (
@@ -1458,6 +1524,22 @@ class _LargeStore extends Store {
     bool includeDeleted = false,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 1500));
+    return super.entries(groupId, includeDeleted: includeDeleted);
+  }
+}
+
+/// Reading fails as long as the test wants.
+class _BrokenStore extends Store {
+  _BrokenStore(super.db);
+
+  var broken = false;
+
+  @override
+  Future<List<Entry>> entries(
+    String groupId, {
+    bool includeDeleted = false,
+  }) async {
+    if (broken) await db.rawQuery('SELECT * FROM nowhere');
     return super.entries(groupId, includeDeleted: includeDeleted);
   }
 }

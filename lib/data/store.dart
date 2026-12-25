@@ -653,7 +653,8 @@ class Store {
 
   /// Whether the server has something from this device or for it. Operations
   /// wait in the outbox only after the server has accepted the group, and an
-  /// answer to them can be lost.
+  /// answer to them can be lost. A group without any entry was joined and not
+  /// fetched yet.
   Future<bool> hasSharedGroups() async {
     final rows = await db.rawQuery(
       '''
@@ -661,6 +662,7 @@ class Store {
         cursor > 0 OR EXISTS (
           SELECT 1 FROM entries e WHERE e.group_id = g.id AND e.version > 0
         ) OR EXISTS (SELECT 1 FROM outbox o WHERE o.group_id = g.id)
+        OR NOT EXISTS (SELECT 1 FROM entries e WHERE e.group_id = g.id)
       ) LIMIT 1
       ''',
       [GroupSyncState.on.name],

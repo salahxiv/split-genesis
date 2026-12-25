@@ -46,6 +46,7 @@ void main() {
     expect(GiroCode.normalizeIban('NL91ABNA0417164300'), isNotNull);
     // Right length and check digits, but there is no bank called 1234.
     expect(GiroCode.normalizeIban('NL5312340417164300'), isNull);
+    expect(GiroCode.normalizeIban('IE60123493115212345678'), isNull);
     // The examples of the IBAN registry, for all formats with letters.
     for (final example in [
       'BG80BNBG96611020345678', 'CY17002001280000001200527600', //

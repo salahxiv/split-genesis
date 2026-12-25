@@ -148,7 +148,7 @@ class BottomAction extends StatelessWidget {
     // Not every keyboard has a key that closes it, so the button must not be
     // behind it. Only on a phone on its side there is no space for both.
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    final fits = MediaQuery.sizeOf(context).height - keyboard > 300;
+    final fits = MediaQuery.sizeOf(context).height - keyboard > 250;
     return Padding(
       padding: EdgeInsets.only(bottom: fits ? keyboard : 0),
       child: SafeArea(

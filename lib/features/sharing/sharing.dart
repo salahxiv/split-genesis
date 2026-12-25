@@ -28,6 +28,7 @@ class Sharing {
 
   /// Joins and fetches the group. Returns its id, or null with the reason.
   Future<(CodeStatus, String?)> join(String code) async {
+    await _leaving;
     final (status, groupId) = await cloud.redeemInvite(code);
     if (groupId == null) return (status, null);
     await store.addJoinedGroup(groupId);
@@ -49,7 +50,17 @@ class Sharing {
   /// Own changes are sent first, so nobody misses them. Returns how many did
   /// not get through: then the group stays, unless the person agreed to [lose]
   /// as many.
-  Future<int> leave(String groupId, {int lose = 0}) async {
+  Future<int> leave(String groupId, {int lose = 0}) {
+    final result = _leave(groupId, lose);
+    _leaving = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+
+  /// Whoever joins the same group again must not lose that access to an answer
+  /// that is still on its way.
+  Future<void> _leaving = Future.value();
+
+  Future<int> _leave(String groupId, int lose) async {
     Future<bool> hasAccess() async =>
         (await store.group(groupId))?.syncState == GroupSyncState.on;
     if (await hasAccess()) await runner.engine.sync(groupId);
