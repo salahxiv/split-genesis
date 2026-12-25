@@ -55,6 +55,8 @@ Amount, currency, rate, payers and split count as one field. A mix of two versio
 
 - **Writing goes through `context.save`, talking to the server through `context.attempt`.** Both say so if it did not work, and what was entered stays on the screen.
 - **A link can put a screen on top at any time.** A screen that has finished closes itself with `navigator.close(route)`, never "the one in front". Leaving a group closes the screens of that group only.
+- **What is opened from a screen of a group goes through `context.push`.** The new screen then belongs to that group, and `closeGroup` finds it.
+- **`BottomAction` stays above the keyboard.** Not every keyboard has a key that closes it. The automated journeys tap through the keyboard and would not notice.
 - **Forms** use `FormScope`: it asks before something entered is thrown away and locks the form while it is being saved.
 - **One tap, one entry:** lists in which the next entry moves up under the finger use `OneAtATime`.
 - **Leaving never drops anything silently.** What the others did not get is counted again in the same transaction that removes the group.
