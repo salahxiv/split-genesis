@@ -1,0 +1,121 @@
+name: E2E
+
+# The real app on an Android emulator and an iOS simulator, against a real
+# server: a trip, conflicts, rights, a shared flat, invitation links.
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.7'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Start a local Supabase
+        run: |
+          npx --yes supabase@3.8.0 start
+          npx supabase@3.8.0 status -o env | sed -n \
+            -e 's/^API_URL="\(.*\)"$/SERVER_URL=\1/p' \
+            -e 's/^ANON_KEY="\(.*\)"$/ANON_KEY=\1/p' >> "$GITHUB_ENV"
+
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Journeys and links
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          cores: 3
+          ram-size: 4096M
+          disable-animations: false
+          script: tool/e2e/run.sh android
+
+      - name: Keep pictures and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-android
+          path: build/e2e
+
+  ios:
+    name: iOS simulator
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.7'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Start a server without Docker
+        run: |
+          brew install --quiet postgresql@17
+          export PATH="$(brew --prefix postgresql@17)/bin:$PATH"
+          nohup python3 tool/e2e/native_server.py "$RUNNER_TEMP/server" > server.env &
+          for _ in $(seq 120); do grep -q ANON_KEY server.env && break; sleep 1; done
+          sed -n \
+            -e 's/^API_URL="\(.*\)"$/SERVER_URL=\1/p' \
+            -e 's/^ANON_KEY="\(.*\)"$/ANON_KEY=\1/p' server.env >> "$GITHUB_ENV"
+
+      - name: Start a simulator
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c \
+            'import json, sys; print([d["udid"] for l in json.load(sys.stdin)["devices"].values() for d in l if d["name"].startswith("iPhone")][-1])')
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+
+      - name: Journeys and links
+        run: LIVE=false tool/e2e/run.sh ios
+
+      - name: Keep pictures and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-ios
+          path: |
+            build/e2e
+            ${{ runner.temp }}/server/server.log
