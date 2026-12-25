@@ -72,12 +72,12 @@ const say=(n,who)=>n===0?(who?'ist ausgeglichen':'Du bist ausgeglichen'):who?(n>
 const cls=n=>n>0?'gets':n<0?'owes':'';
 const go=(...s)=>{nav.push(s.length>1?s:s[0]);draw()},back=()=>{nav.pop();draw()};
 const S={home(){const m=bal()[me];return`<header><h2>Gruppen</h2><button>Beitreten</button></header><main>
-<button class="row" onclick="go('group')"><span><b>Kilis im Winter</b><small>4 Personen, zuletzt Abendessen</small></span><span class="amt ${cls(m)}">${eur(Math.abs(m))}<small>${m>0?'bekommst du':m<0?'zahlst du noch':'ausgeglichen'}</small></span></button>
+<button class="row" onclick="go('group')"><span><b>Winterurlaub</b><small>4 Personen, zuletzt Abendessen</small></span><span class="amt ${cls(m)}">${eur(Math.abs(m))}<small>${m>0?'bekommst du':m<0?'zahlst du noch':'ausgeglichen'}</small></span></button>
 <button class="row"><span><b>WG Lindenstraße</b><small>3 Personen, Miete am 1. Januar</small></span><span class="amt owes">18,40 €<small>zahlst du noch</small></span></button>
 <button class="row"><span><b>Kino mit Mira</b><small>2 Personen, nur auf diesem Gerät</small></span><span class="amt">0,00 €<small>ausgeglichen</small></span></button></main>
 <button class="main fab">Neue Gruppe</button>`},
 group(){const b=bal(),mx=Math.max(1,...Object.values(b).map(Math.abs)),days=[...new Set(ex.map(e=>e.day))].reverse();return`<header><button onclick="back()" aria-label="Zurück">Zurück</button><h2></h2><button>Einladen</button></header><main>
-<p class="sub">Kilis im Winter</p><p class="lead ${cls(b[me])}">${say(b[me])}</p>
+<p class="sub">Winterurlaub</p><p class="lead ${cls(b[me])}">${say(b[me])}</p>
 <div class="scale" role="group" aria-label="Salden">${Object.keys(P).map(p=>{const n=b[p],w=Math.abs(n)/mx*48;return`<button onclick="go('why','${p}')" aria-label="${P[p]} ${say(n,1)}. Warum?"><span class="bar" style="width:${w}%;background:var(--${n<0?'owes':'gets'});${n<0?`right:50%`:`left:50%;transform:scaleX(-1)`}"></span><span class="half l">${n<0?`<span class="owes">${eur(-n)}</span>`:P[p]}</span><span class="half r">${n<0?P[p]:n>0?`<span class="gets">${eur(n)}</span>`:'0,00 €'}</span></button>`}).join('')}</div>
 <button class="quiet" onclick="go('settle')">Ausgleichen</button>
 ${days.map(day=>`<h3>${day}</h3>`+ex.filter(e=>e.day===day).map(e=>{const s=shares(e)[me]||0;return`<button class="row" onclick="edit('${e.id}')"><span><b>${e.t||'Ohne Titel'}</b><small>${e.by===me?'Du hast':P[e.by]+' hat'} bezahlt</small></span><span class="amt">${eur(e.amt)}<small>dein Anteil ${eur(s)}</small></span></button>`}).join('')).join('')}</main>
