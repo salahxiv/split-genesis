@@ -53,7 +53,7 @@ Future<(OtherPhone, String)> _trip(Phone anna) async {
   final l = anna.l;
   _step('A1 the first group');
   await anna.tap(l.createFirstGroup);
-  await anna.type(find.widgetWithText(TextField, l.groupName), 'Kilis');
+  await anna.type(find.widgetWithText(TextField, l.groupName), 'Winter trip');
   await anna.type(find.widgetWithText(TextField, l.yourName), 'Anna');
   await anna.type(find.widgetWithText(TextField, l.personNumber(2)), 'Ben');
   await anna.tap(l.addPerson);
@@ -70,7 +70,7 @@ Future<(OtherPhone, String)> _trip(Phone anna) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await anna.settle();
   await anna.confirm();
-  var group = await anna.group('Kilis');
+  var group = await anna.group('Winter trip');
   final (a, b, c) = (
     _idOf(group, 'Anna'),
     _idOf(group, 'Ben'),
@@ -147,7 +147,7 @@ Future<(OtherPhone, String)> _trip(Phone anna) async {
   await anna.pullDown();
   await anna.until(
     'the expenses of Ben arrive',
-    () async => _titled(await anna.group('Kilis'), 'Museum') != null,
+    () async => _titled(await anna.group('Winter trip'), 'Museum') != null,
   );
   await anna.scrollTo('Museum');
 
@@ -178,7 +178,7 @@ Future<(OtherPhone, String)> _trip(Phone anna) async {
   Network.isUp = true;
   await ben.sync(id);
   await _agree(anna, ben, id);
-  expect((await anna.group('Kilis')).timeline, hasLength(5));
+  expect((await anna.group('Winter trip')).timeline, hasLength(5));
 
   _step('A6 why does somebody owe something');
   await anna.scrollTo('Cem');
@@ -235,7 +235,7 @@ Future<void> _conflicts(Phone anna, (OtherPhone, String) trip) async {
   final (ben, id) = trip;
   final l = anna.l;
   final trash = find.byIcon(Icons.backspace_outlined);
-  final hotel = _titled(await anna.group('Kilis'), 'Hotel')!.id;
+  final hotel = _titled(await anna.group('Winter trip'), 'Hotel')!.id;
 
   Future<void> hotelCosts(Store store, int amount) async {
     final g = await ben.group(id);
@@ -272,7 +272,10 @@ Future<void> _conflicts(Phone anna, (OtherPhone, String) trip) async {
   await anna.until(
     'the version that was sent first applies',
     () async =>
-        _titled(await anna.group('Kilis'), 'Hotel')!.entry.payload['amount'] ==
+        _titled(
+          await anna.group('Winter trip'),
+          'Hotel',
+        )!.entry.payload['amount'] ==
         13000,
   );
   await anna.pullDown();
@@ -280,7 +283,7 @@ Future<void> _conflicts(Phone anna, (OtherPhone, String) trip) async {
   await _agree(anna, ben, id);
   final after = await ben.group(id);
   expect(_titled(after, 'Hotel')!.entry.payload['amount'], 12000);
-  expect((await anna.group('Kilis')).conflicts, isEmpty);
+  expect((await anna.group('Winter trip')).conflicts, isEmpty);
 
   _step('C2 different fields, both are kept');
   Network.isUp = false;
@@ -293,7 +296,7 @@ Future<void> _conflicts(Phone anna, (OtherPhone, String) trip) async {
   await ben.sync(id);
   Network.isUp = true;
   await _agree(anna, ben, id);
-  final taxi = _titled(await anna.group('Kilis'), 'Taxi home')!;
+  final taxi = _titled(await anna.group('Winter trip'), 'Taxi home')!;
   expect(taxi.entry.payload['note'], 'paid in cash');
 
   _step('C3 Ben deletes what Anna edits');
@@ -352,7 +355,7 @@ Future<void> _rights(Phone anna, (OtherPhone, String) trip) async {
   ]);
   await ben.sync(id);
   expect((await ben.store.group(id))!.syncState, GroupSyncState.removed);
-  final group = await anna.group('Kilis');
+  final group = await anna.group('Winter trip');
   expect(_titled(group, 'Taxi home'), isNotNull);
   expect(_sum(group), 0);
 
