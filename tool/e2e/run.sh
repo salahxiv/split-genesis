@@ -12,6 +12,9 @@ if [ "$system" = android ]; then
   device=$(adb devices | awk '$2 == "device" { print $1; exit }')
   app_url=${SERVER_URL/127.0.0.1/10.0.2.2} # the computer, seen from the emulator
   picture() { adb exec-out screencap -p > "$1"; }
+  # On a slow computer the start screen of the emulator can hang. Its message
+  # would cover the app.
+  adb shell settings put global hide_error_dialogs 1
 else
   device=$(xcrun simctl list devices booted -j | python3 -c \
     'import json, sys; print(next(d["udid"] for l in json.load(sys.stdin)["devices"].values() for d in l))')
