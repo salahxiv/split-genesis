@@ -59,28 +59,29 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
     bool? confirmed;
     await showCupertinoModalPopup<void>(
       context: context,
-      builder: (ctx) => CupertinoActionSheet(
-        title: Text(l10n.manageMembersRemoveTitle),
-        message: Text(l10n.manageMembersRemoveMessage(memberName)),
-        actions: [
-          CupertinoActionSheetAction(
-            isDestructiveAction: true,
-            onPressed: () {
-              HapticFeedback.mediumImpact();
-              confirmed = true;
-              Navigator.pop(ctx);
-            },
-            child: Text(l10n.manageMembersRemoveAction),
+      builder:
+          (ctx) => CupertinoActionSheet(
+            title: Text(l10n.manageMembersRemoveTitle),
+            message: Text(l10n.manageMembersRemoveMessage(memberName)),
+            actions: [
+              CupertinoActionSheetAction(
+                isDestructiveAction: true,
+                onPressed: () {
+                  HapticFeedback.mediumImpact();
+                  confirmed = true;
+                  Navigator.pop(ctx);
+                },
+                child: Text(l10n.manageMembersRemoveAction),
+              ),
+            ],
+            cancelButton: CupertinoActionSheetAction(
+              onPressed: () {
+                confirmed = false;
+                Navigator.pop(ctx);
+              },
+              child: Text(l10n.cancel),
+            ),
           ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () {
-            confirmed = false;
-            Navigator.pop(ctx);
-          },
-          child: Text(l10n.cancel),
-        ),
-      ),
     );
 
     if (confirmed == true && mounted) {
@@ -125,11 +126,9 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      backgroundColor:
-          isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
+      backgroundColor: isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
       appBar: AppBar(
-        backgroundColor:
-            isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
+        backgroundColor: isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
         title: Text(l10n.manageMembersTitle),
       ),
       body: ListView(
@@ -138,7 +137,12 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
 
           // ── Section: Add Member ──────────────────────────────
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, 0, AppTheme.paddingM, 6),
+            padding: const EdgeInsets.fromLTRB(
+              AppTheme.paddingM,
+              0,
+              AppTheme.paddingM,
+              6,
+            ),
             child: Text(
               l10n.manageMembersAddSection,
               style: TextStyle(
@@ -163,7 +167,10 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppTheme.paddingM, vertical: 10),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTheme.paddingM,
+                vertical: 10,
+              ),
               child: Row(
                 children: [
                   Container(
@@ -197,20 +204,23 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
                   _adding
                       ? const CupertinoActivityIndicator(radius: 10)
                       : CupertinoButton(
-                          padding: EdgeInsets.zero,
-                          minSize: 34,
-                          onPressed: _addMember,
-                          child: Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: colorScheme.primary,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(CupertinoIcons.add,
-                                color: Colors.white, size: 18),
+                        padding: EdgeInsets.zero,
+                        minSize: 34,
+                        onPressed: _addMember,
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: colorScheme.primary,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            CupertinoIcons.add,
+                            color: Colors.white,
+                            size: 18,
                           ),
                         ),
+                      ),
                 ],
               ),
             ),
@@ -225,7 +235,12 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
                 return Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, 0, AppTheme.paddingM, 6),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTheme.paddingM,
+                        0,
+                        AppTheme.paddingM,
+                        6,
+                      ),
                       child: Row(
                         children: [
                           Text(
@@ -234,8 +249,7 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0.4,
-                              color:
-                                  colorScheme.onSurface.withAlpha(120),
+                              color: colorScheme.onSurface.withAlpha(120),
                             ),
                           ),
                         ],
@@ -243,7 +257,9 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(
-                          vertical: 40, horizontal: AppTheme.paddingL),
+                        vertical: 40,
+                        horizontal: AppTheme.paddingL,
+                      ),
                       child: Column(
                         children: [
                           Icon(
@@ -269,7 +285,12 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, 0, AppTheme.paddingM, 6),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTheme.paddingM,
+                      0,
+                      AppTheme.paddingM,
+                      6,
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -293,15 +314,15 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
                     ),
                   ),
                   Container(
-                    margin: const EdgeInsets.symmetric(horizontal: AppTheme.paddingM),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: AppTheme.paddingM,
+                    ),
                     decoration: BoxDecoration(
-                      color:
-                          isDark ? AppTheme.darkCardHigher : Colors.white,
+                      color: isDark ? AppTheme.darkCardHigher : Colors.white,
                       borderRadius: BorderRadius.circular(AppTheme.radiusM),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black
-                              .withAlpha(isDark ? 30 : 8),
+                          color: Colors.black.withAlpha(isDark ? 30 : 8),
                           blurRadius: 6,
                           offset: const Offset(0, 2),
                         ),
@@ -324,16 +345,25 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
                                 decoration: BoxDecoration(
                                   color: CupertinoColors.systemRed,
                                   borderRadius: BorderRadius.vertical(
-                                    top: i == 0
-                                        ? const Radius.circular(AppTheme.radiusM)
-                                        : Radius.zero,
-                                    bottom: isLast
-                                        ? const Radius.circular(AppTheme.radiusM)
-                                        : Radius.zero,
+                                    top:
+                                        i == 0
+                                            ? const Radius.circular(
+                                              AppTheme.radiusM,
+                                            )
+                                            : Radius.zero,
+                                    bottom:
+                                        isLast
+                                            ? const Radius.circular(
+                                              AppTheme.radiusM,
+                                            )
+                                            : Radius.zero,
                                   ),
                                 ),
-                                child: const Icon(CupertinoIcons.delete,
-                                    color: Colors.white, size: 20),
+                                child: const Icon(
+                                  CupertinoIcons.delete,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
                               ),
                               confirmDismiss: (_) async {
                                 final repo = ExpenseRepository();
@@ -347,8 +377,9 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
                               },
                               onDismissed: (_) {
                                 ref
-                                    .read(membersProvider(widget.groupId)
-                                        .notifier)
+                                    .read(
+                                      membersProvider(widget.groupId).notifier,
+                                    )
                                     .deleteMember(member.id);
                               },
                               child: CupertinoListTile(
@@ -375,13 +406,17 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
                                 title: Text(
                                   member.name,
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.w500),
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                                 trailing: CupertinoButton(
                                   padding: EdgeInsets.zero,
                                   minSize: 30,
-                                  onPressed: () => _confirmRemoveMember(
-                                      member.id, member.name),
+                                  onPressed:
+                                      () => _confirmRemoveMember(
+                                        member.id,
+                                        member.name,
+                                      ),
                                   child: Icon(
                                     CupertinoIcons.minus_circle_fill,
                                     color: CupertinoColors.systemRed
@@ -396,9 +431,10 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
                                 height: 1,
                                 thickness: 0.5,
                                 indent: 56,
-                                color: isDark
-                                    ? Colors.white.withAlpha(12)
-                                    : Colors.black.withAlpha(12),
+                                color:
+                                    isDark
+                                        ? Colors.white.withAlpha(12)
+                                        : Colors.black.withAlpha(12),
                               ),
                           ],
                         );
@@ -406,7 +442,12 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, AppTheme.paddingS, AppTheme.paddingM, 0),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTheme.paddingM,
+                      AppTheme.paddingS,
+                      AppTheme.paddingM,
+                      0,
+                    ),
                     child: Text(
                       l10n.manageMembersSwipeHint,
                       style: TextStyle(
@@ -418,8 +459,7 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
                 ],
               );
             },
-            loading: () =>
-                const Center(child: CupertinoActivityIndicator()),
+            loading: () => const Center(child: CupertinoActivityIndicator()),
             error: (e, _) => AppErrorHandler.errorWidget(e),
           ),
 

@@ -49,23 +49,23 @@ class MemberDetailScreen extends ConsumerWidget {
     final settlementsAsync = ref.watch(settlementRecordsProvider(groupId));
     final splitsAsync = ref.watch(watchedSplitsByGroupProvider(groupId));
 
-    final isLoading = expensesAsync.isLoading ||
+    final isLoading =
+        expensesAsync.isLoading ||
         payersAsync.isLoading ||
         settlementsAsync.isLoading ||
         splitsAsync.isLoading;
 
-    final hasError = expensesAsync.hasError ||
+    final hasError =
+        expensesAsync.hasError ||
         payersAsync.hasError ||
         settlementsAsync.hasError ||
         splitsAsync.hasError;
 
     if (isLoading) {
       return Scaffold(
-        backgroundColor:
-            isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
+        backgroundColor: isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
         appBar: AppBar(
-          backgroundColor:
-              isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
+          backgroundColor: isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
           title: Text(memberName),
           leading: CupertinoButton(
             padding: EdgeInsets.zero,
@@ -79,11 +79,9 @@ class MemberDetailScreen extends ConsumerWidget {
 
     if (hasError) {
       return Scaffold(
-        backgroundColor:
-            isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
+        backgroundColor: isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
         appBar: AppBar(
-          backgroundColor:
-              isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
+          backgroundColor: isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
           title: Text(memberName),
           leading: CupertinoButton(
             padding: EdgeInsets.zero,
@@ -102,8 +100,11 @@ class MemberDetailScreen extends ConsumerWidget {
                   color: colorScheme.error.withAlpha(20),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(CupertinoIcons.exclamationmark_circle,
-                    size: 36, color: colorScheme.error),
+                child: Icon(
+                  CupertinoIcons.exclamationmark_circle,
+                  size: 36,
+                  color: colorScheme.error,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
@@ -124,28 +125,27 @@ class MemberDetailScreen extends ConsumerWidget {
     // Expenses this member paid (at least partially)
     final memberPayerEntries =
         allPayers.where((p) => p.memberId == memberId).toList();
-    final paidExpenseIds =
-        memberPayerEntries.map((p) => p.expenseId).toSet();
+    final paidExpenseIds = memberPayerEntries.map((p) => p.expenseId).toSet();
     final expensesPaid =
         allExpenses.where((e) => paidExpenseIds.contains(e.id)).toList();
 
     // Splits this member is involved in
     final memberSplits =
         allSplits.where((s) => s.memberId == memberId).toList();
-    final splitExpenseIds =
-        memberSplits.map((s) => s.expenseId).toSet();
+    final splitExpenseIds = memberSplits.map((s) => s.expenseId).toSet();
 
     // All expenses this member is involved in (paid or split)
-    final involvedExpenseIds =
-        {...paidExpenseIds, ...splitExpenseIds};
+    final involvedExpenseIds = {...paidExpenseIds, ...splitExpenseIds};
     final expensesInvolved =
         allExpenses.where((e) => involvedExpenseIds.contains(e.id)).toList();
 
     // Settlements involving this member
-    final memberSettlements = allSettlements
-        .where((s) =>
-            s.fromMemberId == memberId || s.toMemberId == memberId)
-        .toList();
+    final memberSettlements =
+        allSettlements
+            .where(
+              (s) => s.fromMemberId == memberId || s.toMemberId == memberId,
+            )
+            .toList();
 
     // Balance calculation
     double totalPaid = 0.0;
@@ -171,22 +171,18 @@ class MemberDetailScreen extends ConsumerWidget {
     final netBalance = totalPaid - totalOwes + settlementAdjustment;
 
     final avatarColor = _avatarColor(memberName);
-    final initial =
-        memberName.isNotEmpty ? memberName[0].toUpperCase() : '?';
+    final initial = memberName.isNotEmpty ? memberName[0].toUpperCase() : '?';
 
     return Scaffold(
-      backgroundColor: isDark
-          ? AppTheme.darkCard
-          : const Color(0xFFF2F2F7),
+      backgroundColor: isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
       body: CustomScrollView(
         slivers: [
           // App Bar
           SliverAppBar(
             pinned: true,
             expandedHeight: 280,
-            backgroundColor: isDark
-                ? AppTheme.darkCard
-                : const Color(0xFFF2F2F7),
+            backgroundColor:
+                isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
             leading: CupertinoButton(
               padding: EdgeInsets.zero,
               onPressed: () => Navigator.of(context).pop(),
@@ -211,8 +207,10 @@ class MemberDetailScreen extends ConsumerWidget {
           // Stats row
           SliverToBoxAdapter(
             child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: AppTheme.paddingM, vertical: AppTheme.paddingS),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTheme.paddingM,
+                vertical: AppTheme.paddingS,
+              ),
               child: _StatsRow(
                 expensesPaidCount: expensesPaid.length,
                 expensesInvolvedCount: expensesInvolved.length,
@@ -226,8 +224,7 @@ class MemberDetailScreen extends ConsumerWidget {
           // Transaction history header
           SliverToBoxAdapter(
             child: Padding(
-              padding:
-                  const EdgeInsets.fromLTRB(20, 20, 20, AppTheme.paddingS),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, AppTheme.paddingS),
               child: Text(
                 l10n.memberDetailTransactionHistory,
                 style: theme.textTheme.titleSmall?.copyWith(
@@ -246,16 +243,20 @@ class MemberDetailScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(40),
                 child: Column(
                   children: [
-                    Icon(CupertinoIcons.doc_text,
-                        size: 48,
-                        color: colorScheme.onSurfaceVariant
-                            .withValues(alpha: 0.4)),
+                    Icon(
+                      CupertinoIcons.doc_text,
+                      size: 48,
+                      color: colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.4,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     Text(
                       l10n.memberDetailNoTransactions,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant
-                            .withValues(alpha: 0.6),
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.6,
+                        ),
                       ),
                     ),
                   ],
@@ -301,15 +302,17 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final balanceColor = netBalance > 0
-        ? AppTheme.positiveColor
-        : netBalance < 0
+    final balanceColor =
+        netBalance > 0
+            ? AppTheme.positiveColor
+            : netBalance < 0
             ? AppTheme.negativeColor
             : theme.colorScheme.onSurfaceVariant;
 
-    final balanceLabel = netBalance > 0
-        ? l10n.memberDetailGetsBack
-        : netBalance < 0
+    final balanceLabel =
+        netBalance > 0
+            ? l10n.memberDetailGetsBack
+            : netBalance < 0
             ? l10n.memberDetailOwes
             : l10n.balanceSettled;
 
@@ -327,7 +330,12 @@ class _ProfileHeader extends StatelessWidget {
           stops: const [0.0, 1.0],
         ),
       ),
-      padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, 80, AppTheme.paddingM, AppTheme.paddingL),
+      padding: const EdgeInsets.fromLTRB(
+        AppTheme.paddingM,
+        80,
+        AppTheme.paddingM,
+        AppTheme.paddingL,
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
@@ -339,10 +347,7 @@ class _ProfileHeader extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  avatarColor.withAlpha(200),
-                  avatarColor,
-                ],
+                colors: [avatarColor.withAlpha(200), avatarColor],
               ),
               shape: BoxShape.circle,
               boxShadow: [
@@ -380,63 +385,69 @@ class _ProfileHeader extends StatelessWidget {
           AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOut,
-            padding: const EdgeInsets.symmetric(horizontal: AppTheme.paddingM, vertical: 6),
-            decoration: BoxDecoration(
-              color: netBalance == 0
-                  ? theme.colorScheme.surfaceContainerHighest
-                      .withValues(alpha: 0.7)
-                  : balanceColor.withAlpha(isDark ? 50 : 30),
-              borderRadius: BorderRadius.circular(20),
-              border: netBalance != 0
-                  ? Border.all(
-                      color: balanceColor.withAlpha(60), width: 1)
-                  : null,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.paddingM,
+              vertical: 6,
             ),
-            child: netBalance == 0
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        CupertinoIcons.checkmark_circle_fill,
-                        size: 14,
-                        color: AppTheme.positiveColor,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        l10n.balanceSettled,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w500,
+            decoration: BoxDecoration(
+              color:
+                  netBalance == 0
+                      ? theme.colorScheme.surfaceContainerHighest.withValues(
+                        alpha: 0.7,
+                      )
+                      : balanceColor.withAlpha(isDark ? 50 : 30),
+              borderRadius: BorderRadius.circular(20),
+              border:
+                  netBalance != 0
+                      ? Border.all(color: balanceColor.withAlpha(60), width: 1)
+                      : null,
+            ),
+            child:
+                netBalance == 0
+                    ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          CupertinoIcons.checkmark_circle_fill,
+                          size: 14,
+                          color: AppTheme.positiveColor,
                         ),
-                      ),
-                    ],
-                  )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        memberName.split(' ').first,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: balanceColor.withAlpha(isDark ? 200 : 180),
+                        const SizedBox(width: 5),
+                        Text(
+                          l10n.balanceSettled,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        balanceLabel,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: balanceColor.withAlpha(isDark ? 200 : 180),
+                      ],
+                    )
+                    : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          memberName.split(' ').first,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: balanceColor.withAlpha(isDark ? 200 : 180),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '\$${balanceAmount.toStringAsFixed(2)}',
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: balanceColor,
-                          fontWeight: FontWeight.w700,
+                        const SizedBox(width: 4),
+                        Text(
+                          balanceLabel,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: balanceColor.withAlpha(isDark ? 200 : 180),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
+                        const SizedBox(width: 6),
+                        Text(
+                          '\$${balanceAmount.toStringAsFixed(2)}',
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: balanceColor,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
           ),
         ],
       ),
@@ -464,9 +475,7 @@ class _StatsRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: isDark
-            ? AppTheme.darkCardHigher
-            : Colors.white,
+        color: isDark ? AppTheme.darkCardHigher : Colors.white,
         borderRadius: BorderRadius.circular(AppTheme.radiusL),
         boxShadow: [
           BoxShadow(
@@ -519,9 +528,10 @@ class _VerticalDivider extends StatelessWidget {
     return Container(
       width: 1,
       height: 52,
-      color: isDark
-          ? Colors.white.withValues(alpha: 0.08)
-          : Colors.black.withValues(alpha: 0.08),
+      color:
+          isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.black.withValues(alpha: 0.08),
     );
   }
 }
@@ -612,69 +622,85 @@ class _TransactionList extends StatelessWidget {
 
       final isPayer = paidAmount > 0;
 
-      items.add(_TransactionItem(
-        id: expense.id,
-        date: expense.expenseDate ?? expense.createdAt,
-        isExpense: true,
-        title: expense.description,
-        subtitle: isPayer
-            ? l10n.memberDetailYouPaid('\$${paidAmount.toStringAsFixed(2)}')
-            : l10n.memberDetailYourShare(
-                '\$${splitAmount.toStringAsFixed(2)}'),
-        amount: isPayer ? paidAmount : -splitAmount,
-        category: expense.category,
-        currency: expense.currency ?? 'USD',
-        isPayer: isPayer,
-      ));
+      items.add(
+        _TransactionItem(
+          id: expense.id,
+          date: expense.expenseDate ?? expense.createdAt,
+          isExpense: true,
+          title: expense.description,
+          subtitle:
+              isPayer
+                  ? l10n.memberDetailYouPaid(
+                    '\$${paidAmount.toStringAsFixed(2)}',
+                  )
+                  : l10n.memberDetailYourShare(
+                    '\$${splitAmount.toStringAsFixed(2)}',
+                  ),
+          amount: isPayer ? paidAmount : -splitAmount,
+          category: expense.category,
+          currency: expense.currency ?? 'USD',
+          isPayer: isPayer,
+        ),
+      );
     }
 
     for (final settlement in settlements) {
       final isReceiver = settlement.toMemberId == memberId;
-      final otherName = isReceiver
-          ? settlement.fromMemberName
-          : settlement.toMemberName;
+      final otherName =
+          isReceiver ? settlement.fromMemberName : settlement.toMemberName;
 
-      items.add(_TransactionItem(
-        id: settlement.id,
-        date: settlement.createdAt,
-        isExpense: false,
-        title: isReceiver
-            ? l10n.memberDetailPaymentFrom(otherName)
-            : l10n.memberDetailPaymentTo(otherName),
-        subtitle: isReceiver ? l10n.memberDetailReceived : l10n.memberDetailSent,
-        amount: isReceiver ? settlement.amount : -settlement.amount,
-        category: null,
-        currency: 'USD',
-        isPayer: isReceiver,
-      ));
+      items.add(
+        _TransactionItem(
+          id: settlement.id,
+          date: settlement.createdAt,
+          isExpense: false,
+          title:
+              isReceiver
+                  ? l10n.memberDetailPaymentFrom(otherName)
+                  : l10n.memberDetailPaymentTo(otherName),
+          subtitle:
+              isReceiver ? l10n.memberDetailReceived : l10n.memberDetailSent,
+          amount: isReceiver ? settlement.amount : -settlement.amount,
+          category: null,
+          currency: 'USD',
+          isPayer: isReceiver,
+        ),
+      );
     }
 
     // Sort by date descending
     items.sort((a, b) {
-      final dateA = a.date is DateTime ? a.date as DateTime : DateTime.tryParse(a.date.toString()) ?? DateTime(0);
-      final dateB = b.date is DateTime ? b.date as DateTime : DateTime.tryParse(b.date.toString()) ?? DateTime(0);
+      final dateA =
+          a.date is DateTime
+              ? a.date as DateTime
+              : DateTime.tryParse(a.date.toString()) ?? DateTime(0);
+      final dateB =
+          b.date is DateTime
+              ? b.date as DateTime
+              : DateTime.tryParse(b.date.toString()) ?? DateTime(0);
       return dateB.compareTo(dateA);
     });
 
     return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          final item = items[index];
-          final isLast = index == items.length - 1;
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-                AppTheme.paddingM, index == 0 ? 0 : 0, AppTheme.paddingM, isLast ? 0 : 0),
-            child: _TransactionTile(
-              item: item,
-              isFirst: index == 0,
-              isLast: isLast,
-              isDark: isDark,
-              theme: theme,
-            ),
-          );
-        },
-        childCount: items.length,
-      ),
+      delegate: SliverChildBuilderDelegate((context, index) {
+        final item = items[index];
+        final isLast = index == items.length - 1;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppTheme.paddingM,
+            index == 0 ? 0 : 0,
+            AppTheme.paddingM,
+            isLast ? 0 : 0,
+          ),
+          child: _TransactionTile(
+            item: item,
+            isFirst: index == 0,
+            isLast: isLast,
+            isDark: isDark,
+            theme: theme,
+          ),
+        );
+      }, childCount: items.length),
     );
   }
 }
@@ -729,19 +755,20 @@ class _TransactionTile extends StatelessWidget {
       parsedDate = DateTime.tryParse(item.date as String);
     }
 
-    final dateStr = parsedDate != null
-        ? DateFormat('MMM d, yyyy').format(parsedDate)
-        : '';
+    final dateStr =
+        parsedDate != null ? DateFormat('MMM d, yyyy').format(parsedDate) : '';
 
-    final amountColor = item.amount > 0
-        ? AppTheme.positiveColor
-        : item.amount < 0
+    final amountColor =
+        item.amount > 0
+            ? AppTheme.positiveColor
+            : item.amount < 0
             ? AppTheme.negativeColor
             : colorScheme.onSurfaceVariant;
 
-    final amountStr = item.amount >= 0
-        ? '+\$${item.amount.toStringAsFixed(2)}'
-        : '-\$${item.amount.abs().toStringAsFixed(2)}';
+    final amountStr =
+        item.amount >= 0
+            ? '+\$${item.amount.toStringAsFixed(2)}'
+            : '-\$${item.amount.abs().toStringAsFixed(2)}';
 
     Widget leadingIcon;
     if (item.isExpense && item.category != null) {
@@ -754,11 +781,7 @@ class _TransactionTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppTheme.radiusM),
         ),
         alignment: Alignment.center,
-        child: Icon(
-          catData.icon,
-          color: catData.color,
-          size: 20,
-        ),
+        child: Icon(catData.icon, color: catData.color, size: 20),
       );
     } else {
       leadingIcon = Container(
@@ -787,16 +810,16 @@ class _TransactionTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppTheme.darkCardHigher : Colors.white,
         borderRadius: radius,
-        boxShadow: isFirst
-            ? [
-                BoxShadow(
-                  color: Colors.black
-                      .withValues(alpha: isDark ? 0.2 : 0.06),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : null,
+        boxShadow:
+            isFirst
+                ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.06),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+                : null,
       ),
       child: Column(
         children: [
@@ -806,14 +829,17 @@ class _TransactionTile extends StatelessWidget {
               child: Divider(
                 height: 1,
                 thickness: 0.5,
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : Colors.black.withValues(alpha: 0.08),
+                color:
+                    isDark
+                        ? Colors.white.withValues(alpha: 0.08)
+                        : Colors.black.withValues(alpha: 0.08),
               ),
             ),
           Padding(
             padding: const EdgeInsets.symmetric(
-                horizontal: AppTheme.paddingM, vertical: 12),
+              horizontal: AppTheme.paddingM,
+              vertical: 12,
+            ),
             child: Row(
               children: [
                 leadingIcon,

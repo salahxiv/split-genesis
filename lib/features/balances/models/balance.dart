@@ -26,10 +26,7 @@ class MemberBalance {
   /// Convenience getter for display.
   double get netBalance => netBalanceCents / 100;
 
-  MemberBalance({
-    required this.member,
-    required this.netBalanceCents,
-  });
+  MemberBalance({required this.member, required this.netBalanceCents});
 }
 
 /// Multi-currency balance for a single member.
@@ -49,20 +46,15 @@ class MultiCurrencyBalance {
   /// Positive = creditor, negative = debtor for that currency.
   final Map<String, int> currencyBalances;
 
-  MultiCurrencyBalance({
-    required this.member,
-    required this.currencyBalances,
-  });
+  MultiCurrencyBalance({required this.member, required this.currencyBalances});
 
   /// Returns only the currencies where this member owes money (negative cents).
-  Map<String, int> get owedCurrencies => Map.fromEntries(
-    currencyBalances.entries.where((e) => e.value < -0),
-  );
+  Map<String, int> get owedCurrencies =>
+      Map.fromEntries(currencyBalances.entries.where((e) => e.value < -0));
 
   /// Returns only the currencies where this member is owed money (positive cents).
-  Map<String, int> get owingCurrencies => Map.fromEntries(
-    currencyBalances.entries.where((e) => e.value > 0),
-  );
+  Map<String, int> get owingCurrencies =>
+      Map.fromEntries(currencyBalances.entries.where((e) => e.value > 0));
 
   /// True when all currency balances are effectively zero (±1 cent).
   bool get isSettledUp => currencyBalances.values.every((v) => v.abs() <= 1);
@@ -73,4 +65,3 @@ class MultiCurrencyBalance {
   /// Convenience: get amount (double) for a specific currency.
   double amountFor(String currency) => centsFor(currency) / 100;
 }
-

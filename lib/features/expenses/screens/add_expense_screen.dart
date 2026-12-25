@@ -24,11 +24,7 @@ class AddExpenseScreen extends ConsumerStatefulWidget {
   final Group group;
   final Expense? expense;
 
-  const AddExpenseScreen({
-    super.key,
-    required this.group,
-    this.expense,
-  });
+  const AddExpenseScreen({super.key, required this.group, this.expense});
 
   @override
   ConsumerState<AddExpenseScreen> createState() => _AddExpenseScreenState();
@@ -76,7 +72,9 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
 
   TextEditingController _getController(String memberId) {
     return _splitControllers.putIfAbsent(
-        memberId, () => TextEditingController());
+      memberId,
+      () => TextEditingController(),
+    );
   }
 
   Future<void> _initSplitsForEdit() async {
@@ -154,16 +152,16 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
 
     final amount = _numpadAmount;
     if (amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.addExpenseAmountRequired)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.addExpenseAmountRequired)));
       return;
     }
 
     if (_selectedPayerId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.addExpensePayerRequired)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.addExpensePayerRequired)));
       return;
     }
 
@@ -180,11 +178,13 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
       if (customSplits == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(_splitType == 'exact'
-                ? l10n.addExpenseExactSumError(amount.toStringAsFixed(2))
-                : _splitType == 'percent'
-                    ? l10n.addExpensePercentSumError
-                    : l10n.addExpenseSharesError),
+            content: Text(
+              _splitType == 'exact'
+                  ? l10n.addExpenseExactSumError(amount.toStringAsFixed(2))
+                  : _splitType == 'percent'
+                  ? l10n.addExpensePercentSumError
+                  : l10n.addExpenseSharesError,
+            ),
           ),
         );
         return;
@@ -247,9 +247,10 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     final l10n = AppLocalizations.of(context);
     if (_splitType == 'equal') {
       final amount = _numpadAmount;
-      final perPerson = _selectedSplitMemberIds.isNotEmpty
-          ? amount / _selectedSplitMemberIds.length
-          : 0.0;
+      final perPerson =
+          _selectedSplitMemberIds.isNotEmpty
+              ? amount / _selectedSplitMemberIds.length
+              : 0.0;
       if (_selectedSplitMemberIds.isNotEmpty && _numpadAmount > 0) {
         return Container(
           decoration: BoxDecoration(
@@ -263,10 +264,9 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                 '\$${perPerson.toStringAsFixed(2)}',
                 _selectedSplitMemberIds.length,
               ),
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
           ),
@@ -311,9 +311,10 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
       final diff = amount - total;
       if (diff.abs() > 0.01) {
         final amountText = '\$${diff.abs().toStringAsFixed(2)}';
-        validationText = diff > 0
-            ? l10n.addExpenseAmountRemaining(amountText)
-            : l10n.addExpenseAmountOver(amountText);
+        validationText =
+            diff > 0
+                ? l10n.addExpenseAmountRemaining(amountText)
+                : l10n.addExpenseAmountOver(amountText);
         validationColor = AppTheme.negativeColor;
       } else {
         validationText = l10n.addExpenseAmountsMatch;
@@ -323,9 +324,10 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
       final diff = 100 - total;
       if (diff.abs() > 0.1) {
         final percentText = '${diff.abs().toStringAsFixed(1)}%';
-        validationText = diff > 0
-            ? l10n.addExpenseAmountRemaining(percentText)
-            : l10n.addExpenseAmountOver(percentText);
+        validationText =
+            diff > 0
+                ? l10n.addExpenseAmountRemaining(percentText)
+                : l10n.addExpenseAmountOver(percentText);
         validationColor = AppTheme.negativeColor;
       } else {
         validationText = l10n.addExpensePercentagesMatch;
@@ -355,9 +357,11 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               children: [
                 SizedBox(
                   width: 80,
-                  child: Text(member.name,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w500)),
+                  child: Text(
+                    member.name,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -366,17 +370,22 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                     placeholder: hint,
                     suffix: Padding(
                       padding: const EdgeInsets.only(right: AppTheme.paddingS),
-                      child: Text(suffix,
-                          style: TextStyle(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withAlpha(150))),
+                      child: Text(
+                        suffix,
+                        style: TextStyle(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withAlpha(150),
+                        ),
+                      ),
                     ),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
@@ -384,9 +393,11 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                   const SizedBox(width: 8),
                   SizedBox(
                     width: 70,
-                    child: Text(memberAmount,
-                        style: Theme.of(context).textTheme.bodySmall,
-                        textAlign: TextAlign.right),
+                    child: Text(
+                      memberAmount,
+                      style: Theme.of(context).textTheme.bodySmall,
+                      textAlign: TextAlign.right,
+                    ),
                   ),
                 ],
               ],
@@ -396,9 +407,13 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
         if (validationText != null)
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text(validationText,
-                style: TextStyle(
-                    color: validationColor, fontWeight: FontWeight.w500)),
+            child: Text(
+              validationText,
+              style: TextStyle(
+                color: validationColor,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ),
       ],
     );
@@ -423,9 +438,9 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
             Text(
               l10n.addExpenseMoreDetails,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.w500,
-                  ),
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ],
         ),
@@ -435,8 +450,10 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
           // Category
           Align(
             alignment: Alignment.centerLeft,
-            child: Text(l10n.addExpenseCategoryLabel,
-                style: Theme.of(context).textTheme.titleSmall),
+            child: Text(
+              l10n.addExpenseCategoryLabel,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
           ),
           const SizedBox(height: 8),
 
@@ -455,9 +472,10 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               final isSelected = _selectedCategory == category.key;
               return Semantics(
                 label: category.label,
-                hint: isSelected
-                    ? l10n.addExpenseCategorySelectedHint
-                    : l10n.addExpenseCategorySelectHint,
+                hint:
+                    isSelected
+                        ? l10n.addExpenseCategorySelectedHint
+                        : l10n.addExpenseCategorySelectHint,
                 selected: isSelected,
                 button: true,
                 excludeSemantics: true,
@@ -466,11 +484,12 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? category.color.withAlpha(30)
-                          : Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerHighest,
+                      color:
+                          isSelected
+                              ? category.color.withAlpha(30)
+                              : Theme.of(
+                                context,
+                              ).colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(AppTheme.radiusM),
                       border: Border.all(
                         color: isSelected ? category.color : Colors.transparent,
@@ -486,12 +505,12 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                           category.label,
                           style: TextStyle(
                             fontSize: 11,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.w500,
-                            color: isSelected
-                                ? category.color
-                                : Theme.of(context).colorScheme.onSurface,
+                            fontWeight:
+                                isSelected ? FontWeight.bold : FontWeight.w500,
+                            color:
+                                isSelected
+                                    ? category.color
+                                    : Theme.of(context).colorScheme.onSurface,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -507,8 +526,10 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
           // Split type
           Align(
             alignment: Alignment.centerLeft,
-            child: Text(l10n.addExpenseSplitTypeLabel,
-                style: Theme.of(context).textTheme.titleSmall),
+            child: Text(
+              l10n.addExpenseSplitTypeLabel,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
           ),
           const SizedBox(height: 8),
           SizedBox(
@@ -543,8 +564,10 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.addExpenseSplitAmong,
-                  style: Theme.of(context).textTheme.titleSmall),
+              Text(
+                l10n.addExpenseSplitAmong,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
               TextButton(
                 onPressed: () {
                   setState(() {
@@ -552,8 +575,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                       _selectedSplitMemberIds.clear();
                     } else {
                       _selectedSplitMemberIds.clear();
-                      _selectedSplitMemberIds
-                          .addAll(members.map((m) => m.id));
+                      _selectedSplitMemberIds.addAll(members.map((m) => m.id));
                     }
                   });
                 },
@@ -569,22 +591,25 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: members.map((member) {
-              final isSelected = _selectedSplitMemberIds.contains(member.id);
-              return FilterChip(
-                label: Text(member.name),
-                selected: isSelected,
-                onSelected: (selected) {
-                  setState(() {
-                    if (selected) {
-                      _selectedSplitMemberIds.add(member.id);
-                    } else {
-                      _selectedSplitMemberIds.remove(member.id);
-                    }
-                  });
-                },
-              );
-            }).toList(),
+            children:
+                members.map((member) {
+                  final isSelected = _selectedSplitMemberIds.contains(
+                    member.id,
+                  );
+                  return FilterChip(
+                    label: Text(member.name),
+                    selected: isSelected,
+                    onSelected: (selected) {
+                      setState(() {
+                        if (selected) {
+                          _selectedSplitMemberIds.add(member.id);
+                        } else {
+                          _selectedSplitMemberIds.remove(member.id);
+                        }
+                      });
+                    },
+                  );
+                }).toList(),
           ),
           const SizedBox(height: 8),
           _buildSplitInputs(members),
@@ -602,7 +627,8 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
       backgroundColor: context.iosGroupedBackground,
       appBar: AppBar(
         title: Text(
-            _isEditing ? l10n.addExpenseEditTitle : l10n.addExpenseTitle),
+          _isEditing ? l10n.addExpenseEditTitle : l10n.addExpenseTitle,
+        ),
       ),
       body: membersAsync.when(
         data: (members) => _buildBody(members, null),
@@ -633,15 +659,19 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     }
 
     final currency = widget.group.currency;
-    final amountFormatted = _numpadAmount > 0
-        ? formatCurrency(_numpadAmount, currency)
-        : formatCurrency(0, currency);
+    final amountFormatted =
+        _numpadAmount > 0
+            ? formatCurrency(_numpadAmount, currency)
+            : formatCurrency(0, currency);
 
     return ListView(
       controller: scrollController,
       padding: const EdgeInsets.fromLTRB(
-          AppTheme.paddingM, AppTheme.paddingL,
-          AppTheme.paddingM, AppTheme.paddingXL),
+        AppTheme.paddingM,
+        AppTheme.paddingL,
+        AppTheme.paddingM,
+        AppTheme.paddingXL,
+      ),
       children: [
         // ── Stitch-style Big Amount + "Wofür?" hint
         Center(
@@ -651,9 +681,10 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               fontSize: 44,
               fontWeight: FontWeight.w700,
               letterSpacing: -1.0,
-              color: _numpadAmount > 0
-                  ? Theme.of(context).colorScheme.onSurface
-                  : Theme.of(context).colorScheme.onSurface.withAlpha(120),
+              color:
+                  _numpadAmount > 0
+                      ? Theme.of(context).colorScheme.onSurface
+                      : Theme.of(context).colorScheme.onSurface.withAlpha(120),
             ),
           ),
         ),
@@ -690,18 +721,19 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: members.map((member) {
-            final isSelected = _selectedPayerId == member.id;
-            return ChoiceChip(
-              label: Text(member.name),
-              selected: isSelected,
-              onSelected: (selected) {
-                setState(() {
-                  _selectedPayerId = selected ? member.id : null;
-                });
-              },
-            );
-          }).toList(),
+          children:
+              members.map((member) {
+                final isSelected = _selectedPayerId == member.id;
+                return ChoiceChip(
+                  label: Text(member.name),
+                  selected: isSelected,
+                  onSelected: (selected) {
+                    setState(() {
+                      _selectedPayerId = selected ? member.id : null;
+                    });
+                  },
+                );
+              }).toList(),
         ),
         const SizedBox(height: AppTheme.paddingM),
 
@@ -713,15 +745,16 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
         CupertinoButton.filled(
           borderRadius: BorderRadius.circular(28),
           onPressed: _saving ? null : _saveExpense,
-          child: _saving
-              ? const CupertinoActivityIndicator(color: Colors.white)
-              : Text(
-                  l10n.addExpenseSave,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+          child:
+              _saving
+                  ? const CupertinoActivityIndicator(color: Colors.white)
+                  : Text(
+                    l10n.addExpenseSave,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
         ),
       ],
     );

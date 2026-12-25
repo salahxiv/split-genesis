@@ -43,25 +43,35 @@ void main() {
   group('getMembersByGroup', () {
     test('online: calls api.select with group_id filter', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.select('members', filters: {'group_id': 'g1'}))
-          .thenAnswer((_) async => [testMemberMap]);
-      when(() => mockDatabase.query('members',
-              where: 'group_id = ?', whereArgs: ['g1']))
-          .thenAnswer((_) async => [testMemberMap]);
+      when(
+        () => mockApi.select('members', filters: {'group_id': 'g1'}),
+      ).thenAnswer((_) async => [testMemberMap]);
+      when(
+        () => mockDatabase.query(
+          'members',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+        ),
+      ).thenAnswer((_) async => [testMemberMap]);
 
       final result = await repo.getMembersByGroup('g1');
 
-      verify(() => mockApi.select('members', filters: {'group_id': 'g1'}))
-          .called(1);
+      verify(
+        () => mockApi.select('members', filters: {'group_id': 'g1'}),
+      ).called(1);
       expect(result, hasLength(1));
       expect(result.first.name, 'Alice');
     });
 
     test('offline: reads from SQLite', () async {
       when(() => mockConnectivity.isOnline).thenReturn(false);
-      when(() => mockDatabase.query('members',
-              where: 'group_id = ?', whereArgs: ['g1']))
-          .thenAnswer((_) async => [testMemberMap]);
+      when(
+        () => mockDatabase.query(
+          'members',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+        ),
+      ).thenAnswer((_) async => [testMemberMap]);
 
       final result = await repo.getMembersByGroup('g1');
 
@@ -71,11 +81,16 @@ void main() {
 
     test('API error: falls back to SQLite', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.select('members', filters: {'group_id': 'g1'}))
-          .thenThrow(Exception('error'));
-      when(() => mockDatabase.query('members',
-              where: 'group_id = ?', whereArgs: ['g1']))
-          .thenAnswer((_) async => [testMemberMap]);
+      when(
+        () => mockApi.select('members', filters: {'group_id': 'g1'}),
+      ).thenThrow(Exception('error'));
+      when(
+        () => mockDatabase.query(
+          'members',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+        ),
+      ).thenAnswer((_) async => [testMemberMap]);
 
       final result = await repo.getMembersByGroup('g1');
 
@@ -86,14 +101,19 @@ void main() {
   group('getMember', () {
     test('online: returns member from SQLite after caching', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.selectSingle('members', filters: {'id': 'm1'}))
-          .thenAnswer((_) async => testMemberMap);
-      when(() => mockDatabase.insert('members', any(),
-              conflictAlgorithm: ConflictAlgorithm.replace))
-          .thenAnswer((_) async => 1);
-      when(() => mockDatabase.query('members',
-              where: 'id = ?', whereArgs: ['m1']))
-          .thenAnswer((_) async => [testMemberMap]);
+      when(
+        () => mockApi.selectSingle('members', filters: {'id': 'm1'}),
+      ).thenAnswer((_) async => testMemberMap);
+      when(
+        () => mockDatabase.insert(
+          'members',
+          any(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        ),
+      ).thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.query('members', where: 'id = ?', whereArgs: ['m1']),
+      ).thenAnswer((_) async => [testMemberMap]);
 
       final result = await repo.getMember('m1');
 
@@ -103,8 +123,9 @@ void main() {
 
     test('throws StateError when not found', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.selectSingle('members', filters: {'id': 'missing'}))
-          .thenAnswer((_) async => null);
+      when(
+        () => mockApi.selectSingle('members', filters: {'id': 'missing'}),
+      ).thenAnswer((_) async => null);
 
       await expectLater(
         () => repo.getMember('missing'),
@@ -117,14 +138,17 @@ void main() {
     test('online: calls api.upsert with toApiMap()', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
       when(() => mockApi.upsert('members', any())).thenAnswer((_) async {});
-      when(() => mockDatabase.insert('members', any()))
-          .thenAnswer((_) async => 1);
-      when(() => mockDatabase.update(
-            'members',
-            any(),
-            where: any(named: 'where'),
-            whereArgs: any(named: 'whereArgs'),
-          )).thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.insert('members', any()),
+      ).thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.update(
+          'members',
+          any(),
+          where: any(named: 'where'),
+          whereArgs: any(named: 'whereArgs'),
+        ),
+      ).thenAnswer((_) async => 1);
 
       final member = Member(id: 'm1', name: 'Alice', groupId: 'g1');
 
@@ -143,15 +167,18 @@ void main() {
     test('online: calls api.delete and SQLite delete', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
       when(() => mockApi.delete('members', 'm1')).thenAnswer((_) async {});
-      when(() => mockDatabase.delete('members',
-              where: 'id = ?', whereArgs: ['m1']))
-          .thenAnswer((_) async => 1);
+      when(
+        () =>
+            mockDatabase.delete('members', where: 'id = ?', whereArgs: ['m1']),
+      ).thenAnswer((_) async => 1);
 
       await repo.deleteMember('m1');
 
       verify(() => mockApi.delete('members', 'm1')).called(1);
-      verify(() => mockDatabase.delete('members',
-          where: 'id = ?', whereArgs: ['m1'])).called(1);
+      verify(
+        () =>
+            mockDatabase.delete('members', where: 'id = ?', whereArgs: ['m1']),
+      ).called(1);
     });
   });
 }

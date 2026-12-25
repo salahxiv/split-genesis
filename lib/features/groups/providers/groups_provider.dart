@@ -11,19 +11,26 @@ import '../repositories/group_repository.dart';
 
 final groupRepositoryProvider = Provider((ref) => GroupRepository());
 
-final groupsProvider =
-    AsyncNotifierProvider<GroupsNotifier, List<Group>>(GroupsNotifier.new);
+final groupsProvider = AsyncNotifierProvider<GroupsNotifier, List<Group>>(
+  GroupsNotifier.new,
+);
 
 class GroupsNotifier extends AsyncNotifier<List<Group>> {
   @override
   Future<List<Group>> build() async {
     final sw = Stopwatch()..start();
     final result = await ref.read(groupRepositoryProvider).getAllGroups();
-    debugPrint('[PERF] groupsProvider.build(): ${sw.elapsedMilliseconds}ms (${result.length} groups)');
+    debugPrint(
+      '[PERF] groupsProvider.build(): ${sw.elapsedMilliseconds}ms (${result.length} groups)',
+    );
     return result;
   }
 
-  Future<Group> addGroup(String name, {String currency = 'USD', String type = 'other'}) async {
+  Future<Group> addGroup(
+    String name, {
+    String currency = 'USD',
+    String type = 'other',
+  }) async {
     final currentUserId = AuthService.instance.userId;
     final group = Group(
       id: const Uuid().v4(),

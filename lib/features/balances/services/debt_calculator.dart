@@ -16,6 +16,7 @@ class DebtCalculator {
     List<ExpenseSplit> splits, {
     List<SettlementRecord> settlements = const [],
     List<ExpensePayer> payers = const [],
+
     /// The currency in which to express the resulting balances (group currency).
     String displayCurrency = 'EUR',
   }) {
@@ -42,39 +43,52 @@ class DebtCalculator {
       final expensePayers = payersByExpense[expense.id];
       if (expensePayers != null && expensePayers.isNotEmpty) {
         for (final payer in expensePayers) {
-          final eurCents = CurrencyConverter.toEurCents(payer.amountCents, currency);
+          final eurCents = CurrencyConverter.toEurCents(
+            payer.amountCents,
+            currency,
+          );
           balances[payer.memberId] = (balances[payer.memberId] ?? 0) + eurCents;
         }
       } else {
         // Backward compat: single payer from expense.paidById
-        final eurCents = CurrencyConverter.toEurCents(expense.amountCents, currency);
-        balances[expense.paidById] = (balances[expense.paidById] ?? 0) + eurCents;
+        final eurCents = CurrencyConverter.toEurCents(
+          expense.amountCents,
+          currency,
+        );
+        balances[expense.paidById] =
+            (balances[expense.paidById] ?? 0) + eurCents;
       }
     }
 
     // Subtract what each member owes — splits inherit their expense's currency
     for (final split in splits) {
       final currency = expenseCurrency[split.expenseId] ?? 'EUR';
-      final eurCents = CurrencyConverter.toEurCents(split.amountCents, currency);
+      final eurCents = CurrencyConverter.toEurCents(
+        split.amountCents,
+        currency,
+      );
       balances[split.memberId] = (balances[split.memberId] ?? 0) - eurCents;
     }
 
     // Apply settlements: fromMember paid toMember.
     // Settlements are stored in the group's display currency.
     for (final s in settlements) {
-      final eurCents = CurrencyConverter.toEurCents(s.amountCents, displayCurrency);
+      final eurCents = CurrencyConverter.toEurCents(
+        s.amountCents,
+        displayCurrency,
+      );
       balances[s.fromMemberId] = (balances[s.fromMemberId] ?? 0) + eurCents;
-      balances[s.toMemberId]   = (balances[s.toMemberId]   ?? 0) - eurCents;
+      balances[s.toMemberId] = (balances[s.toMemberId] ?? 0) - eurCents;
     }
 
     // Convert results back to the group's display currency
     return members.map((member) {
       final eurCents = balances[member.id] ?? 0;
-      final displayCents = CurrencyConverter.fromEurCents(eurCents, displayCurrency);
-      return MemberBalance(
-        member: member,
-        netBalanceCents: displayCents,
+      final displayCents = CurrencyConverter.fromEurCents(
+        eurCents,
+        displayCurrency,
       );
+      return MemberBalance(member: member, netBalanceCents: displayCents);
     }).toList();
   }
 
@@ -114,13 +128,16 @@ class DebtCalculator {
     List<SettlementRecord> settlements = const [],
     List<ExpensePayer> payers = const [],
     String displayCurrency = 'EUR',
+
     /// When `true` (default), applies the "Simplify Debts" algorithm that
     /// minimises the number of transactions. Set to `false` to return raw
     /// pairwise debts without net-balance optimisation.
     bool simplifyDebts = true,
   }) {
     final netBalances = calculateNetBalances(
-      members, expenses, splits,
+      members,
+      expenses,
+      splits,
       settlements: settlements,
       payers: payers,
       displayCurrency: displayCurrency,
@@ -148,9 +165,13 @@ class DebtCalculator {
 
     for (final mb in netBalances) {
       if (mb.netBalanceCents > _epsilonCents) {
-        creditors.add(_BalanceEntry(member: mb.member, amountCents: mb.netBalanceCents));
+        creditors.add(
+          _BalanceEntry(member: mb.member, amountCents: mb.netBalanceCents),
+        );
       } else if (mb.netBalanceCents < -_epsilonCents) {
-        debtors.add(_BalanceEntry(member: mb.member, amountCents: -mb.netBalanceCents));
+        debtors.add(
+          _BalanceEntry(member: mb.member, amountCents: -mb.netBalanceCents),
+        );
       }
     }
 
@@ -160,16 +181,19 @@ class DebtCalculator {
 
     int ci = 0, di = 0;
     while (ci < creditors.length && di < debtors.length) {
-      final transfer = creditors[ci].amountCents < debtors[di].amountCents
-          ? creditors[ci].amountCents
-          : debtors[di].amountCents;
+      final transfer =
+          creditors[ci].amountCents < debtors[di].amountCents
+              ? creditors[ci].amountCents
+              : debtors[di].amountCents;
 
       if (transfer >= _epsilonCents) {
-        result.add(Settlement(
-          fromMember: debtors[di].member,
-          toMember: creditors[ci].member,
-          amountCents: transfer,
-        ));
+        result.add(
+          Settlement(
+            fromMember: debtors[di].member,
+            toMember: creditors[ci].member,
+            amountCents: transfer,
+          ),
+        );
       }
 
       creditors[ci].amountCents -= transfer;
@@ -223,6 +247,7 @@ class DebtCalculator {
     List<ExpenseSplit> splits, {
     List<SettlementRecord> settlements = const [],
     List<ExpensePayer> payers = const [],
+
     /// The currency of recorded settlements (used to credit/debit correctly).
     String settlementCurrency = 'EUR',
   }) {
@@ -279,10 +304,7 @@ class DebtCalculator {
       final filtered = Map.fromEntries(
         raw.entries.where((e) => e.value.abs() >= 1),
       );
-      return MultiCurrencyBalance(
-        member: member,
-        currencyBalances: filtered,
-      );
+      return MultiCurrencyBalance(member: member, currencyBalances: filtered);
     }).toList();
   }
 }

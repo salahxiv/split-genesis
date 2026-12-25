@@ -16,7 +16,8 @@ class ReceiptService {
   /// Returns the compressed [File].
   Future<File> compressReceipt(File source) async {
     final tmpDir = await getTemporaryDirectory();
-    final target = '${tmpDir.path}/receipt_${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final target =
+        '${tmpDir.path}/receipt_${DateTime.now().millisecondsSinceEpoch}.jpg';
 
     XFile? compressed = await FlutterImageCompress.compressAndGetFile(
       source.absolute.path,
@@ -33,7 +34,8 @@ class ReceiptService {
     // If still too large, try lower quality
     final compressedFile = File(compressed.path);
     if (await compressedFile.length() > _maxBytes) {
-      final target2 = '${tmpDir.path}/receipt_${DateTime.now().millisecondsSinceEpoch}_sm.jpg';
+      final target2 =
+          '${tmpDir.path}/receipt_${DateTime.now().millisecondsSinceEpoch}_sm.jpg';
       final XFile? compressed2 = await FlutterImageCompress.compressAndGetFile(
         source.absolute.path,
         target2,
@@ -71,14 +73,16 @@ class ReceiptService {
       final storagePath = '$groupId/$expenseId.jpg';
       final bytes = await file.readAsBytes();
 
-      await supabase.storage.from('receipts').uploadBinary(
-        storagePath,
-        bytes,
-        fileOptions: const FileOptions(
-          contentType: 'image/jpeg',
-          upsert: true,
-        ),
-      );
+      await supabase.storage
+          .from('receipts')
+          .uploadBinary(
+            storagePath,
+            bytes,
+            fileOptions: const FileOptions(
+              contentType: 'image/jpeg',
+              upsert: true,
+            ),
+          );
 
       // Use signed URL (1 hour TTL) — bucket is private, no public access
       final signedUrl = await supabase.storage

@@ -22,12 +22,15 @@ class CsvExportService {
     required List<Member> members,
   }) async {
     final csvContent = buildCsv(expenses: expenses, members: members);
-    final filename = '${_sanitizeFilename(group.name)}_expenses_${DateFormat('yyyyMMdd').format(DateTime.now())}.csv';
+    final filename =
+        '${_sanitizeFilename(group.name)}_expenses_${DateFormat('yyyyMMdd').format(DateTime.now())}.csv';
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/$filename');
     await file.writeAsBytes(utf8.encode(csvContent));
 
-    debugPrint('[CsvExport] Exported ${expenses.length} expenses to ${file.path}');
+    debugPrint(
+      '[CsvExport] Exported ${expenses.length} expenses to ${file.path}',
+    );
     return file.path;
   }
 

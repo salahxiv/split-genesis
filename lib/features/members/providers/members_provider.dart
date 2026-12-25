@@ -8,11 +8,11 @@ import '../repositories/member_repository.dart';
 
 final memberRepositoryProvider = Provider((ref) => MemberRepository());
 
-final membersProvider =
-    AsyncNotifierProvider.autoDispose.family<MembersNotifier, List<Member>, String>(
-        MembersNotifier.new);
+final membersProvider = AsyncNotifierProvider.autoDispose
+    .family<MembersNotifier, List<Member>, String>(MembersNotifier.new);
 
-class MembersNotifier extends AutoDisposeFamilyAsyncNotifier<List<Member>, String> {
+class MembersNotifier
+    extends AutoDisposeFamilyAsyncNotifier<List<Member>, String> {
   @override
   Future<List<Member>> build(String arg) async {
     // Keep provider alive for 30s after last subscriber so tab-switches /
@@ -21,17 +21,17 @@ class MembersNotifier extends AutoDisposeFamilyAsyncNotifier<List<Member>, Strin
     Timer(const Duration(seconds: 30), link.close);
 
     final sw = Stopwatch()..start();
-    final result = await ref.read(memberRepositoryProvider).getMembersByGroup(arg);
-    debugPrint('[PERF] membersProvider($arg).build(): ${sw.elapsedMilliseconds}ms (${result.length} members)');
+    final result = await ref
+        .read(memberRepositoryProvider)
+        .getMembersByGroup(arg);
+    debugPrint(
+      '[PERF] membersProvider($arg).build(): ${sw.elapsedMilliseconds}ms (${result.length} members)',
+    );
     return result;
   }
 
   Future<void> addMember(String name) async {
-    final member = Member(
-      id: const Uuid().v4(),
-      name: name,
-      groupId: arg,
-    );
+    final member = Member(id: const Uuid().v4(), name: name, groupId: arg);
     await ref.read(memberRepositoryProvider).insertMember(member);
     await ActivityLogger.instance.logMemberAdded(
       groupId: arg,

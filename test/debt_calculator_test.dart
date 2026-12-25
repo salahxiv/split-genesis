@@ -19,21 +19,18 @@ import 'package:split_genesis/features/settlements/models/settlement_record.dart
 // Hilfsfunktionen
 // ---------------------------------------------------------------------------
 
-Member _member(String id, [String? name]) => Member(
-      id: id,
-      name: name ?? id,
-      groupId: 'g1',
-    );
+Member _member(String id, [String? name]) =>
+    Member(id: id, name: name ?? id, groupId: 'g1');
 
 Expense _expense(String id, double amount, String paidById) => Expense(
-      id: id,
-      description: 'Test: $id',
-      amountCents: (amount * 100).round(),
-      paidById: paidById,
-      groupId: 'g1',
-      currency: 'EUR',
-      createdAt: DateTime(2024, 1, 1),
-    );
+  id: id,
+  description: 'Test: $id',
+  amountCents: (amount * 100).round(),
+  paidById: paidById,
+  groupId: 'g1',
+  currency: 'EUR',
+  createdAt: DateTime(2024, 1, 1),
+);
 
 ExpenseSplit _split(String expenseId, String memberId, double amount) =>
     ExpenseSplit(
@@ -71,78 +68,78 @@ void main() {
       ];
 
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
 
-      expect(settlements.length, 1,
-          reason: 'Genau eine Zahlung: Bob an Alice');
-      expect(settlements[0].fromMember.id, 'b',
-          reason: 'Bob zahlt');
-      expect(settlements[0].toMember.id, 'a',
-          reason: '...an Alice');
-      expect(settlements[0].amount, 100.0,
-          reason: 'Bob schuldet Alice 100€');
+      expect(settlements.length, 1, reason: 'Genau eine Zahlung: Bob an Alice');
+      expect(settlements[0].fromMember.id, 'b', reason: 'Bob zahlt');
+      expect(settlements[0].toMember.id, 'a', reason: '...an Alice');
+      expect(settlements[0].amount, 100.0, reason: 'Bob schuldet Alice 100€');
     });
 
     test('A zahlt 60€ — 50/50 Split — B schuldet A 30€', () {
       final members = [_member('a', 'Alice'), _member('b', 'Bob')];
       final expenses = [_expense('e1', 60.0, 'a')];
-      final splits = [
-        _split('e1', 'a', 30.0),
-        _split('e1', 'b', 30.0),
-      ];
+      final splits = [_split('e1', 'a', 30.0), _split('e1', 'b', 30.0)];
 
       final balances = DebtCalculator.calculateNetBalances(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
 
       final alice = balances.firstWhere((b) => b.member.id == 'a');
       final bob = balances.firstWhere((b) => b.member.id == 'b');
 
-      expect(alice.netBalance, 30.0,
-          reason: 'Alice hat 30€ Guthaben (zahlt 60, schuldet 30)');
-      expect(bob.netBalance, -30.0,
-          reason: 'Bob schuldet 30€ (zahlt 0, schuldet 30)');
+      expect(
+        alice.netBalance,
+        30.0,
+        reason: 'Alice hat 30€ Guthaben (zahlt 60, schuldet 30)',
+      );
+      expect(
+        bob.netBalance,
+        -30.0,
+        reason: 'Bob schuldet 30€ (zahlt 0, schuldet 30)',
+      );
     });
 
     test('Niemand schuldet nichts — gleiche Beträge gezahlt', () {
       final members = [_member('a', 'Alice'), _member('b', 'Bob')];
       // Beide zahlen je 50€ für je eigene Ausgaben
-      final expenses = [
-        _expense('e1', 50.0, 'a'),
-        _expense('e2', 50.0, 'b'),
-      ];
-      final splits = [
-        _split('e1', 'a', 50.0),
-        _split('e2', 'b', 50.0),
-      ];
+      final expenses = [_expense('e1', 50.0, 'a'), _expense('e2', 50.0, 'b')];
+      final splits = [_split('e1', 'a', 50.0), _split('e2', 'b', 50.0)];
 
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
 
-      expect(settlements, isEmpty,
-          reason: 'Ausgeglichen — keine Schulden');
+      expect(settlements, isEmpty, reason: 'Ausgeglichen — keine Schulden');
     });
 
     test('B zahlt auch — gegenseitige Schulden heben sich auf', () {
       final members = [_member('a', 'Alice'), _member('b', 'Bob')];
       // A zahlt 100 für B, B zahlt 100 für A → netto 0
-      final expenses = [
-        _expense('e1', 100.0, 'a'),
-        _expense('e2', 100.0, 'b'),
-      ];
+      final expenses = [_expense('e1', 100.0, 'a'), _expense('e2', 100.0, 'b')];
       final splits = [
         _split('e1', 'b', 100.0), // B nutzt e1 komplett
         _split('e2', 'a', 100.0), // A nutzt e2 komplett
       ];
 
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
 
-      expect(settlements, isEmpty,
-          reason: 'Gegenseitige Schulden kompensieren sich');
+      expect(
+        settlements,
+        isEmpty,
+        reason: 'Gegenseitige Schulden kompensieren sich',
+      );
     });
   });
 
@@ -150,34 +147,44 @@ void main() {
   // Szenario 2: Gruppe mit 3 Personen
   // =========================================================================
   group('2. Gruppe mit 3 Personen', () {
-    test('A zahlt 90€ — gleichmäßig auf 3 verteilt — B und C schulden je 30€',
-        () {
-      final members = [
-        _member('a', 'Alice'),
-        _member('b', 'Bob'),
-        _member('c', 'Carol'),
-      ];
-      final expenses = [_expense('e1', 90.0, 'a')];
-      final splits = [
-        _split('e1', 'a', 30.0),
-        _split('e1', 'b', 30.0),
-        _split('e1', 'c', 30.0),
-      ];
+    test(
+      'A zahlt 90€ — gleichmäßig auf 3 verteilt — B und C schulden je 30€',
+      () {
+        final members = [
+          _member('a', 'Alice'),
+          _member('b', 'Bob'),
+          _member('c', 'Carol'),
+        ];
+        final expenses = [_expense('e1', 90.0, 'a')];
+        final splits = [
+          _split('e1', 'a', 30.0),
+          _split('e1', 'b', 30.0),
+          _split('e1', 'c', 30.0),
+        ];
 
-      final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
-      );
+        final settlements = DebtCalculator.calculateSettlements(
+          members,
+          expenses,
+          splits,
+        );
 
-      // Alice bekommt insgesamt 60€ zurück (2 × 30€)
-      final totalToAlice = settlements
-          .where((s) => s.toMember.id == 'a')
-          .fold(0.0, (sum, s) => sum + s.amount);
+        // Alice bekommt insgesamt 60€ zurück (2 × 30€)
+        final totalToAlice = settlements
+            .where((s) => s.toMember.id == 'a')
+            .fold(0.0, (sum, s) => sum + s.amount);
 
-      expect(settlements.length, 2,
-          reason: 'Bob zahlt Alice, Carol zahlt Alice');
-      expect(totalToAlice, 60.0,
-          reason: 'Alice bekommt insgesamt 60€ zurück');
-    });
+        expect(
+          settlements.length,
+          2,
+          reason: 'Bob zahlt Alice, Carol zahlt Alice',
+        );
+        expect(
+          totalToAlice,
+          60.0,
+          reason: 'Alice bekommt insgesamt 60€ zurück',
+        );
+      },
+    );
 
     test('Jeder zahlt für unterschiedliche Ausgaben — komplexe Salden', () {
       final members = [
@@ -205,29 +212,41 @@ void main() {
       // Carol: zahlt 0, schuldet 50 → Saldo -50
 
       final balances = DebtCalculator.calculateNetBalances(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
 
       final alice = balances.firstWhere((b) => b.member.id == 'a');
       final bob = balances.firstWhere((b) => b.member.id == 'b');
       final carol = balances.firstWhere((b) => b.member.id == 'c');
 
-      expect(alice.netBalance, closeTo(40.0, 0.01),
-          reason: 'Alice Saldo: +40€');
-      expect(bob.netBalance, closeTo(10.0, 0.01),
-          reason: 'Bob Saldo: +10€');
-      expect(carol.netBalance, closeTo(-50.0, 0.01),
-          reason: 'Carol Saldo: -50€');
+      expect(
+        alice.netBalance,
+        closeTo(40.0, 0.01),
+        reason: 'Alice Saldo: +40€',
+      );
+      expect(bob.netBalance, closeTo(10.0, 0.01), reason: 'Bob Saldo: +10€');
+      expect(
+        carol.netBalance,
+        closeTo(-50.0, 0.01),
+        reason: 'Carol Saldo: -50€',
+      );
 
       // Carol zahlt: 40€ an Alice + 10€ an Bob = 50€ gesamt
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
       final totalFromCarol = settlements
           .where((s) => s.fromMember.id == 'c')
           .fold(0.0, (sum, s) => sum + s.amount);
-      expect(totalFromCarol, closeTo(50.0, 0.01),
-          reason: 'Carol zahlt insgesamt 50€');
+      expect(
+        totalFromCarol,
+        closeTo(50.0, 0.01),
+        reason: 'Carol zahlt insgesamt 50€',
+      );
     });
 
     test('Nur einer zahlt alles — optimale Settlements', () {
@@ -244,7 +263,9 @@ void main() {
       ];
 
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
 
       // Bob und Carol zahlen je 100€ an Alice
@@ -255,42 +276,48 @@ void main() {
       }
     });
 
-    test('Alle drei zahlen unterschiedliche Beträge — Minimalanzahl Transfers',
-        () {
-      final members = [
-        _member('a', 'Alice'),
-        _member('b', 'Bob'),
-        _member('c', 'Carol'),
-      ];
-      // Drei verschiedene Ausgaben
-      final expenses = [
-        _expense('e1', 120.0, 'a'),
-        _expense('e2', 60.0, 'b'),
-        _expense('e3', 30.0, 'c'),
-      ];
-      // Jede Ausgabe gleichmäßig auf alle 3
-      final splits = [
-        _split('e1', 'a', 40.0),
-        _split('e1', 'b', 40.0),
-        _split('e1', 'c', 40.0),
-        _split('e2', 'a', 20.0),
-        _split('e2', 'b', 20.0),
-        _split('e2', 'c', 20.0),
-        _split('e3', 'a', 10.0),
-        _split('e3', 'b', 10.0),
-        _split('e3', 'c', 10.0),
-      ];
+    test(
+      'Alle drei zahlen unterschiedliche Beträge — Minimalanzahl Transfers',
+      () {
+        final members = [
+          _member('a', 'Alice'),
+          _member('b', 'Bob'),
+          _member('c', 'Carol'),
+        ];
+        // Drei verschiedene Ausgaben
+        final expenses = [
+          _expense('e1', 120.0, 'a'),
+          _expense('e2', 60.0, 'b'),
+          _expense('e3', 30.0, 'c'),
+        ];
+        // Jede Ausgabe gleichmäßig auf alle 3
+        final splits = [
+          _split('e1', 'a', 40.0),
+          _split('e1', 'b', 40.0),
+          _split('e1', 'c', 40.0),
+          _split('e2', 'a', 20.0),
+          _split('e2', 'b', 20.0),
+          _split('e2', 'c', 20.0),
+          _split('e3', 'a', 10.0),
+          _split('e3', 'b', 10.0),
+          _split('e3', 'c', 10.0),
+        ];
 
-      final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
-      );
+        final settlements = DebtCalculator.calculateSettlements(
+          members,
+          expenses,
+          splits,
+        );
 
-      // Salden: Alice +50, Bob -10, Carol -40 → Carol→Alice 40, Bob→Alice 10
-      final totalSettled =
-          settlements.fold(0.0, (sum, s) => sum + s.amount);
-      expect(totalSettled, closeTo(50.0, 0.01),
-          reason: 'Gesamte Transfers = Gesamtguthaben von Alice');
-    });
+        // Salden: Alice +50, Bob -10, Carol -40 → Carol→Alice 40, Bob→Alice 10
+        final totalSettled = settlements.fold(0.0, (sum, s) => sum + s.amount);
+        expect(
+          totalSettled,
+          closeTo(50.0, 0.01),
+          reason: 'Gesamte Transfers = Gesamtguthaben von Alice',
+        );
+      },
+    );
   });
 
   // =========================================================================
@@ -300,51 +327,52 @@ void main() {
     test('B hat 50% bereits gezahlt — nur noch 50% ausstehend', () {
       final members = [_member('a', 'Alice'), _member('b', 'Bob')];
       final expenses = [_expense('e1', 100.0, 'a')];
-      final splits = [
-        _split('e1', 'a', 50.0),
-        _split('e1', 'b', 50.0),
-      ];
+      final splits = [_split('e1', 'a', 50.0), _split('e1', 'b', 50.0)];
       // Bob hat bereits 25€ zurückgezahlt
       final existingSettlements = [_settlement('b', 'a', 25.0)];
 
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
         settlements: existingSettlements,
       );
 
       expect(settlements.length, 1);
       expect(settlements[0].fromMember.id, 'b');
       expect(settlements[0].toMember.id, 'a');
-      expect(settlements[0].amount, closeTo(25.0, 0.01),
-          reason: 'Bob schuldet noch 25€ (50€ - 25€ bereits gezahlt)');
+      expect(
+        settlements[0].amount,
+        closeTo(25.0, 0.01),
+        reason: 'Bob schuldet noch 25€ (50€ - 25€ bereits gezahlt)',
+      );
     });
 
     test('Vollständige Zahlung — keine ausstehenden Schulden', () {
       final members = [_member('a', 'Alice'), _member('b', 'Bob')];
       final expenses = [_expense('e1', 100.0, 'a')];
-      final splits = [
-        _split('e1', 'a', 50.0),
-        _split('e1', 'b', 50.0),
-      ];
+      final splits = [_split('e1', 'a', 50.0), _split('e1', 'b', 50.0)];
       // Bob hat den vollen Betrag bereits gezahlt
       final existingSettlements = [_settlement('b', 'a', 50.0)];
 
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
         settlements: existingSettlements,
       );
 
-      expect(settlements, isEmpty,
-          reason: 'Alles bezahlt — keine ausstehenden Schulden');
+      expect(
+        settlements,
+        isEmpty,
+        reason: 'Alles bezahlt — keine ausstehenden Schulden',
+      );
     });
 
     test('Mehrere Teilzahlungen summieren sich korrekt', () {
       final members = [_member('a', 'Alice'), _member('b', 'Bob')];
       final expenses = [_expense('e1', 120.0, 'a')];
-      final splits = [
-        _split('e1', 'a', 60.0),
-        _split('e1', 'b', 60.0),
-      ];
+      final splits = [_split('e1', 'a', 60.0), _split('e1', 'b', 60.0)];
       // Bob hat in zwei Tranchen je 20€ gezahlt (insgesamt 40€)
       final existingSettlements = [
         _settlement('b', 'a', 20.0),
@@ -352,14 +380,19 @@ void main() {
       ];
 
       final balances = DebtCalculator.calculateNetBalances(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
         settlements: existingSettlements,
       );
 
       final bob = balances.firstWhere((b) => b.member.id == 'b');
       // Bob schuldet 60, hat 40 gezahlt → -20
-      expect(bob.netBalance, closeTo(-20.0, 0.01),
-          reason: 'Bob schuldet noch 20€');
+      expect(
+        bob.netBalance,
+        closeTo(-20.0, 0.01),
+        reason: 'Bob schuldet noch 20€',
+      );
     });
 
     test('3-Personen-Gruppe mit Teilsettlement', () {
@@ -378,12 +411,13 @@ void main() {
       final existingSettlements = [_settlement('b', 'a', 30.0)];
 
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
         settlements: existingSettlements,
       );
 
-      expect(settlements.length, 1,
-          reason: 'Nur Carol schuldet noch');
+      expect(settlements.length, 1, reason: 'Nur Carol schuldet noch');
       expect(settlements[0].fromMember.id, 'c');
       expect(settlements[0].amount, 30.0);
     });
@@ -391,15 +425,14 @@ void main() {
     test('Überzahlung — A schuldet B Rückgabe', () {
       final members = [_member('a', 'Alice'), _member('b', 'Bob')];
       final expenses = [_expense('e1', 100.0, 'a')];
-      final splits = [
-        _split('e1', 'a', 50.0),
-        _split('e1', 'b', 50.0),
-      ];
+      final splits = [_split('e1', 'a', 50.0), _split('e1', 'b', 50.0)];
       // Bob hat 70€ gezahlt (20€ zu viel)
       final existingSettlements = [_settlement('b', 'a', 70.0)];
 
       final balances = DebtCalculator.calculateNetBalances(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
         settlements: existingSettlements,
       );
 
@@ -407,11 +440,17 @@ void main() {
       final bob = balances.firstWhere((b) => b.member.id == 'b');
 
       // Alice: +50 (Guthaben aus Expense) - 70 (Settlement erhalten) = -20
-      expect(alice.netBalance, closeTo(-20.0, 0.01),
-          reason: 'Alice hat 20€ zu viel bekommen');
+      expect(
+        alice.netBalance,
+        closeTo(-20.0, 0.01),
+        reason: 'Alice hat 20€ zu viel bekommen',
+      );
       // Bob: -50 (schuldet) + 70 (gezahlt) = +20
-      expect(bob.netBalance, closeTo(20.0, 0.01),
-          reason: 'Bob hat 20€ Guthaben durch Überzahlung');
+      expect(
+        bob.netBalance,
+        closeTo(20.0, 0.01),
+        reason: 'Bob hat 20€ Guthaben durch Überzahlung',
+      );
     });
   });
 
@@ -434,17 +473,25 @@ void main() {
       ];
 
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
 
       // Hauptsache: kein Crash, Ergebnis ist sinnvoll
       expect(settlements, isNotNull);
       for (final s in settlements) {
-        expect(s.amount, greaterThan(0),
-            reason: 'Alle Settlement-Beträge müssen positiv sein');
+        expect(
+          s.amount,
+          greaterThan(0),
+          reason: 'Alle Settlement-Beträge müssen positiv sein',
+        );
         // Beträge kommen aus Integer-Cents — sind immer auf 2 Dezimalstellen genau
-        expect(s.amount, greaterThanOrEqualTo(0.01),
-            reason: 'Betrag mindestens 1 Cent');
+        expect(
+          s.amount,
+          greaterThanOrEqualTo(0.01),
+          reason: 'Betrag mindestens 1 Cent',
+        );
       }
     });
 
@@ -462,7 +509,9 @@ void main() {
       ];
 
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
 
       // Salden: Alice: 10 - 3.34 = +6.66, Bob: -3.33, Carol: -3.33
@@ -484,7 +533,9 @@ void main() {
       }
 
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
 
       // Darf nicht crashen, Ergebnis muss sinnvoll sein
@@ -505,13 +556,18 @@ void main() {
       ];
 
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
 
       // 1 Cent (0.01) ist genau an der Epsilon-Grenze (epsilon = 0.01)
       // Balance von Bob: -0.01 — nicht > epsilon → kein Settlement
-      expect(settlements, isEmpty,
-          reason: '1 Cent liegt an der Epsilon-Grenze — kein Settlement');
+      expect(
+        settlements,
+        isEmpty,
+        reason: '1 Cent liegt an der Epsilon-Grenze — kein Settlement',
+      );
     });
 
     test('2 Cent Differenz liegt über Epsilon — Settlement wird erstellt', () {
@@ -523,11 +579,16 @@ void main() {
       ];
 
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
 
-      expect(settlements.length, 1,
-          reason: '2 Cent liegt über Epsilon — Settlement wird erstellt');
+      expect(
+        settlements.length,
+        1,
+        reason: '2 Cent liegt über Epsilon — Settlement wird erstellt',
+      );
       expect(settlements[0].amount, closeTo(0.02, 0.001));
     });
 
@@ -546,38 +607,42 @@ void main() {
       ];
 
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
 
       // Bob und Carol zahlen je ~333.33€ an Alice
       // Summe aller Transfers ≈ 666.66
       final total = settlements.fold(0.0, (sum, s) => sum + s.amount);
-      expect(total, closeTo(666.66, 0.5),
-          reason: 'Gesamte Settlements ≈ 666.66€');
+      expect(
+        total,
+        closeTo(666.66, 0.5),
+        reason: 'Gesamte Settlements ≈ 666.66€',
+      );
 
       for (final s in settlements) {
         // Alle Beträge auf 2 Dezimalstellen gerundet
-        expect((s.amount * 100).roundToDouble(), s.amount * 100,
-            reason: 'Beträge auf 2 Dezimalstellen gerundet');
+        expect(
+          (s.amount * 100).roundToDouble(),
+          s.amount * 100,
+          reason: 'Beträge auf 2 Dezimalstellen gerundet',
+        );
       }
     });
 
     test('Floating-Point: 0.1 + 0.2 != 0.3 Problem', () {
       // Klassisches Floating-Point Problem
       final members = [_member('a', 'Alice'), _member('b', 'Bob')];
-      final expenses = [
-        _expense('e1', 0.1, 'a'),
-        _expense('e2', 0.2, 'a'),
-      ];
-      final splits = [
-        _split('e1', 'b', 0.1),
-        _split('e2', 'b', 0.2),
-      ];
+      final expenses = [_expense('e1', 0.1, 'a'), _expense('e2', 0.2, 'a')];
+      final splits = [_split('e1', 'b', 0.1), _split('e2', 'b', 0.2)];
 
       // 0.1 + 0.2 in Floating-Point = 0.30000000000000004
       // Der Calculator muss damit korrekt umgehen
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
 
       expect(settlements, isNotNull);
@@ -611,11 +676,16 @@ void main() {
       final splits = [_split('e1', 'a', 50.0)];
 
       final settlements = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
       );
 
-      expect(settlements, isEmpty,
-          reason: 'Alice zahlt für sich selbst — keine Schulden');
+      expect(
+        settlements,
+        isEmpty,
+        reason: 'Alice zahlt für sich selbst — keine Schulden',
+      );
     });
   });
 
@@ -623,39 +693,45 @@ void main() {
   // Szenario 5: Simplify Debts — Minimize Transactions (Issue #53)
   // =========================================================================
   group('5. Simplify Debts — Minimize Transactions', () {
-    test('Klassisches Beispiel: A schuldet B, B schuldet C → A zahlt direkt C', () {
-      // A owes B €10, B owes C €10 → simplified: A pays C €10 (1 transaction)
-      final members = [
-        _member('a', 'Alice'),
-        _member('b', 'Bob'),
-        _member('c', 'Carol'),
-      ];
-      // B zahlt 10€ für A (→ A schuldet B €10)
-      // C zahlt 10€ für B (→ B schuldet C €10)
-      final expenses = [
-        _expense('e1', 10.0, 'b'), // Bob pays for Alice
-        _expense('e2', 10.0, 'c'), // Carol pays for Bob
-      ];
-      final splits = [
-        _split('e1', 'a', 10.0), // Alice owes Bob
-        _split('e2', 'b', 10.0), // Bob owes Carol
-      ];
+    test(
+      'Klassisches Beispiel: A schuldet B, B schuldet C → A zahlt direkt C',
+      () {
+        // A owes B €10, B owes C €10 → simplified: A pays C €10 (1 transaction)
+        final members = [
+          _member('a', 'Alice'),
+          _member('b', 'Bob'),
+          _member('c', 'Carol'),
+        ];
+        // B zahlt 10€ für A (→ A schuldet B €10)
+        // C zahlt 10€ für B (→ B schuldet C €10)
+        final expenses = [
+          _expense('e1', 10.0, 'b'), // Bob pays for Alice
+          _expense('e2', 10.0, 'c'), // Carol pays for Bob
+        ];
+        final splits = [
+          _split('e1', 'a', 10.0), // Alice owes Bob
+          _split('e2', 'b', 10.0), // Bob owes Carol
+        ];
 
-      final simplified = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
-        simplifyDebts: true,
-      );
+        final simplified = DebtCalculator.calculateSettlements(
+          members,
+          expenses,
+          splits,
+          simplifyDebts: true,
+        );
 
-      // Simplified: net balances are A=-10, B=0, C=+10
-      // → Only 1 transaction: A pays C €10
-      expect(simplified.length, 1,
-          reason: 'Simplify debts: nur 1 Transaktion statt 2');
-      expect(simplified[0].fromMember.id, 'a',
-          reason: 'Alice zahlt');
-      expect(simplified[0].toMember.id, 'c',
-          reason: '...an Carol direkt');
-      expect(simplified[0].amount, closeTo(10.0, 0.01));
-    });
+        // Simplified: net balances are A=-10, B=0, C=+10
+        // → Only 1 transaction: A pays C €10
+        expect(
+          simplified.length,
+          1,
+          reason: 'Simplify debts: nur 1 Transaktion statt 2',
+        );
+        expect(simplified[0].fromMember.id, 'a', reason: 'Alice zahlt');
+        expect(simplified[0].toMember.id, 'c', reason: '...an Carol direkt');
+        expect(simplified[0].amount, closeTo(10.0, 0.01));
+      },
+    );
 
     test('5 Personen — Simplify reduziert von N*(N-1)/2 auf max N-1', () {
       // 5 Personen: A zahlt alles, B-E schulden je 20€
@@ -676,13 +752,18 @@ void main() {
       ];
 
       final simplified = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
         simplifyDebts: true,
       );
 
       // Maximum N-1 = 4 transactions
-      expect(simplified.length, lessThanOrEqualTo(4),
-          reason: 'Simplify debts: maximal N-1=4 Transaktionen für 5 Personen');
+      expect(
+        simplified.length,
+        lessThanOrEqualTo(4),
+        reason: 'Simplify debts: maximal N-1=4 Transaktionen für 5 Personen',
+      );
 
       // Total money flow = 80€ (4 × 20€)
       final total = simplified.fold(0.0, (sum, s) => sum + s.amount);
@@ -704,50 +785,68 @@ void main() {
         _member('c', 'Carol'),
       ];
       final expenses = [
-        _expense('e1', 60.0, 'a'),  // Alice: Abendessen
-        _expense('e2', 30.0, 'b'),  // Bob: Taxi
-        _expense('e3', 90.0, 'c'),  // Carol: Hotel
+        _expense('e1', 60.0, 'a'), // Alice: Abendessen
+        _expense('e2', 30.0, 'b'), // Bob: Taxi
+        _expense('e3', 90.0, 'c'), // Carol: Hotel
       ];
       final splits = [
-        _split('e1', 'a', 20.0), _split('e1', 'b', 20.0), _split('e1', 'c', 20.0),
-        _split('e2', 'a', 10.0), _split('e2', 'b', 10.0), _split('e2', 'c', 10.0),
-        _split('e3', 'a', 30.0), _split('e3', 'b', 30.0), _split('e3', 'c', 30.0),
+        _split('e1', 'a', 20.0),
+        _split('e1', 'b', 20.0),
+        _split('e1', 'c', 20.0),
+        _split('e2', 'a', 10.0),
+        _split('e2', 'b', 10.0),
+        _split('e2', 'c', 10.0),
+        _split('e3', 'a', 30.0),
+        _split('e3', 'b', 30.0),
+        _split('e3', 'c', 30.0),
       ];
 
       // Net balances: Alice: 60-60=0, Bob: 30-60=-30, Carol: 90-60=+30
       final simplified = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
         simplifyDebts: true,
       );
 
       // Bob: -30, Carol: +30, Alice: 0
       // → Only 1 transaction: Bob pays Carol €30
-      expect(simplified.length, 1,
-          reason: 'Nur 1 Transaktion: Bob zahlt Carol');
+      expect(
+        simplified.length,
+        1,
+        reason: 'Nur 1 Transaktion: Bob zahlt Carol',
+      );
       expect(simplified[0].fromMember.id, 'b');
       expect(simplified[0].toMember.id, 'c');
       expect(simplified[0].amount, closeTo(30.0, 0.01));
     });
 
-    test('simplifyDebts=false gibt gleiche Anzahl zurück (aktuell kein Unterschied)', () {
-      // Both paths use the same greedy algorithm for now — flag is stable API
-      final members = [_member('a', 'Alice'), _member('b', 'Bob')];
-      final expenses = [_expense('e1', 100.0, 'a')];
-      final splits = [_split('e1', 'b', 100.0)];
+    test(
+      'simplifyDebts=false gibt gleiche Anzahl zurück (aktuell kein Unterschied)',
+      () {
+        // Both paths use the same greedy algorithm for now — flag is stable API
+        final members = [_member('a', 'Alice'), _member('b', 'Bob')];
+        final expenses = [_expense('e1', 100.0, 'a')];
+        final splits = [_split('e1', 'b', 100.0)];
 
-      final simplified = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
-        simplifyDebts: true,
-      );
-      final raw = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
-        simplifyDebts: false,
-      );
+        final simplified = DebtCalculator.calculateSettlements(
+          members,
+          expenses,
+          splits,
+          simplifyDebts: true,
+        );
+        final raw = DebtCalculator.calculateSettlements(
+          members,
+          expenses,
+          splits,
+          simplifyDebts: false,
+        );
 
-      // Both return 1 transaction
-      expect(simplified.length, raw.length);
-      expect(simplified[0].amount, raw[0].amount);
-    });
+        // Both return 1 transaction
+        expect(simplified.length, raw.length);
+        expect(simplified[0].amount, raw[0].amount);
+      },
+    );
 
     test('Kettenauflösung: A→B→C→D→A (zyklische Schulden)', () {
       // Zirkuläre Schulden: jeder schuldet dem Nächsten 10€
@@ -773,13 +872,18 @@ void main() {
       ];
 
       final simplified = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
         simplifyDebts: true,
       );
 
       // Net balance everyone = 0 → no settlements needed
-      expect(simplified, isEmpty,
-          reason: 'Zirkuläre Schulden heben sich auf — keine Zahlungen nötig');
+      expect(
+        simplified,
+        isEmpty,
+        reason: 'Zirkuläre Schulden heben sich auf — keine Zahlungen nötig',
+      );
     });
 
     test('Asymmetrisches Netz — Minimalanzahl Transfers', () {
@@ -802,15 +906,20 @@ void main() {
       ];
 
       final simplified = DebtCalculator.calculateSettlements(
-        members, expenses, splits,
+        members,
+        expenses,
+        splits,
         simplifyDebts: true,
       );
 
       // Alice net: 10 - 30 = -20
       // Bob net:  30 - 20 = +10
       // Carol net: 20 - 10 = +10
-      expect(simplified.length, 2,
-          reason: 'Alice zahlt an Bob und Carol (2 Transfers)');
+      expect(
+        simplified.length,
+        2,
+        reason: 'Alice zahlt an Bob und Carol (2 Transfers)',
+      );
 
       final totalFromAlice = simplified
           .where((s) => s.fromMember.id == 'a')

@@ -57,19 +57,31 @@ void main() {
         'timestamp': now.toIso8601String(),
         'metadata': {'amount': 25.50},
       };
-      when(() => mockApi.select('activity_log',
-              filters: {'group_id': 'g1'}, orderBy: 'timestamp'))
-          .thenAnswer((_) async => [apiRow]);
-      when(() => mockDatabase.query('activity_log',
-              where: 'group_id = ?',
-              whereArgs: ['g1'],
-              orderBy: 'timestamp DESC'))
-          .thenAnswer((_) async => [testActivityMap]);
+      when(
+        () => mockApi.select(
+          'activity_log',
+          filters: {'group_id': 'g1'},
+          orderBy: 'timestamp',
+        ),
+      ).thenAnswer((_) async => [apiRow]);
+      when(
+        () => mockDatabase.query(
+          'activity_log',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+          orderBy: 'timestamp DESC',
+        ),
+      ).thenAnswer((_) async => [testActivityMap]);
 
       final result = await repo.getActivitiesByGroup('g1');
 
-      verify(() => mockApi.select('activity_log',
-          filters: {'group_id': 'g1'}, orderBy: 'timestamp')).called(1);
+      verify(
+        () => mockApi.select(
+          'activity_log',
+          filters: {'group_id': 'g1'},
+          orderBy: 'timestamp',
+        ),
+      ).called(1);
       expect(result, hasLength(1));
       expect(result.first.description, 'Alice added Lunch');
       expect(result.first.type, ActivityType.expenseCreated);
@@ -86,23 +98,32 @@ void main() {
         'timestamp': now.toIso8601String(),
         'metadata': {'amount': 25.50},
       };
-      when(() => mockApi.select('activity_log',
-              filters: {'group_id': 'g1'}, orderBy: 'timestamp'))
-          .thenAnswer((_) async => [apiRow]);
-      when(() => mockDatabase.query('activity_log',
-              where: 'group_id = ?',
-              whereArgs: ['g1'],
-              orderBy: 'timestamp DESC'))
-          .thenAnswer((_) async => [testActivityMap]);
+      when(
+        () => mockApi.select(
+          'activity_log',
+          filters: {'group_id': 'g1'},
+          orderBy: 'timestamp',
+        ),
+      ).thenAnswer((_) async => [apiRow]);
+      when(
+        () => mockDatabase.query(
+          'activity_log',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+          orderBy: 'timestamp DESC',
+        ),
+      ).thenAnswer((_) async => [testActivityMap]);
 
       await repo.getActivitiesByGroup('g1');
 
       // Verify batch.insert was called — the cacheWriter should jsonEncode the metadata
-      final insertCall = verify(() => mockBatch.insert(
-            'activity_log',
-            captureAny(),
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          ));
+      final insertCall = verify(
+        () => mockBatch.insert(
+          'activity_log',
+          captureAny(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        ),
+      );
       insertCall.called(1);
       final cachedRow = insertCall.captured.single as Map<String, dynamic>;
       expect(cachedRow['metadata'], jsonEncode({'amount': 25.50}));
@@ -111,29 +132,44 @@ void main() {
 
     test('offline: reads from SQLite', () async {
       when(() => mockConnectivity.isOnline).thenReturn(false);
-      when(() => mockDatabase.query('activity_log',
-              where: 'group_id = ?',
-              whereArgs: ['g1'],
-              orderBy: 'timestamp DESC'))
-          .thenAnswer((_) async => [testActivityMap]);
+      when(
+        () => mockDatabase.query(
+          'activity_log',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+          orderBy: 'timestamp DESC',
+        ),
+      ).thenAnswer((_) async => [testActivityMap]);
 
       final result = await repo.getActivitiesByGroup('g1');
 
-      verifyNever(() => mockApi.select(any(),
-          filters: any(named: 'filters'), orderBy: any(named: 'orderBy')));
+      verifyNever(
+        () => mockApi.select(
+          any(),
+          filters: any(named: 'filters'),
+          orderBy: any(named: 'orderBy'),
+        ),
+      );
       expect(result, hasLength(1));
     });
 
     test('API error: falls back to SQLite', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.select('activity_log',
-              filters: {'group_id': 'g1'}, orderBy: 'timestamp'))
-          .thenThrow(Exception('error'));
-      when(() => mockDatabase.query('activity_log',
-              where: 'group_id = ?',
-              whereArgs: ['g1'],
-              orderBy: 'timestamp DESC'))
-          .thenAnswer((_) async => [testActivityMap]);
+      when(
+        () => mockApi.select(
+          'activity_log',
+          filters: {'group_id': 'g1'},
+          orderBy: 'timestamp',
+        ),
+      ).thenThrow(Exception('error'));
+      when(
+        () => mockDatabase.query(
+          'activity_log',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+          orderBy: 'timestamp DESC',
+        ),
+      ).thenAnswer((_) async => [testActivityMap]);
 
       final result = await repo.getActivitiesByGroup('g1');
 
@@ -144,16 +180,20 @@ void main() {
   group('insertActivity', () {
     test('online: calls api.upsert with toApiMap()', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.upsert('activity_log', any()))
-          .thenAnswer((_) async {});
-      when(() => mockDatabase.insert('activity_log', any()))
-          .thenAnswer((_) async => 1);
-      when(() => mockDatabase.update(
-            'activity_log',
-            any(),
-            where: any(named: 'where'),
-            whereArgs: any(named: 'whereArgs'),
-          )).thenAnswer((_) async => 1);
+      when(
+        () => mockApi.upsert('activity_log', any()),
+      ).thenAnswer((_) async {});
+      when(
+        () => mockDatabase.insert('activity_log', any()),
+      ).thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.update(
+          'activity_log',
+          any(),
+          where: any(named: 'where'),
+          whereArgs: any(named: 'whereArgs'),
+        ),
+      ).thenAnswer((_) async => 1);
 
       final entry = ActivityEntry(
         id: 'a1',
@@ -168,9 +208,10 @@ void main() {
       await repo.insertActivity(entry);
 
       final captured =
-          verify(() => mockApi.upsert('activity_log', captureAny()))
-              .captured
-              .single as Map<String, dynamic>;
+          verify(
+                () => mockApi.upsert('activity_log', captureAny()),
+              ).captured.single
+              as Map<String, dynamic>;
       expect(captured['id'], 'a1');
       expect(captured.containsKey('sync_status'), isFalse);
       // toApiMap sends metadata as Map (JSONB), not encoded string
@@ -179,8 +220,9 @@ void main() {
 
     test('offline: writes to SQLite only', () async {
       when(() => mockConnectivity.isOnline).thenReturn(false);
-      when(() => mockDatabase.insert('activity_log', any()))
-          .thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.insert('activity_log', any()),
+      ).thenAnswer((_) async => 1);
 
       final entry = ActivityEntry(
         id: 'a2',
@@ -199,27 +241,40 @@ void main() {
   group('deleteActivitiesByGroup', () {
     test('online: calls api.deleteWhere with correct filter', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() =>
-              mockApi.deleteWhere('activity_log', {'group_id': 'g1'}))
-          .thenAnswer((_) async {});
-      when(() => mockDatabase.delete('activity_log',
-              where: 'group_id = ?', whereArgs: ['g1']))
-          .thenAnswer((_) async => 5);
+      when(
+        () => mockApi.deleteWhere('activity_log', {'group_id': 'g1'}),
+      ).thenAnswer((_) async {});
+      when(
+        () => mockDatabase.delete(
+          'activity_log',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+        ),
+      ).thenAnswer((_) async => 5);
 
       await repo.deleteActivitiesByGroup('g1');
 
-      verify(() =>
-              mockApi.deleteWhere('activity_log', {'group_id': 'g1'}))
-          .called(1);
-      verify(() => mockDatabase.delete('activity_log',
-          where: 'group_id = ?', whereArgs: ['g1'])).called(1);
+      verify(
+        () => mockApi.deleteWhere('activity_log', {'group_id': 'g1'}),
+      ).called(1);
+      verify(
+        () => mockDatabase.delete(
+          'activity_log',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+        ),
+      ).called(1);
     });
 
     test('offline: deletes from SQLite only', () async {
       when(() => mockConnectivity.isOnline).thenReturn(false);
-      when(() => mockDatabase.delete('activity_log',
-              where: 'group_id = ?', whereArgs: ['g1']))
-          .thenAnswer((_) async => 5);
+      when(
+        () => mockDatabase.delete(
+          'activity_log',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+        ),
+      ).thenAnswer((_) async => 5);
 
       await repo.deleteActivitiesByGroup('g1');
 

@@ -21,28 +21,23 @@ void main() {
     String splitType = 'equal',
     String currency = 'EUR',
     required DateTime date,
-  }) =>
-      Expense(
-        id: id,
-        description: description,
-        amountCents: amountCents,
-        paidById: paidById,
-        groupId: 'g1',
-        createdAt: date,
-        expenseDate: date,
-        category: category,
-        splitType: splitType,
-        currency: currency,
-      );
+  }) => Expense(
+    id: id,
+    description: description,
+    amountCents: amountCents,
+    paidById: paidById,
+    groupId: 'g1',
+    createdAt: date,
+    expenseDate: date,
+    category: category,
+    splitType: splitType,
+    currency: currency,
+  );
 
   // CSV output = BOM + '\n'-terminated rows. Strip BOM, drop trailing empty.
   List<String> lines(String out) {
     expect(out.codeUnitAt(0), 0xFEFF, reason: 'muss mit UTF-8 BOM starten');
-    return out
-        .substring(1)
-        .split('\n')
-        .where((l) => l.isNotEmpty)
-        .toList();
+    return out.substring(1).split('\n').where((l) => l.isNotEmpty).toList();
   }
 
   group('buildCsv — Header', () {
@@ -51,8 +46,10 @@ void main() {
         expenses: [expense(id: 'e1', date: DateTime(2024, 3, 15))],
         members: [member('m1', 'Alice')],
       );
-      expect(lines(out).first,
-          'Date,Description,Category,Paid By,Amount (EUR),Split Type');
+      expect(
+        lines(out).first,
+        'Date,Description,Category,Paid By,Amount (EUR),Split Type',
+      );
     });
 
     test('keine Expenses → nur Header ohne Amount-Spalte', () {
@@ -70,8 +67,10 @@ void main() {
         ],
         members: [member('m1', 'Alice')],
       );
-      expect(lines(out).first,
-          'Date,Description,Category,Paid By,Amount (EUR),Amount (USD),Split Type');
+      expect(
+        lines(out).first,
+        'Date,Description,Category,Paid By,Amount (EUR),Amount (USD),Split Type',
+      );
     });
   });
 
@@ -86,7 +85,7 @@ void main() {
             splitType: 'equal',
             amountCents: 1234,
             date: DateTime(2024, 3, 15),
-          )
+          ),
         ],
         members: [member('m1', 'Alice')],
       );
@@ -95,7 +94,9 @@ void main() {
 
     test('unbekannter Zahler → rohe paidById als Fallback', () {
       final out = csv.buildCsv(
-        expenses: [expense(id: 'e1', paidById: 'ghost', date: DateTime(2024, 3, 15))],
+        expenses: [
+          expense(id: 'e1', paidById: 'ghost', date: DateTime(2024, 3, 15)),
+        ],
         members: [member('m1', 'Alice')],
       );
       expect(lines(out)[1].split(',')[3], 'ghost');
@@ -104,8 +105,18 @@ void main() {
     test('Multi-Currency: jede Expense füllt nur ihre Spalte', () {
       final out = csv.buildCsv(
         expenses: [
-          expense(id: 'e1', currency: 'EUR', amountCents: 500, date: DateTime(2024, 1, 2)),
-          expense(id: 'e2', currency: 'USD', amountCents: 800, date: DateTime(2024, 1, 1)),
+          expense(
+            id: 'e1',
+            currency: 'EUR',
+            amountCents: 500,
+            date: DateTime(2024, 1, 2),
+          ),
+          expense(
+            id: 'e2',
+            currency: 'USD',
+            amountCents: 800,
+            date: DateTime(2024, 1, 1),
+          ),
         ],
         members: [member('m1', 'Alice')],
       );
@@ -120,7 +131,9 @@ void main() {
     test('Cents → zwei Nachkommastellen', () {
       String amountCell(int cents) {
         final out = csv.buildCsv(
-          expenses: [expense(id: 'e1', amountCents: cents, date: DateTime(2024, 1, 1))],
+          expenses: [
+            expense(id: 'e1', amountCents: cents, date: DateTime(2024, 1, 1)),
+          ],
           members: [member('m1', 'Alice')],
         );
         return lines(out)[1].split(',')[4];
@@ -136,7 +149,13 @@ void main() {
   group('buildCsv — RFC-4180 Escaping', () {
     String descCell(String description) {
       final out = csv.buildCsv(
-        expenses: [expense(id: 'e1', description: description, date: DateTime(2024, 1, 1))],
+        expenses: [
+          expense(
+            id: 'e1',
+            description: description,
+            date: DateTime(2024, 1, 1),
+          ),
+        ],
         members: [member('m1', 'Alice')],
       );
       // Description ist die zweite Spalte; bei Quoting kann sie Kommas
@@ -155,7 +174,13 @@ void main() {
     test('Zeilenumbruch → in Anführungszeichen', () {
       // Roh-Output prüfen: der Helper würde die Zeile am escapten \n zerteilen.
       final out = csv.buildCsv(
-        expenses: [expense(id: 'e1', description: 'Line1\nLine2', date: DateTime(2024, 1, 1))],
+        expenses: [
+          expense(
+            id: 'e1',
+            description: 'Line1\nLine2',
+            date: DateTime(2024, 1, 1),
+          ),
+        ],
         members: [member('m1', 'Alice')],
       );
       expect(out, contains('"Line1\nLine2"'));

@@ -15,12 +15,21 @@ void main() {
     });
 
     test('adds expense_date and currency to expenses', () {
-      expect(sql, contains('ALTER TABLE expenses ADD COLUMN IF NOT EXISTS expense_date'));
-      expect(sql, contains('ALTER TABLE expenses ADD COLUMN IF NOT EXISTS currency'));
+      expect(
+        sql,
+        contains('ALTER TABLE expenses ADD COLUMN IF NOT EXISTS expense_date'),
+      );
+      expect(
+        sql,
+        contains('ALTER TABLE expenses ADD COLUMN IF NOT EXISTS currency'),
+      );
     });
 
     test('adds currency and type to groups', () {
-      expect(sql, contains('ALTER TABLE groups ADD COLUMN IF NOT EXISTS currency'));
+      expect(
+        sql,
+        contains('ALTER TABLE groups ADD COLUMN IF NOT EXISTS currency'),
+      );
       expect(sql, contains('ALTER TABLE groups ADD COLUMN IF NOT EXISTS type'));
     });
 
@@ -34,8 +43,14 @@ void main() {
     });
 
     test('enables RLS on new tables', () {
-      expect(sql, contains('ALTER TABLE expense_payers ENABLE ROW LEVEL SECURITY'));
-      expect(sql, contains('ALTER TABLE expense_comments ENABLE ROW LEVEL SECURITY'));
+      expect(
+        sql,
+        contains('ALTER TABLE expense_payers ENABLE ROW LEVEL SECURITY'),
+      );
+      expect(
+        sql,
+        contains('ALTER TABLE expense_comments ENABLE ROW LEVEL SECURITY'),
+      );
     });
 
     test('creates RLS policies for new tables', () {
@@ -65,8 +80,14 @@ void main() {
     });
 
     test('upsert_expense deletes old splits/payers before re-insert', () {
-      expect(sql, contains('DELETE FROM expense_splits WHERE expense_id = v_expense_id'));
-      expect(sql, contains('DELETE FROM expense_payers WHERE expense_id = v_expense_id'));
+      expect(
+        sql,
+        contains('DELETE FROM expense_splits WHERE expense_id = v_expense_id'),
+      );
+      expect(
+        sql,
+        contains('DELETE FROM expense_payers WHERE expense_id = v_expense_id'),
+      );
     });
 
     test('creates member_has_expenses RPC function', () {
@@ -77,12 +98,23 @@ void main() {
 
     test('member_has_expenses checks all three tables', () {
       expect(sql, contains('FROM expenses WHERE paid_by_id = p_member_id'));
-      expect(sql, contains('FROM expense_payers WHERE member_id = p_member_id'));
-      expect(sql, contains('FROM expense_splits WHERE member_id = p_member_id'));
+      expect(
+        sql,
+        contains('FROM expense_payers WHERE member_id = p_member_id'),
+      );
+      expect(
+        sql,
+        contains('FROM expense_splits WHERE member_id = p_member_id'),
+      );
     });
 
     test('backfills expense_date from created_at', () {
-      expect(sql, contains('UPDATE expenses SET expense_date = created_at WHERE expense_date IS NULL'));
+      expect(
+        sql,
+        contains(
+          'UPDATE expenses SET expense_date = created_at WHERE expense_date IS NULL',
+        ),
+      );
     });
   });
 
@@ -102,8 +134,11 @@ void main() {
       );
       final allCreates = createTableRegex.allMatches(sql).length;
       final safeCreates = createTableIfNotExists.allMatches(sql).length;
-      expect(safeCreates, allCreates,
-          reason: 'All CREATE TABLE should use IF NOT EXISTS');
+      expect(
+        safeCreates,
+        allCreates,
+        reason: 'All CREATE TABLE should use IF NOT EXISTS',
+      );
     });
 
     test('uses IF NOT EXISTS for ALTER TABLE ADD COLUMN', () {
@@ -114,8 +149,11 @@ void main() {
       );
       final allAdds = addColumnRegex.allMatches(sql).length;
       final safeAdds = addColumnIfNotExists.allMatches(sql).length;
-      expect(safeAdds, allAdds,
-          reason: 'All ADD COLUMN should use IF NOT EXISTS');
+      expect(
+        safeAdds,
+        allAdds,
+        reason: 'All ADD COLUMN should use IF NOT EXISTS',
+      );
     });
 
     test('RPC functions use SECURITY DEFINER', () {
@@ -125,13 +163,17 @@ void main() {
         caseSensitive: false,
       );
       final functionCount = functionRegex.allMatches(sql).length;
-      final securityDefinerCount = RegExp(
-        r'SECURITY DEFINER',
-        caseSensitive: false,
-      ).allMatches(sql).length;
+      final securityDefinerCount =
+          RegExp(
+            r'SECURITY DEFINER',
+            caseSensitive: false,
+          ).allMatches(sql).length;
       // Each function should have SECURITY DEFINER
-      expect(securityDefinerCount, greaterThanOrEqualTo(functionCount),
-          reason: 'All RPC functions should use SECURITY DEFINER');
+      expect(
+        securityDefinerCount,
+        greaterThanOrEqualTo(functionCount),
+        reason: 'All RPC functions should use SECURITY DEFINER',
+      );
     });
   });
 }

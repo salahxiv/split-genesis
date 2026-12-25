@@ -16,9 +16,12 @@ void main() {
       expect(parse('splitgenesis://join/ABC123?ref=xyz'), 'ABC123');
     });
 
-    test('Code behält Groß-/Kleinschreibung (nur Scheme/Host normalisiert)', () {
-      expect(parse('splitgenesis://join/AbC123'), 'AbC123');
-    });
+    test(
+      'Code behält Groß-/Kleinschreibung (nur Scheme/Host normalisiert)',
+      () {
+        expect(parse('splitgenesis://join/AbC123'), 'AbC123');
+      },
+    );
 
     test('fehlender Code → null', () {
       expect(parse('splitgenesis://join'), isNull);

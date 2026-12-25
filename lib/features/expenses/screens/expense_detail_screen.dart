@@ -21,15 +21,15 @@ import 'add_expense_screen.dart';
 
 final expenseCommentsProvider =
     FutureProvider.family<List<ExpenseComment>, String>((ref, expenseId) async {
-  final db = await DatabaseHelper().database;
-  final maps = await db.query(
-    'expense_comments',
-    where: 'expense_id = ?',
-    whereArgs: [expenseId],
-    orderBy: 'created_at ASC',
-  );
-  return maps.map((m) => ExpenseComment.fromMap(m)).toList();
-});
+      final db = await DatabaseHelper().database;
+      final maps = await db.query(
+        'expense_comments',
+        where: 'expense_id = ?',
+        whereArgs: [expenseId],
+        orderBy: 'created_at ASC',
+      );
+      return maps.map((m) => ExpenseComment.fromMap(m)).toList();
+    });
 
 class ExpenseDetailScreen extends ConsumerStatefulWidget {
   final Expense expense;
@@ -80,7 +80,9 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
     final cat = getCategoryData(expense.category);
     final membersAsync = ref.watch(membersProvider(widget.group.id));
     final commentsAsync = ref.watch(expenseCommentsProvider(expense.id));
-    final payersAsync = ref.watch(expensePayersByGroupProvider(widget.group.id));
+    final payersAsync = ref.watch(
+      expensePayersByGroupProvider(widget.group.id),
+    );
     final memberMap = <String, String>{};
     membersAsync.whenData((members) {
       for (final m in members) {
@@ -91,8 +93,7 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
     // Build payer names
     String payerName = memberMap[expense.paidById] ?? l10n.expenseDetailUnknown;
     payersAsync.whenData((payers) {
-      final expPayers =
-          payers.where((p) => p.expenseId == expense.id).toList();
+      final expPayers = payers.where((p) => p.expenseId == expense.id).toList();
       if (expPayers.isNotEmpty) {
         payerName = expPayers
             .map((p) => memberMap[p.memberId] ?? l10n.expenseDetailUnknown)
@@ -110,10 +111,9 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
             onPressed: () {
               Navigator.push(
                 context,
-                slideUpRoute(AddExpenseScreen(
-                  group: widget.group,
-                  expense: expense,
-                )),
+                slideUpRoute(
+                  AddExpenseScreen(group: widget.group, expense: expense),
+                ),
               );
             },
           ),
@@ -146,13 +146,12 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                           const SizedBox(height: 12),
                           Text(
                             formatCurrency(expense.amount, expense.currency),
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: -0.5,
-                                ),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.headlineMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: -0.5,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -171,7 +170,9 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                           _InfoRow(
                             icon: CupertinoIcons.calendar,
                             label: l10n.expenseDetailDate,
-                            value: DateFormat.yMMMd().format(expense.expenseDate),
+                            value: DateFormat.yMMMd().format(
+                              expense.expenseDate,
+                            ),
                           ),
                           const Divider(height: 1),
                           _InfoRow(
@@ -186,11 +187,12 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                   ),
                   const SizedBox(height: 16),
                   // Split details
-                  Text(l10n.expenseDetailSplitDetails,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleSmall
-                          ?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    l10n.expenseDetailSplitDetails,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   FutureBuilder(
                     future: ref
@@ -199,7 +201,8 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                     builder: (context, snapshot) {
                       if (!snapshot.hasData) {
                         return const Center(
-                            child: CupertinoActivityIndicator());
+                          child: CupertinoActivityIndicator(),
+                        );
                       }
                       final splits = snapshot.data!;
                       return Container(
@@ -208,53 +211,64 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                           borderRadius: BorderRadius.circular(AppTheme.radiusM),
                         ),
                         child: Column(
-                          children: splits.asMap().entries.map((entry) {
-                            final idx = entry.key;
-                            final split = entry.value;
-                            final name = memberMap[split.memberId] ??
-                                l10n.expenseDetailUnknown;
-                            return Column(
-                              children: [
-                                if (idx > 0)
-                                  const Divider(height: 1, indent: 56),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: AppTheme.paddingM, vertical: 10),
-                                  child: Row(
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 16,
-                                        child: Text(
-                                          getInitial(name),
-                                          style: const TextStyle(fontSize: 12),
-                                        ),
+                          children:
+                              splits.asMap().entries.map((entry) {
+                                final idx = entry.key;
+                                final split = entry.value;
+                                final name =
+                                    memberMap[split.memberId] ??
+                                    l10n.expenseDetailUnknown;
+                                return Column(
+                                  children: [
+                                    if (idx > 0)
+                                      const Divider(height: 1, indent: 56),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppTheme.paddingM,
+                                        vertical: 10,
                                       ),
-                                      const SizedBox(width: 12),
-                                      Expanded(child: Text(name)),
-                                      Text(
-                                        formatCurrency(
-                                            split.amount, expense.currency),
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.bold),
+                                      child: Row(
+                                        children: [
+                                          CircleAvatar(
+                                            radius: 16,
+                                            child: Text(
+                                              getInitial(name),
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(child: Text(name)),
+                                          Text(
+                                            formatCurrency(
+                                              split.amount,
+                                              expense.currency,
+                                            ),
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            );
-                          }).toList(),
+                                    ),
+                                  ],
+                                );
+                              }).toList(),
                         ),
                       );
                     },
                   ),
                   const SizedBox(height: 16),
                   // Receipt photo
-                  if (expense.receiptUrl != null && expense.receiptUrl!.isNotEmpty) ...[
-                    Text(l10n.expenseDetailReceipt,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleSmall
-                            ?.copyWith(fontWeight: FontWeight.bold)),
+                  if (expense.receiptUrl != null &&
+                      expense.receiptUrl!.isNotEmpty) ...[
+                    Text(
+                      l10n.expenseDetailReceipt,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(AppTheme.radiusM),
@@ -269,25 +283,32 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                             child: CupertinoActivityIndicator(),
                           );
                         },
-                        errorBuilder: (ctx, error, _) => Container(
-                          height: 100,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(AppTheme.radiusM),
-                            color: Theme.of(context)
-                                .colorScheme
-                                .surfaceContainerHighest,
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(CupertinoIcons.photo, size: 32),
-                              const SizedBox(height: 4),
-                              Text(l10n.expenseDetailReceiptLoadError,
-                                  style: Theme.of(context).textTheme.bodySmall),
-                            ],
-                          ),
-                        ),
+                        errorBuilder:
+                            (ctx, error, _) => Container(
+                              height: 100,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(
+                                  AppTheme.radiusM,
+                                ),
+                                color:
+                                    Theme.of(
+                                      context,
+                                    ).colorScheme.surfaceContainerHighest,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(CupertinoIcons.photo, size: 32),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    l10n.expenseDetailReceiptLoadError,
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -298,11 +319,12 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                     children: [
                       const Icon(CupertinoIcons.chat_bubble_2, size: 20),
                       const SizedBox(width: 8),
-                      Text(l10n.expenseDetailComments,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleSmall
-                              ?.copyWith(fontWeight: FontWeight.bold)),
+                      Text(
+                        l10n.expenseDetailComments,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -310,26 +332,26 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                     data: (comments) {
                       if (comments.isEmpty) {
                         return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: AppTheme.paddingL),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppTheme.paddingL,
+                          ),
                           child: Center(
                             child: Column(
                               children: [
                                 Icon(
                                   CupertinoIcons.chat_bubble_2,
                                   size: 40,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurface
-                                      .withAlpha(80),
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface.withAlpha(80),
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
                                   l10n.expenseDetailBeFirstComment,
                                   style: TextStyle(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurface
-                                        .withAlpha(100),
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface.withAlpha(100),
                                   ),
                                 ),
                               ],
@@ -338,49 +360,59 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                         );
                       }
                       return Column(
-                        children: comments.map((comment) {
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: AppTheme.paddingS),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surfaceContainer,
-                              borderRadius: BorderRadius.circular(AppTheme.radiusM),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                        children:
+                            comments.map((comment) {
+                              return Container(
+                                margin: const EdgeInsets.only(
+                                  bottom: AppTheme.paddingS,
+                                ),
+                                decoration: BoxDecoration(
+                                  color:
+                                      Theme.of(
+                                        context,
+                                      ).colorScheme.surfaceContainer,
+                                  borderRadius: BorderRadius.circular(
+                                    AppTheme.radiusM,
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        comment.memberName,
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.w600),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            comment.memberName,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          Text(
+                                            DateFormat.MMMd().add_jm().format(
+                                              comment.createdAt,
+                                            ),
+                                            style:
+                                                Theme.of(
+                                                  context,
+                                                ).textTheme.bodySmall,
+                                          ),
+                                        ],
                                       ),
-                                      Text(
-                                        DateFormat.MMMd()
-                                            .add_jm()
-                                            .format(comment.createdAt),
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall,
-                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(comment.content),
                                     ],
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(comment.content),
-                                ],
-                              ),
-                            ),
-                          );
-                        }).toList(),
+                                ),
+                              );
+                            }).toList(),
                       );
                     },
-                    loading: () =>
-                        const Center(child: CupertinoActivityIndicator()),
+                    loading:
+                        () => const Center(child: CupertinoActivityIndicator()),
                     error: (e, _) => AppErrorHandler.errorWidget(e),
                   ),
                 ],
@@ -390,12 +422,18 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
           // Comment input bar — Cupertino styling
           Container(
             padding: EdgeInsets.fromLTRB(
-                AppTheme.paddingM, AppTheme.paddingS, AppTheme.paddingM, MediaQuery.of(context).viewPadding.bottom + 8),
+              AppTheme.paddingM,
+              AppTheme.paddingS,
+              AppTheme.paddingM,
+              MediaQuery.of(context).viewPadding.bottom + 8,
+            ),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
               border: Border(
                 top: BorderSide(
-                    color: Theme.of(context).dividerColor, width: 0.5),
+                  color: Theme.of(context).dividerColor,
+                  width: 0.5,
+                ),
               ),
             ),
             child: Row(
@@ -405,7 +443,9 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                     controller: _commentController,
                     placeholder: l10n.expenseDetailAddCommentHint,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     textCapitalization: TextCapitalization.sentences,
                     onSubmitted: (_) => _addComment(),
                   ),
@@ -414,8 +454,10 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                 CupertinoButton(
                   padding: EdgeInsets.zero,
                   onPressed: _addComment,
-                  child: Icon(CupertinoIcons.paperplane_fill,
-                      color: Theme.of(context).colorScheme.primary),
+                  child: Icon(
+                    CupertinoIcons.paperplane_fill,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
               ],
             ),
@@ -446,26 +488,25 @@ class _InfoRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
-          Icon(icon,
-              size: 16,
-              color: Theme.of(context).colorScheme.onSurface.withAlpha(120)),
+          Icon(
+            icon,
+            size: 16,
+            color: Theme.of(context).colorScheme.onSurface.withAlpha(120),
+          ),
           const SizedBox(width: 8),
           Text(
             label,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withAlpha(150),
-                ),
+              color: Theme.of(context).colorScheme.onSurface.withAlpha(150),
+            ),
           ),
           const Spacer(),
           Text(
             value,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: valueColor,
-                ),
+              fontWeight: FontWeight.w500,
+              color: valueColor,
+            ),
           ),
         ],
       ),

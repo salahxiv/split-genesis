@@ -47,7 +47,10 @@ class _LegalScreenState extends State<LegalScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppTheme.paddingM, vertical: 12),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.paddingM,
+              vertical: 12,
+            ),
             child: CupertinoSlidingSegmentedControl<int>(
               groupValue: _selectedTab,
               onValueChanged: (int? value) {
@@ -66,9 +69,10 @@ class _LegalScreenState extends State<LegalScreen> {
             ),
           ),
           Expanded(
-            child: _selectedTab == 0
-                ? _PrivacyPolicyTab(onLaunchUrl: _launchUrl)
-                : _TermsOfServiceTab(onLaunchUrl: _launchUrl),
+            child:
+                _selectedTab == 0
+                    ? _PrivacyPolicyTab(onLaunchUrl: _launchUrl)
+                    : _TermsOfServiceTab(onLaunchUrl: _launchUrl),
           ),
         ],
       ),
@@ -261,11 +265,7 @@ class _LegalHeader extends StatelessWidget {
             color: colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(AppTheme.radiusM),
           ),
-          child: Icon(
-            icon,
-            color: colorScheme.onPrimaryContainer,
-            size: 28,
-          ),
+          child: Icon(icon, color: colorScheme.onPrimaryContainer, size: 28),
         ),
         const SizedBox(width: 16),
         Expanded(
@@ -350,12 +350,13 @@ class _LegalLinkButton extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(CupertinoIcons.arrow_up_right_square, size: 18, color: colorScheme.primary),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(color: colorScheme.primary),
+          Icon(
+            CupertinoIcons.arrow_up_right_square,
+            size: 18,
+            color: colorScheme.primary,
           ),
+          const SizedBox(width: 8),
+          Text(label, style: TextStyle(color: colorScheme.primary)),
         ],
       ),
     );

@@ -13,9 +13,8 @@ class FriendsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final secondaryLabel = isDark
-        ? AppTheme.iosSecondaryLabel
-        : const Color(0xFF6E6E73);
+    final secondaryLabel =
+        isDark ? AppTheme.iosSecondaryLabel : const Color(0xFF6E6E73);
 
     return Scaffold(
       appBar: AppBar(

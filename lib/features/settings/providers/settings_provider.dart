@@ -6,8 +6,9 @@ const _kThemeMode = 'theme_mode';
 const _kDefaultCurrency = 'default_currency';
 const _kDisplayName = 'display_name';
 
-final themeModeProvider =
-    StateNotifierProvider<ThemeModeNotifier, ThemeMode>((ref) {
+final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>((
+  ref,
+) {
   return ThemeModeNotifier();
 });
 
@@ -31,8 +32,8 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
 
 final defaultCurrencyProvider =
     StateNotifierProvider<DefaultCurrencyNotifier, String>((ref) {
-  return DefaultCurrencyNotifier();
-});
+      return DefaultCurrencyNotifier();
+    });
 
 class DefaultCurrencyNotifier extends StateNotifier<String> {
   DefaultCurrencyNotifier() : super('USD') {
@@ -51,8 +52,9 @@ class DefaultCurrencyNotifier extends StateNotifier<String> {
   }
 }
 
-final displayNameProvider =
-    StateNotifierProvider<DisplayNameNotifier, String>((ref) {
+final displayNameProvider = StateNotifierProvider<DisplayNameNotifier, String>((
+  ref,
+) {
   return DisplayNameNotifier();
 });
 

@@ -88,22 +88,25 @@ class Expense {
       paidById: map['paid_by_id'] as String,
       groupId: map['group_id'] as String,
       createdAt: createdAt,
-      expenseDate: map['expense_date'] != null
-          ? DateTime.parse(map['expense_date'] as String)
-          : createdAt,
+      expenseDate:
+          map['expense_date'] != null
+              ? DateTime.parse(map['expense_date'] as String)
+              : createdAt,
       category: map['category'] as String? ?? 'general',
       splitType: map['split_type'] as String? ?? 'equal',
       currency: map['currency'] as String? ?? 'USD',
-      updatedAt: map['updated_at'] != null
-          ? DateTime.parse(map['updated_at'] as String)
-          : null,
+      updatedAt:
+          map['updated_at'] != null
+              ? DateTime.parse(map['updated_at'] as String)
+              : null,
       syncStatus: map['sync_status'] as String? ?? 'pending',
       receiptUrl: map['receipt_url'] as String?,
       isRecurring: (map['is_recurring'] as int? ?? 0) == 1,
       recurrenceInterval: map['recurrence_interval'] as String?,
-      nextDueDate: map['next_due_date'] != null
-          ? DateTime.parse(map['next_due_date'] as String)
-          : null,
+      nextDueDate:
+          map['next_due_date'] != null
+              ? DateTime.parse(map['next_due_date'] as String)
+              : null,
       recurringParentId: map['recurring_parent_id'] as String?,
     );
   }

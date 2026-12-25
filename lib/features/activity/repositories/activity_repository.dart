@@ -7,33 +7,35 @@ import '../../../core/services/connectivity_service.dart';
 import '../models/activity_entry.dart';
 
 class ActivityRepository with ApiFirstRepository {
-  ActivityRepository({DatabaseHelper? db, SupabaseDataSource? api, ConnectivityService? connectivity}) {
+  ActivityRepository({
+    DatabaseHelper? db,
+    SupabaseDataSource? api,
+    ConnectivityService? connectivity,
+  }) {
     initDeps(db: db, api: api, connectivity: connectivity);
   }
   Future<List<ActivityEntry>> getActivitiesByGroup(String groupId) async {
     return fetchAndCache(
-      apiCall: () => api.select(
-        'activity_log',
-        filters: {'group_id': groupId},
-        orderBy: 'timestamp',
-      ),
+      apiCall:
+          () => api.select(
+            'activity_log',
+            filters: {'group_id': groupId},
+            orderBy: 'timestamp',
+          ),
       cacheWriter: (database, rows) async {
         final batch = database.batch();
         for (final row in rows) {
-          batch.insert(
-            'activity_log',
-            {
-              'id': row['id'],
-              'group_id': row['group_id'],
-              'type': row['type'],
-              'description': row['description'],
-              'member_name': row['member_name'],
-              'timestamp': row['timestamp'],
-              'metadata': row['metadata'] != null ? jsonEncode(row['metadata']) : null,
-              'sync_status': 'synced',
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          batch.insert('activity_log', {
+            'id': row['id'],
+            'group_id': row['group_id'],
+            'type': row['type'],
+            'description': row['description'],
+            'member_name': row['member_name'],
+            'timestamp': row['timestamp'],
+            'metadata':
+                row['metadata'] != null ? jsonEncode(row['metadata']) : null,
+            'sync_status': 'synced',
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
         await batch.commit(noResult: true);
       },

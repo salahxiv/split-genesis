@@ -5,12 +5,12 @@ import 'package:uuid/uuid.dart';
 import '../models/settlement_record.dart';
 import '../repositories/settlement_repository.dart';
 
-final settlementRepositoryProvider =
-    Provider((ref) => SettlementRepository());
+final settlementRepositoryProvider = Provider((ref) => SettlementRepository());
 
-final settlementRecordsProvider = AsyncNotifierProvider.autoDispose.family<
-    SettlementRecordsNotifier, List<SettlementRecord>, String>(
-    SettlementRecordsNotifier.new);
+final settlementRecordsProvider = AsyncNotifierProvider.autoDispose
+    .family<SettlementRecordsNotifier, List<SettlementRecord>, String>(
+      SettlementRecordsNotifier.new,
+    );
 
 class SettlementRecordsNotifier
     extends AutoDisposeFamilyAsyncNotifier<List<SettlementRecord>, String> {
@@ -23,7 +23,9 @@ class SettlementRecordsNotifier
     final result = await ref
         .read(settlementRepositoryProvider)
         .getSettlementsByGroup(arg);
-    debugPrint('[PERF] settlementRecordsProvider($arg).build(): ${sw.elapsedMilliseconds}ms (${result.length} records)');
+    debugPrint(
+      '[PERF] settlementRecordsProvider($arg).build(): ${sw.elapsedMilliseconds}ms (${result.length} records)',
+    );
     return result;
   }
 

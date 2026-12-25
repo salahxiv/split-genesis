@@ -48,7 +48,9 @@ class GlobalActivityScreen extends ConsumerWidget {
         data: (groups) {
           if (groups.isEmpty) {
             return CustomScrollView(
-              physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
               slivers: [
                 SliverAppBar.large(title: Text(l10n.activityTitle)),
                 SliverFillRemaining(
@@ -60,21 +62,31 @@ class GlobalActivityScreen extends ConsumerWidget {
                         Icon(
                           CupertinoIcons.clock,
                           size: 64,
-                          color: Theme.of(context).colorScheme.onSurface.withAlpha(80),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withAlpha(80),
                         ),
                         const SizedBox(height: 16),
                         Text(
                           l10n.activityEmpty,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface.withAlpha(150),
-                              ),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleLarge?.copyWith(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withAlpha(150),
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           l10n.activityEmptyCreateGroup,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface.withAlpha(100),
-                              ),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium?.copyWith(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withAlpha(100),
+                          ),
                         ),
                       ],
                     ),
@@ -85,9 +97,8 @@ class GlobalActivityScreen extends ConsumerWidget {
           }
 
           // Combine activity from all groups
-          final allActivities = groups
-              .map((g) => ref.watch(activityProvider(g.id)))
-              .toList();
+          final allActivities =
+              groups.map((g) => ref.watch(activityProvider(g.id))).toList();
 
           final isLoading = allActivities.any((a) => a.isLoading);
 
@@ -98,7 +109,9 @@ class GlobalActivityScreen extends ConsumerWidget {
           combined.sort((a, b) => b.timestamp.compareTo(a.timestamp));
 
           return CustomScrollView(
-            physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
             slivers: [
               SliverAppBar.large(title: Text(l10n.activityTitle)),
               if (isLoading && combined.isEmpty)
@@ -115,14 +128,20 @@ class GlobalActivityScreen extends ConsumerWidget {
                         Icon(
                           CupertinoIcons.clock,
                           size: 64,
-                          color: Theme.of(context).colorScheme.onSurface.withAlpha(80),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withAlpha(80),
                         ),
                         const SizedBox(height: 16),
                         Text(
                           l10n.activityEmpty,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface.withAlpha(150),
-                              ),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleLarge?.copyWith(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withAlpha(150),
+                          ),
                         ),
                       ],
                     ),
@@ -135,10 +154,11 @@ class GlobalActivityScreen extends ConsumerWidget {
                     final entry = combined[index];
                     final icon = _typeIcons[entry.type] ?? CupertinoIcons.info;
                     final color = _typeColors[entry.type] ?? Colors.grey;
-                    final groupName = groups
-                        .where((g) => g.id == entry.groupId)
-                        .map((g) => g.name)
-                        .firstOrNull;
+                    final groupName =
+                        groups
+                            .where((g) => g.id == entry.groupId)
+                            .map((g) => g.name)
+                            .firstOrNull;
 
                     return ListTile(
                       leading: CircleAvatar(
@@ -152,8 +172,10 @@ class GlobalActivityScreen extends ConsumerWidget {
                           DateFormat.MMMd().add_jm().format(entry.timestamp),
                         ].join(' · '),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface.withAlpha(120),
-                            ),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withAlpha(120),
+                        ),
                       ),
                     );
                   },
@@ -162,20 +184,22 @@ class GlobalActivityScreen extends ConsumerWidget {
             ],
           );
         },
-        loading: () => CustomScrollView(
-          slivers: [
-            SliverAppBar.large(title: Text(l10n.activityTitle)),
-            const SliverFillRemaining(
-              child: Center(child: CircularProgressIndicator()),
+        loading:
+            () => CustomScrollView(
+              slivers: [
+                SliverAppBar.large(title: Text(l10n.activityTitle)),
+                const SliverFillRemaining(
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ],
             ),
-          ],
-        ),
-        error: (e, _) => CustomScrollView(
-          slivers: [
-            SliverAppBar.large(title: Text(l10n.activityTitle)),
-            SliverFillRemaining(child: AppErrorHandler.errorWidget(e)),
-          ],
-        ),
+        error:
+            (e, _) => CustomScrollView(
+              slivers: [
+                SliverAppBar.large(title: Text(l10n.activityTitle)),
+                SliverFillRemaining(child: AppErrorHandler.errorWidget(e)),
+              ],
+            ),
       ),
     );
   }

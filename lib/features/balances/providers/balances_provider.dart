@@ -14,21 +14,21 @@ import '../../settings/providers/settings_provider.dart';
 import '../models/balance.dart';
 import '../services/debt_calculator.dart';
 
-final watchedSplitsByGroupProvider =
-    FutureProvider.autoDispose.family<List<ExpenseSplit>, String>((ref, groupId) async {
-  final link = ref.keepAlive();
-  Timer(const Duration(seconds: 30), link.close);
-  ref.watch(expensesProvider(groupId));
-  return ref.read(expenseRepositoryProvider).getSplitsByGroup(groupId);
-});
+final watchedSplitsByGroupProvider = FutureProvider.autoDispose
+    .family<List<ExpenseSplit>, String>((ref, groupId) async {
+      final link = ref.keepAlive();
+      Timer(const Duration(seconds: 30), link.close);
+      ref.watch(expensesProvider(groupId));
+      return ref.read(expenseRepositoryProvider).getSplitsByGroup(groupId);
+    });
 
-final watchedPayersByGroupProvider =
-    FutureProvider.autoDispose.family<List<ExpensePayer>, String>((ref, groupId) async {
-  final link = ref.keepAlive();
-  Timer(const Duration(seconds: 30), link.close);
-  ref.watch(expensesProvider(groupId));
-  return ref.read(expenseRepositoryProvider).getPayersByGroup(groupId);
-});
+final watchedPayersByGroupProvider = FutureProvider.autoDispose
+    .family<List<ExpensePayer>, String>((ref, groupId) async {
+      final link = ref.keepAlive();
+      Timer(const Duration(seconds: 30), link.close);
+      ref.watch(expensesProvider(groupId));
+      return ref.read(expenseRepositoryProvider).getPayersByGroup(groupId);
+    });
 
 class GroupComputedData {
   final List<MemberBalance> balances;
@@ -52,8 +52,10 @@ class GroupComputedData {
   });
 }
 
-final groupComputedDataProvider =
-    FutureProvider.autoDispose.family<GroupComputedData, String>((ref, groupId) async {
+final groupComputedDataProvider = FutureProvider.autoDispose.family<
+  GroupComputedData,
+  String
+>((ref, groupId) async {
   // Keep alive for 30s after last watcher disconnects to survive navigation transitions
   final link = ref.keepAlive();
   final timer = Timer(const Duration(seconds: 30), link.close);
@@ -65,7 +67,9 @@ final groupComputedDataProvider =
   // Kick off all provider futures simultaneously, then await them together
   final membersFuture = ref.watch(membersProvider(groupId).future);
   final expensesFuture = ref.watch(expensesProvider(groupId).future);
-  final settlementRecordsFuture = ref.watch(settlementRecordsProvider(groupId).future);
+  final settlementRecordsFuture = ref.watch(
+    settlementRecordsProvider(groupId).future,
+  );
   final splitsFuture = ref.watch(watchedSplitsByGroupProvider(groupId).future);
   final payersFuture = ref.watch(watchedPayersByGroupProvider(groupId).future);
 
@@ -92,17 +96,25 @@ final groupComputedDataProvider =
   final appSettings = ref.read(appSettingsProvider);
   final simplifyDebts = appSettings.simplifyDebts;
 
-  debugPrint('[PERF]   members=${members.length}, expenses=${expenses.length}, settlements=${settlementRecords.length}, splits=${splits.length}, payers=${payers.length}, simplifyDebts=$simplifyDebts');
+  debugPrint(
+    '[PERF]   members=${members.length}, expenses=${expenses.length}, settlements=${settlementRecords.length}, splits=${splits.length}, payers=${payers.length}, simplifyDebts=$simplifyDebts',
+  );
 
   var sw = Stopwatch()..start();
   final balances = DebtCalculator.calculateNetBalances(
-    members, expenses, splits,
-    settlements: settlementRecords, payers: payers,
+    members,
+    expenses,
+    splits,
+    settlements: settlementRecords,
+    payers: payers,
     displayCurrency: displayCurrency,
   );
   final settlements = DebtCalculator.calculateSettlements(
-    members, expenses, splits,
-    settlements: settlementRecords, payers: payers,
+    members,
+    expenses,
+    splits,
+    settlements: settlementRecords,
+    payers: payers,
     displayCurrency: displayCurrency,
     simplifyDebts: simplifyDebts,
   );
@@ -111,8 +123,11 @@ final groupComputedDataProvider =
   // Multi-currency balances: per-currency breakdown, no conversion (Issue #54)
   sw = Stopwatch()..start();
   final multiCurrencyBalances = DebtCalculator.calculateMultiCurrencyBalances(
-    members, expenses, splits,
-    settlements: settlementRecords, payers: payers,
+    members,
+    expenses,
+    splits,
+    settlements: settlementRecords,
+    payers: payers,
     settlementCurrency: displayCurrency,
   );
   debugPrint('[PERF]   MultiCurrencyBalances: ${sw.elapsedMilliseconds}ms');
@@ -120,7 +135,9 @@ final groupComputedDataProvider =
   final totalSpend = expenses.fold(0, (sum, e) => sum + e.amountCents) / 100.0;
   final memberMap = {for (var m in members) m.id: m.name};
 
-  debugPrint('[PERF] groupComputedDataProvider($groupId) DONE in ${swTotal.elapsedMilliseconds}ms');
+  debugPrint(
+    '[PERF] groupComputedDataProvider($groupId) DONE in ${swTotal.elapsedMilliseconds}ms',
+  );
   return GroupComputedData(
     balances: balances,
     settlements: settlements,
@@ -132,21 +149,21 @@ final groupComputedDataProvider =
 });
 
 // Keep backward-compatible providers that derive from the consolidated one
-final balancesProvider =
-    FutureProvider.autoDispose.family<List<MemberBalance>, String>((ref, groupId) async {
-  final link = ref.keepAlive();
-  Timer(const Duration(seconds: 30), link.close);
-  final data = await ref.watch(groupComputedDataProvider(groupId).future);
-  return data.balances;
-});
+final balancesProvider = FutureProvider.autoDispose
+    .family<List<MemberBalance>, String>((ref, groupId) async {
+      final link = ref.keepAlive();
+      Timer(const Duration(seconds: 30), link.close);
+      final data = await ref.watch(groupComputedDataProvider(groupId).future);
+      return data.balances;
+    });
 
-final settlementsProvider =
-    FutureProvider.autoDispose.family<List<Settlement>, String>((ref, groupId) async {
-  final link = ref.keepAlive();
-  Timer(const Duration(seconds: 30), link.close);
-  final data = await ref.watch(groupComputedDataProvider(groupId).future);
-  return data.settlements;
-});
+final settlementsProvider = FutureProvider.autoDispose
+    .family<List<Settlement>, String>((ref, groupId) async {
+      final link = ref.keepAlive();
+      Timer(const Duration(seconds: 30), link.close);
+      final data = await ref.watch(groupComputedDataProvider(groupId).future);
+      return data.settlements;
+    });
 
 /// Enum representing the current user's balance status in a group.
 enum UserBalanceStatus { positive, negative, settled, unknown }
@@ -168,8 +185,10 @@ class GroupUserBalance {
 
 /// Provider that computes the current user's net balance in a group.
 /// Matches by userId first, falls back to displayName for backwards compatibility.
-final groupUserBalanceProvider =
-    FutureProvider.autoDispose.family<GroupUserBalance, String>((ref, groupId) async {
+final groupUserBalanceProvider = FutureProvider.autoDispose.family<
+  GroupUserBalance,
+  String
+>((ref, groupId) async {
   final link = ref.keepAlive();
   Timer(const Duration(seconds: 30), link.close);
   final computed = await ref.watch(groupComputedDataProvider(groupId).future);
@@ -185,9 +204,10 @@ final groupUserBalanceProvider =
 
   final currentUserId = AuthService.instance.userId;
   final hasMultipleCurrencies = computed.multiCurrencyBalances.any(
-    (mcb) => mcb.currencyBalances.length > 1 ||
+    (mcb) =>
+        mcb.currencyBalances.length > 1 ||
         (mcb.currencyBalances.isNotEmpty &&
-         mcb.currencyBalances.keys.first != currency),
+            mcb.currencyBalances.keys.first != currency),
   );
 
   double? balance;
@@ -232,12 +252,17 @@ final groupUserBalanceProvider =
   }
 
   if (balance == null) {
-    return GroupUserBalance(amount: null, status: UserBalanceStatus.unknown, currency: currency);
+    return GroupUserBalance(
+      amount: null,
+      status: UserBalanceStatus.unknown,
+      currency: currency,
+    );
   }
 
-  final status = balance > 0.01
-      ? UserBalanceStatus.positive
-      : balance < -0.01
+  final status =
+      balance > 0.01
+          ? UserBalanceStatus.positive
+          : balance < -0.01
           ? UserBalanceStatus.negative
           : UserBalanceStatus.settled;
 

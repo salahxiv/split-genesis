@@ -63,9 +63,10 @@ class SettlementRecord {
       createdAt: DateTime.parse(map['created_at'] as String),
       fromMemberName: map['from_member_name'] as String?,
       toMemberName: map['to_member_name'] as String?,
-      updatedAt: map['updated_at'] != null
-          ? DateTime.parse(map['updated_at'] as String)
-          : null,
+      updatedAt:
+          map['updated_at'] != null
+              ? DateTime.parse(map['updated_at'] as String)
+              : null,
       syncStatus: map['sync_status'] as String? ?? 'pending',
     );
   }

@@ -50,31 +50,46 @@ void main() {
     test('server newer → server wins', () {
       final local = _expense(id: 'e1', updatedAt: t0);
       final server = _expense(id: 'e1', updatedAt: tLater);
-      expect(service.resolveExpense(local: local, server: server), same(server));
+      expect(
+        service.resolveExpense(local: local, server: server),
+        same(server),
+      );
     });
 
     test('equal timestamps → server wins (>= semantics)', () {
       final local = _expense(id: 'e1', updatedAt: t0);
       final server = _expense(id: 'e1', updatedAt: t0);
-      expect(service.resolveExpense(local: local, server: server), same(server));
+      expect(
+        service.resolveExpense(local: local, server: server),
+        same(server),
+      );
     });
 
     test('local timestamp null → server wins (safe default)', () {
       final local = _expense(id: 'e1', updatedAt: null);
       final server = _expense(id: 'e1', updatedAt: t0);
-      expect(service.resolveExpense(local: local, server: server), same(server));
+      expect(
+        service.resolveExpense(local: local, server: server),
+        same(server),
+      );
     });
 
     test('server timestamp null → server wins (safe default)', () {
       final local = _expense(id: 'e1', updatedAt: tLater);
       final server = _expense(id: 'e1', updatedAt: null);
-      expect(service.resolveExpense(local: local, server: server), same(server));
+      expect(
+        service.resolveExpense(local: local, server: server),
+        same(server),
+      );
     });
 
     test('both timestamps null → server wins', () {
       final local = _expense(id: 'e1', updatedAt: null);
       final server = _expense(id: 'e1', updatedAt: null);
-      expect(service.resolveExpense(local: local, server: server), same(server));
+      expect(
+        service.resolveExpense(local: local, server: server),
+        same(server),
+      );
     });
   });
 
@@ -142,7 +157,10 @@ void main() {
   group('resolveExpenses — list merge', () {
     test('server-only expense is included as server version', () {
       final server = _expense(id: 's1', updatedAt: t0);
-      final result = service.resolveExpenses(localRows: [], serverRows: [server]);
+      final result = service.resolveExpenses(
+        localRows: [],
+        serverRows: [server],
+      );
       expect(result.keys, ['s1']);
       expect(result['s1'], same(server));
     });
@@ -150,23 +168,29 @@ void main() {
     test('matched id, local newer → local version kept', () {
       final local = _expense(id: 'e1', updatedAt: tLater);
       final server = _expense(id: 'e1', updatedAt: t0);
-      final result =
-          service.resolveExpenses(localRows: [local], serverRows: [server]);
+      final result = service.resolveExpenses(
+        localRows: [local],
+        serverRows: [server],
+      );
       expect(result['e1'], same(local));
     });
 
     test('matched id, server newer → server version kept', () {
       final local = _expense(id: 'e1', updatedAt: t0);
       final server = _expense(id: 'e1', updatedAt: tLater);
-      final result =
-          service.resolveExpenses(localRows: [local], serverRows: [server]);
+      final result = service.resolveExpenses(
+        localRows: [local],
+        serverRows: [server],
+      );
       expect(result['e1'], same(server));
     });
 
     test('local-only with no duplicate → kept (pending)', () {
       final local = _expense(id: 'local-only', updatedAt: t0);
-      final result =
-          service.resolveExpenses(localRows: [local], serverRows: []);
+      final result = service.resolveExpenses(
+        localRows: [local],
+        serverRows: [],
+      );
       expect(result['local-only'], same(local));
     });
   });
@@ -179,8 +203,10 @@ void main() {
         id: 'loc',
         updatedAt: t0.add(const Duration(seconds: 1)),
       );
-      final result =
-          service.resolveExpenses(localRows: [local], serverRows: [server]);
+      final result = service.resolveExpenses(
+        localRows: [local],
+        serverRows: [server],
+      );
       expect(result.containsKey('loc'), isTrue);
       expect(result.containsKey('srv'), isFalse);
     });
@@ -192,8 +218,10 @@ void main() {
         updatedAt: t0.add(const Duration(seconds: 1)),
       );
       final local = _expense(id: 'loc', updatedAt: t0);
-      final result =
-          service.resolveExpenses(localRows: [local], serverRows: [server]);
+      final result = service.resolveExpenses(
+        localRows: [local],
+        serverRows: [server],
+      );
       expect(result.containsKey('srv'), isTrue);
       expect(result.containsKey('loc'), isFalse);
     });
@@ -204,8 +232,10 @@ void main() {
         id: 'loc',
         updatedAt: t0.add(const Duration(seconds: 2)),
       );
-      final result =
-          service.resolveExpenses(localRows: [local], serverRows: [server]);
+      final result = service.resolveExpenses(
+        localRows: [local],
+        serverRows: [server],
+      );
       // local newer → local kept, server deduped
       expect(result.containsKey('loc'), isTrue);
       expect(result.containsKey('srv'), isFalse);
@@ -217,8 +247,10 @@ void main() {
         id: 'loc',
         updatedAt: t0.add(const Duration(seconds: 3)),
       );
-      final result =
-          service.resolveExpenses(localRows: [local], serverRows: [server]);
+      final result = service.resolveExpenses(
+        localRows: [local],
+        serverRows: [server],
+      );
       expect(result.containsKey('loc'), isTrue);
       expect(result.containsKey('srv'), isTrue);
     });
@@ -230,8 +262,10 @@ void main() {
         category: 'travel',
         updatedAt: t0.add(const Duration(seconds: 1)),
       );
-      final result =
-          service.resolveExpenses(localRows: [local], serverRows: [server]);
+      final result = service.resolveExpenses(
+        localRows: [local],
+        serverRows: [server],
+      );
       expect(result.containsKey('loc'), isTrue);
       expect(result.containsKey('srv'), isTrue);
     });
@@ -243,8 +277,10 @@ void main() {
         amountCents: 5001,
         updatedAt: t0.add(const Duration(seconds: 1)),
       );
-      final result =
-          service.resolveExpenses(localRows: [local], serverRows: [server]);
+      final result = service.resolveExpenses(
+        localRows: [local],
+        serverRows: [server],
+      );
       expect(result.containsKey('loc'), isTrue);
       expect(result.containsKey('srv'), isTrue);
     });
@@ -252,8 +288,10 @@ void main() {
     test('local with null timestamp is never a near-duplicate', () {
       final server = _expense(id: 'srv', updatedAt: t0);
       final local = _expense(id: 'loc', updatedAt: null);
-      final result =
-          service.resolveExpenses(localRows: [local], serverRows: [server]);
+      final result = service.resolveExpenses(
+        localRows: [local],
+        serverRows: [server],
+      );
       expect(result.containsKey('loc'), isTrue);
       expect(result.containsKey('srv'), isTrue);
     });

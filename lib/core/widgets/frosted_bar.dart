@@ -20,7 +20,8 @@ class FrostedBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = backgroundColor ??
+    final bgColor =
+        backgroundColor ??
         (isDark
             ? const Color(0xFF0A0A0A).withOpacity(opacity)
             : const Color(0xFFF2F2F7).withOpacity(opacity));
@@ -28,10 +29,7 @@ class FrostedBar extends StatelessWidget {
     return ClipRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: sigmaX, sigmaY: sigmaY),
-        child: Container(
-          color: bgColor,
-          child: child,
-        ),
+        child: Container(color: bgColor, child: child),
       ),
     );
   }

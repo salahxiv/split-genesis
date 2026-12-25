@@ -15,11 +15,36 @@ class GroupTypeData {
 }
 
 const groupTypes = <GroupTypeData>[
-  GroupTypeData(key: 'trip', label: 'Trip', icon: Icons.flight, color: Color(0xFF007AFF)),
-  GroupTypeData(key: 'household', label: 'Household', icon: Icons.home, color: Color(0xFF34C759)),
-  GroupTypeData(key: 'couple', label: 'Couple', icon: Icons.favorite, color: Color(0xFFFF2D55)),
-  GroupTypeData(key: 'event', label: 'Event', icon: Icons.celebration, color: Color(0xFFFF9500)),
-  GroupTypeData(key: 'other', label: 'Other', icon: Icons.group, color: Color(0xFF8E8E93)),
+  GroupTypeData(
+    key: 'trip',
+    label: 'Trip',
+    icon: Icons.flight,
+    color: Color(0xFF007AFF),
+  ),
+  GroupTypeData(
+    key: 'household',
+    label: 'Household',
+    icon: Icons.home,
+    color: Color(0xFF34C759),
+  ),
+  GroupTypeData(
+    key: 'couple',
+    label: 'Couple',
+    icon: Icons.favorite,
+    color: Color(0xFFFF2D55),
+  ),
+  GroupTypeData(
+    key: 'event',
+    label: 'Event',
+    icon: Icons.celebration,
+    color: Color(0xFFFF9500),
+  ),
+  GroupTypeData(
+    key: 'other',
+    label: 'Other',
+    icon: Icons.group,
+    color: Color(0xFF8E8E93),
+  ),
 ];
 
 final groupTypeMap = {for (var t in groupTypes) t.key: t};

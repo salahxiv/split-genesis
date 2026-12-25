@@ -89,8 +89,9 @@ class OfflineQueueService {
   /// Returns the count of pending entries awaiting sync.
   Future<int> pendingCount() async {
     final db = await _db.database;
-    final result =
-        await db.rawQuery('SELECT COUNT(*) as cnt FROM offline_queue');
+    final result = await db.rawQuery(
+      'SELECT COUNT(*) as cnt FROM offline_queue',
+    );
     return (result.first['cnt'] as num?)?.toInt() ?? 0;
   }
 
@@ -139,12 +140,17 @@ class OfflineQueueService {
         synced++;
         debugPrint('[QUEUE] Synced: $table/$entityId');
       } catch (e) {
-        debugPrint('[QUEUE] Error syncing $table/$entityId (retry $retryCount): $e');
+        debugPrint(
+          '[QUEUE] Error syncing $table/$entityId (retry $retryCount): $e',
+        );
         final newCount = retryCount + 1;
         if (newCount >= _maxRetries) {
           debugPrint('[QUEUE] Max retries — dropping $table/$entityId');
-          await db
-              .delete('offline_queue', where: 'id = ?', whereArgs: [entryId]);
+          await db.delete(
+            'offline_queue',
+            where: 'id = ?',
+            whereArgs: [entryId],
+          );
         } else {
           await db.update(
             'offline_queue',

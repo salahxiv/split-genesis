@@ -89,33 +89,39 @@ class _StitchAddExpenseSheetState extends ConsumerState<StitchAddExpenseSheet> {
         double localAmount = _amount;
         return SafeArea(
           child: StatefulBuilder(
-            builder: (ctx, setSheetState) => Padding(
-              padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, 12, AppTheme.paddingM, AppTheme.paddingM),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AmountNumpad(
-                    initialAmount: localAmount,
-                    onAmountChanged: (a) {
-                      localAmount = a;
-                      setSheetState(() {});
-                    },
+            builder:
+                (ctx, setSheetState) => Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTheme.paddingM,
+                    12,
+                    AppTheme.paddingM,
+                    AppTheme.paddingM,
                   ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: CupertinoButton.filled(
-                      borderRadius: BorderRadius.circular(28),
-                      onPressed: () {
-                        setState(() => _amount = localAmount);
-                        Navigator.pop(ctx);
-                      },
-                      child: Text(l10n.addExpenseApply),
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AmountNumpad(
+                        initialAmount: localAmount,
+                        onAmountChanged: (a) {
+                          localAmount = a;
+                          setSheetState(() {});
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: CupertinoButton.filled(
+                          borderRadius: BorderRadius.circular(28),
+                          onPressed: () {
+                            setState(() => _amount = localAmount);
+                            Navigator.pop(ctx);
+                          },
+                          child: Text(l10n.addExpenseApply),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
+                ),
           ),
         );
       },
@@ -126,32 +132,38 @@ class _StitchAddExpenseSheetState extends ConsumerState<StitchAddExpenseSheet> {
     final l10n = AppLocalizations.of(context);
     final picked = await showModalBottomSheet<String>(
       context: context,
-      builder: (ctx) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Center(
-                child: Text(
-                  l10n.addExpensePaidBy,
-                  style: const TextStyle(
-                      fontSize: 17, fontWeight: FontWeight.w600),
+      builder:
+          (ctx) => SafeArea(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Center(
+                    child: Text(
+                      l10n.addExpensePaidBy,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                for (final m in members)
+                  ListTile(
+                    title: Text(m.name),
+                    trailing:
+                        m.id == _payerId
+                            ? const Icon(
+                              CupertinoIcons.check_mark,
+                              color: AppTheme.primaryColor,
+                            )
+                            : null,
+                    onTap: () => Navigator.pop(ctx, m.id),
+                  ),
+              ],
             ),
-            for (final m in members)
-              ListTile(
-                title: Text(m.name),
-                trailing: m.id == _payerId
-                    ? const Icon(CupertinoIcons.check_mark,
-                        color: AppTheme.primaryColor)
-                    : null,
-                onTap: () => Navigator.pop(ctx, m.id),
-              ),
-          ],
-        ),
-      ),
+          ),
     );
     if (picked != null) setState(() => _payerId = picked);
   }
@@ -208,9 +220,9 @@ class _StitchAddExpenseSheetState extends ConsumerState<StitchAddExpenseSheet> {
       return;
     }
     if (_amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.addExpenseAmountRequired)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.addExpenseAmountRequired)));
       return;
     }
     if (_payerId == null) return;
@@ -269,8 +281,7 @@ class _StitchAddExpenseSheetState extends ConsumerState<StitchAddExpenseSheet> {
         return Container(
           decoration: BoxDecoration(
             color: sheetBg,
-            borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(20)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: membersAsync.when(
             data: (members) {
@@ -283,32 +294,38 @@ class _StitchAddExpenseSheetState extends ConsumerState<StitchAddExpenseSheet> {
                 scrollController: scrollController,
               );
             },
-            loading: () =>
-                const Center(child: CupertinoActivityIndicator()),
-            error: (e, _) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppTheme.paddingL),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(CupertinoIcons.exclamationmark_circle,
-                        size: 36, color: AppTheme.negativeColor),
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.addExpenseLoadError(e.toString()),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: secondary),
+            loading: () => const Center(child: CupertinoActivityIndicator()),
+            error:
+                (e, _) => Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.paddingL),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          CupertinoIcons.exclamationmark_circle,
+                          size: 36,
+                          color: AppTheme.negativeColor,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.addExpenseLoadError(e.toString()),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: secondary),
+                        ),
+                        const SizedBox(height: 16),
+                        CupertinoButton.filled(
+                          borderRadius: BorderRadius.circular(20),
+                          onPressed:
+                              () => ref.invalidate(
+                                membersProvider(widget.group.id),
+                              ),
+                          child: Text(l10n.addExpenseRetry),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    CupertinoButton.filled(
-                      borderRadius: BorderRadius.circular(20),
-                      onPressed: () => ref.invalidate(membersProvider(widget.group.id)),
-                      child: Text(l10n.addExpenseRetry),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
           ),
         );
       },
@@ -343,14 +360,21 @@ class _StitchAddExpenseSheetState extends ConsumerState<StitchAddExpenseSheet> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppTheme.paddingS, 0, AppTheme.paddingS, 4),
+          padding: const EdgeInsets.fromLTRB(
+            AppTheme.paddingS,
+            0,
+            AppTheme.paddingS,
+            4,
+          ),
           child: Row(
             children: [
               CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: () => Navigator.pop(context),
-                child: const Icon(CupertinoIcons.chevron_left,
-                    color: AppTheme.primaryColor),
+                child: const Icon(
+                  CupertinoIcons.chevron_left,
+                  color: AppTheme.primaryColor,
+                ),
               ),
               const Spacer(),
               const Text(
@@ -367,7 +391,12 @@ class _StitchAddExpenseSheetState extends ConsumerState<StitchAddExpenseSheet> {
         Expanded(
           child: ListView(
             controller: scrollController,
-            padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, 12, AppTheme.paddingM, AppTheme.paddingXL),
+            padding: const EdgeInsets.fromLTRB(
+              AppTheme.paddingM,
+              12,
+              AppTheme.paddingM,
+              AppTheme.paddingXL,
+            ),
             children: [
               // Big amount + Wofür
               GestureDetector(
@@ -379,9 +408,12 @@ class _StitchAddExpenseSheetState extends ConsumerState<StitchAddExpenseSheet> {
                       fontSize: 42,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -1,
-                      color: _amount > 0
-                          ? Theme.of(context).colorScheme.onSurface
-                          : Theme.of(context).colorScheme.onSurface.withAlpha(110),
+                      color:
+                          _amount > 0
+                              ? Theme.of(context).colorScheme.onSurface
+                              : Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withAlpha(110),
                     ),
                   ),
                 ),
@@ -453,24 +485,25 @@ class _StitchAddExpenseSheetState extends ConsumerState<StitchAddExpenseSheet> {
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
-                            children: members.map((m) {
-                              final selected = _splitIds.contains(m.id);
-                              return _MemberPill(
-                                name: m.name,
-                                amount: selected ? perPerson : 0.0,
-                                currency: widget.group.currency,
-                                selected: selected,
-                                onTap: () {
-                                  setState(() {
-                                    if (selected) {
-                                      _splitIds.remove(m.id);
-                                    } else {
-                                      _splitIds.add(m.id);
-                                    }
-                                  });
-                                },
-                              );
-                            }).toList(),
+                            children:
+                                members.map((m) {
+                                  final selected = _splitIds.contains(m.id);
+                                  return _MemberPill(
+                                    name: m.name,
+                                    amount: selected ? perPerson : 0.0,
+                                    currency: widget.group.currency,
+                                    selected: selected,
+                                    onTap: () {
+                                      setState(() {
+                                        if (selected) {
+                                          _splitIds.remove(m.id);
+                                        } else {
+                                          _splitIds.add(m.id);
+                                        }
+                                      });
+                                    },
+                                  );
+                                }).toList(),
                           ),
                         ],
                       ),
@@ -482,8 +515,8 @@ class _StitchAddExpenseSheetState extends ConsumerState<StitchAddExpenseSheet> {
 
               // ── Mehr Details Header
               GestureDetector(
-                onTap: () =>
-                    setState(() => _detailsExpanded = !_detailsExpanded),
+                onTap:
+                    () => setState(() => _detailsExpanded = !_detailsExpanded),
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
@@ -537,57 +570,73 @@ class _StitchAddExpenseSheetState extends ConsumerState<StitchAddExpenseSheet> {
                         onMore: () async {
                           final picked = await showModalBottomSheet<String>(
                             context: context,
-                            builder: (ctx) => SafeArea(
-                              child: GridView.count(
-                                shrinkWrap: true,
-                                crossAxisCount: 4,
-                                padding: const EdgeInsets.all(12),
-                                mainAxisSpacing: 8,
-                                crossAxisSpacing: 8,
-                                children: expenseCategories
-                                    .map((c) => GestureDetector(
-                                          onTap: () => Navigator.pop(ctx, c.key),
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              CircleAvatar(
-                                                radius: 22,
-                                                backgroundColor:
-                                                    c.color.withAlpha(40),
-                                                child: Icon(c.icon,
-                                                    color: c.color, size: 22),
+                            builder:
+                                (ctx) => SafeArea(
+                                  child: GridView.count(
+                                    shrinkWrap: true,
+                                    crossAxisCount: 4,
+                                    padding: const EdgeInsets.all(12),
+                                    mainAxisSpacing: 8,
+                                    crossAxisSpacing: 8,
+                                    children:
+                                        expenseCategories
+                                            .map(
+                                              (c) => GestureDetector(
+                                                onTap:
+                                                    () => Navigator.pop(
+                                                      ctx,
+                                                      c.key,
+                                                    ),
+                                                child: Column(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  children: [
+                                                    CircleAvatar(
+                                                      radius: 22,
+                                                      backgroundColor: c.color
+                                                          .withAlpha(40),
+                                                      child: Icon(
+                                                        c.icon,
+                                                        color: c.color,
+                                                        size: 22,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 4),
+                                                    Text(
+                                                      c.label,
+                                                      style: const TextStyle(
+                                                        fontSize: 11,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
-                                              const SizedBox(height: 4),
-                                              Text(c.label,
-                                                  style: const TextStyle(
-                                                      fontSize: 11)),
-                                            ],
-                                          ),
-                                        ))
-                                    .toList(),
-                              ),
-                            ),
+                                            )
+                                            .toList(),
+                                  ),
+                                ),
                           );
                           if (picked != null) {
                             setState(() => _category = picked);
                           }
                         },
                       ),
-                      Divider(
-                          height: 22,
-                          thickness: 0.5,
-                          color: dividerColor),
+                      Divider(height: 22, thickness: 0.5, color: dividerColor),
                       // Datum
                       GestureDetector(
                         onTap: _pickDate,
                         behavior: HitTestBehavior.opaque,
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: AppTheme.paddingS),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppTheme.paddingS,
+                          ),
                           child: Row(
                             children: [
-                              Icon(CupertinoIcons.calendar,
-                                  size: 18, color: secondary),
+                              Icon(
+                                CupertinoIcons.calendar,
+                                size: 18,
+                                color: secondary,
+                              ),
                               const SizedBox(width: 10),
                               Text(
                                 _dateLabel(_date),
@@ -609,8 +658,11 @@ class _StitchAddExpenseSheetState extends ConsumerState<StitchAddExpenseSheet> {
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Row(
                           children: [
-                            Icon(CupertinoIcons.refresh,
-                                size: 18, color: secondary),
+                            Icon(
+                              CupertinoIcons.refresh,
+                              size: 18,
+                              color: secondary,
+                            ),
                             const SizedBox(width: 10),
                             Text(
                               l10n.addExpenseRecurring,
@@ -639,15 +691,18 @@ class _StitchAddExpenseSheetState extends ConsumerState<StitchAddExpenseSheet> {
                   borderRadius: BorderRadius.circular(28),
                   padding: EdgeInsets.zero,
                   onPressed: _saving ? null : () => _save(members),
-                  child: _saving
-                      ? const CupertinoActivityIndicator(color: Colors.white)
-                      : Text(
-                          l10n.addExpenseSave,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
+                  child:
+                      _saving
+                          ? const CupertinoActivityIndicator(
+                            color: Colors.white,
+                          )
+                          : Text(
+                            l10n.addExpenseSave,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -722,9 +777,10 @@ class _MemberPill extends StatelessWidget {
           color: selected ? activeBg : inactiveBg,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected
-                ? AppTheme.primaryColor.withAlpha(120)
-                : Colors.transparent,
+            color:
+                selected
+                    ? AppTheme.primaryColor.withAlpha(120)
+                    : Colors.transparent,
             width: 1,
           ),
         ),
@@ -749,9 +805,10 @@ class _MemberPill extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: selected
-                    ? AppTheme.primaryColor
-                    : Theme.of(context).colorScheme.onSurface,
+                color:
+                    selected
+                        ? AppTheme.primaryColor
+                        : Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(width: 4),
@@ -800,17 +857,19 @@ class _CategoryRow extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: isSel ? AppTheme.primaryColor.withAlpha(35) : inactiveBg,
+                  color:
+                      isSel ? AppTheme.primaryColor.withAlpha(35) : inactiveBg,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: isSel
-                        ? AppTheme.primaryColor
-                        : Colors.transparent,
+                    color: isSel ? AppTheme.primaryColor : Colors.transparent,
                     width: 2,
                   ),
                 ),
-                child: Icon(c.icon,
-                    color: isSel ? AppTheme.primaryColor : c.color, size: 24),
+                child: Icon(
+                  c.icon,
+                  color: isSel ? AppTheme.primaryColor : c.color,
+                  size: 24,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
@@ -842,14 +901,19 @@ class _CategoryRow extends StatelessWidget {
                     color: inactiveBg,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(CupertinoIcons.ellipsis,
-                      color: Color(0xFF6E6E73), size: 24),
+                  child: const Icon(
+                    CupertinoIcons.ellipsis,
+                    color: Color(0xFF6E6E73),
+                    size: 24,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   l10n.addExpenseCategoryMore,
                   style: const TextStyle(
-                      fontSize: 11, fontWeight: FontWeight.w500),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ],
             ),

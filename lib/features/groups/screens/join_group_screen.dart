@@ -25,8 +25,11 @@ class JoinGroupScreen extends ConsumerStatefulWidget {
   final String shareCode;
   final Map<String, dynamic>? prefetchedGroupData;
 
-  const JoinGroupScreen(
-      {super.key, required this.shareCode, this.prefetchedGroupData});
+  const JoinGroupScreen({
+    super.key,
+    required this.shareCode,
+    this.prefetchedGroupData,
+  });
 
   @override
   ConsumerState<JoinGroupScreen> createState() => _JoinGroupScreenState();
@@ -69,7 +72,8 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
 
   Future<void> _lookupGroup() async {
     try {
-      final data = widget.prefetchedGroupData ??
+      final data =
+          widget.prefetchedGroupData ??
           await SyncService.instance.findGroupByShareCode(widget.shareCode);
       if (data == null) {
         setState(() {
@@ -157,7 +161,8 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
       final repo = ref.read(groupRepositoryProvider);
       final group = await repo.getGroup(groupId);
       debugPrint(
-          '[PERF] _joinGroup: getGroup done at ${swTotal.elapsedMilliseconds}ms');
+        '[PERF] _joinGroup: getGroup done at ${swTotal.elapsedMilliseconds}ms',
+      );
       ref.invalidate(groupsProvider);
       if (mounted) {
         Navigator.pushReplacement(
@@ -165,13 +170,15 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
           slideRoute(GroupDetailScreen(group: group)),
         );
         debugPrint(
-            '[PERF] _joinGroup: navigated at ${swTotal.elapsedMilliseconds}ms');
+          '[PERF] _joinGroup: navigated at ${swTotal.elapsedMilliseconds}ms',
+        );
       }
       SyncService.instance.addUserToGroup(groupId);
       SyncService.instance.listenToGroup(groupId);
     } catch (e) {
       debugPrint(
-          '[PERF] _joinGroup ERROR after ${swTotal.elapsedMilliseconds}ms: $e');
+        '[PERF] _joinGroup ERROR after ${swTotal.elapsedMilliseconds}ms: $e',
+      );
       setState(() {
         _joining = false;
         _error = _JoinError.joinFailed;
@@ -240,7 +247,9 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
         actions: [
           if (!_showQrScanner && !_loading)
             CupertinoButton(
-              padding: const EdgeInsets.symmetric(horizontal: AppTheme.paddingM),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTheme.paddingM,
+              ),
               onPressed: () {
                 setState(() {
                   _showQrScanner = true;
@@ -260,10 +269,7 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
   Widget _buildQrScanner() {
     return Stack(
       children: [
-        MobileScanner(
-          controller: _scannerController,
-          onDetect: _onQrDetected,
-        ),
+        MobileScanner(controller: _scannerController, onDetect: _onQrDetected),
         CustomPaint(
           painter: _ScanFramePainter(
             color: Theme.of(context).colorScheme.primary,
@@ -276,8 +282,10 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
           right: 0,
           child: Center(
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: AppTheme.paddingL, vertical: 14),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTheme.paddingL,
+                vertical: 14,
+              ),
               decoration: BoxDecoration(
                 color: Colors.black.withAlpha(160),
                 borderRadius: BorderRadius.circular(14),
@@ -285,9 +293,10 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
               child: Text(
                 AppLocalizations.of(context).joinGroupScanHint,
                 style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500),
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ),
@@ -307,8 +316,11 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
                 color: Colors.black.withAlpha(120),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(CupertinoIcons.xmark,
-                  color: Colors.white, size: 18),
+              child: const Icon(
+                CupertinoIcons.xmark,
+                color: Colors.white,
+                size: 18,
+              ),
             ),
           ),
         ),
@@ -346,8 +358,11 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
                 color: AppTheme.negativeColor.withAlpha(20),
                 shape: BoxShape.circle,
               ),
-              child: Icon(CupertinoIcons.exclamationmark_circle,
-                  color: AppTheme.negativeColor, size: 36),
+              child: Icon(
+                CupertinoIcons.exclamationmark_circle,
+                color: AppTheme.negativeColor,
+                size: 36,
+              ),
             ),
             const SizedBox(height: 20),
             Text(
@@ -363,7 +378,8 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(50),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusM)),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusM),
+                  ),
                 ),
                 child: Text(l10n.goBack),
               ),
@@ -383,9 +399,16 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(CupertinoIcons.qrcode_viewfinder, size: 18, color: colorScheme.primary),
+                    Icon(
+                      CupertinoIcons.qrcode_viewfinder,
+                      size: 18,
+                      color: colorScheme.primary,
+                    ),
                     const SizedBox(width: 8),
-                    Text(l10n.joinGroupTryScanner, style: TextStyle(color: colorScheme.primary)),
+                    Text(
+                      l10n.joinGroupTryScanner,
+                      style: TextStyle(color: colorScheme.primary),
+                    ),
                   ],
                 ),
               ),
@@ -396,7 +419,8 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
     }
 
     if (_groupData != null) {
-      final groupName = _groupData!['name'] as String? ?? l10n.joinGroupDefaultName;
+      final groupName =
+          _groupData!['name'] as String? ?? l10n.joinGroupDefaultName;
       final memberCount = (_groupData!['memberCount'] as int?) ?? 0;
       final avatarColor = _avatarColor(groupName);
 
@@ -416,10 +440,7 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      avatarColor.withAlpha(200),
-                      avatarColor,
-                    ],
+                    colors: [avatarColor.withAlpha(200), avatarColor],
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -444,9 +465,9 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
               Text(
                 groupName,
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: -0.5,
-                    ),
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: -0.5,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
@@ -482,18 +503,22 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(54),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
-                  child: _joining
-                      ? const CupertinoActivityIndicator(
-                          color: Colors.white,
-                          radius: 10,
-                        )
-                      : Text(
-                          l10n.joinGroupTitle,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w600, fontSize: 16),
-                        ),
+                  child:
+                      _joining
+                          ? const CupertinoActivityIndicator(
+                            color: Colors.white,
+                            radius: 10,
+                          )
+                          : Text(
+                            l10n.joinGroupTitle,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                            ),
+                          ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -561,10 +586,11 @@ class _ScanFramePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.0;
+    final paint =
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3.0;
 
     final dimPaint = Paint()..color = Colors.black.withAlpha(100);
 
@@ -580,7 +606,9 @@ class _ScanFramePainter extends CustomPainter {
 
     canvas.drawRect(Rect.fromLTRB(0, 0, size.width, top), dimPaint);
     canvas.drawRect(
-        Rect.fromLTRB(0, bottom, size.width, size.height), dimPaint);
+      Rect.fromLTRB(0, bottom, size.width, size.height),
+      dimPaint,
+    );
     canvas.drawRect(Rect.fromLTRB(0, top, left, bottom), dimPaint);
     canvas.drawRect(Rect.fromLTRB(right, top, size.width, bottom), dimPaint);
 
@@ -588,15 +616,35 @@ class _ScanFramePainter extends CustomPainter {
     canvas.drawLine(Offset(left, top), Offset(left + cornerLength, top), paint);
     canvas.drawLine(Offset(left, top), Offset(left, top + cornerLength), paint);
     canvas.drawLine(
-        Offset(right - cornerLength, top), Offset(right, top), paint);
-    canvas.drawLine(Offset(right, top), Offset(right, top + cornerLength), paint);
+      Offset(right - cornerLength, top),
+      Offset(right, top),
+      paint,
+    );
     canvas.drawLine(
-        Offset(left, bottom - cornerLength), Offset(left, bottom), paint);
-    canvas.drawLine(Offset(left, bottom), Offset(left + cornerLength, bottom), paint);
+      Offset(right, top),
+      Offset(right, top + cornerLength),
+      paint,
+    );
     canvas.drawLine(
-        Offset(right, bottom - cornerLength), Offset(right, bottom), paint);
+      Offset(left, bottom - cornerLength),
+      Offset(left, bottom),
+      paint,
+    );
     canvas.drawLine(
-        Offset(right - cornerLength, bottom), Offset(right, bottom), paint);
+      Offset(left, bottom),
+      Offset(left + cornerLength, bottom),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(right, bottom - cornerLength),
+      Offset(right, bottom),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(right - cornerLength, bottom),
+      Offset(right, bottom),
+      paint,
+    );
   }
 
   @override

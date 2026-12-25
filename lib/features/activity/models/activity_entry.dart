@@ -68,9 +68,10 @@ class ActivityEntry {
       description: map['description'] as String,
       memberName: map['member_name'] as String?,
       timestamp: DateTime.parse(map['timestamp'] as String),
-      metadata: map['metadata'] != null
-          ? jsonDecode(map['metadata'] as String) as Map<String, dynamic>
-          : null,
+      metadata:
+          map['metadata'] != null
+              ? jsonDecode(map['metadata'] as String) as Map<String, dynamic>
+              : null,
       syncStatus: map['sync_status'] as String? ?? 'pending',
     );
   }

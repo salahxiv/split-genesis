@@ -65,7 +65,8 @@ class _SettleUpScreenState extends ConsumerState<SettleUpScreen> {
 
           return ListView.builder(
             physics: const BouncingScrollPhysics(
-                parent: AlwaysScrollableScrollPhysics()),
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
             padding: const EdgeInsets.all(AppTheme.paddingM),
             itemCount: leadingCount + settlements.length,
             itemBuilder: (context, index) {
@@ -81,8 +82,7 @@ class _SettleUpScreenState extends ConsumerState<SettleUpScreen> {
                   child: SizedBox(
                     width: double.infinity,
                     child: CupertinoButton.filled(
-                      onPressed: () =>
-                          _settleAll(context, ref, settlements),
+                      onPressed: () => _settleAll(context, ref, settlements),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: const [
@@ -100,8 +100,8 @@ class _SettleUpScreenState extends ConsumerState<SettleUpScreen> {
                   child: Text(
                     l10n.settleUpOutstandingDebts,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 );
               }
@@ -117,30 +117,37 @@ class _SettleUpScreenState extends ConsumerState<SettleUpScreen> {
             },
           );
         },
-        loading: () =>
-            const Center(child: CupertinoActivityIndicator()),
-        error: (e, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(AppTheme.paddingL),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(CupertinoIcons.exclamationmark_circle,
-                    size: 48,
-                    color: CupertinoColors.systemRed.resolveFrom(context)),
-                const SizedBox(height: 12),
-                Text(l10n.settleUpLoadError(e.toString()),
-                    textAlign: TextAlign.center),
-                const SizedBox(height: 16),
-                CupertinoButton.filled(
-                  borderRadius: BorderRadius.circular(20),
-                  onPressed: () => ref.invalidate(groupComputedDataProvider(groupId)),
-                  child: Text(l10n.settleUpTryAgain),
+        loading: () => const Center(child: CupertinoActivityIndicator()),
+        error:
+            (e, _) => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppTheme.paddingL),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      CupertinoIcons.exclamationmark_circle,
+                      size: 48,
+                      color: CupertinoColors.systemRed.resolveFrom(context),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.settleUpLoadError(e.toString()),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    CupertinoButton.filled(
+                      borderRadius: BorderRadius.circular(20),
+                      onPressed:
+                          () => ref.invalidate(
+                            groupComputedDataProvider(groupId),
+                          ),
+                      child: Text(l10n.settleUpTryAgain),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
       ),
     );
   }
@@ -151,22 +158,24 @@ class _SettleUpScreenState extends ConsumerState<SettleUpScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(CupertinoIcons.checkmark_circle,
-              size: 80,
-              color: CupertinoColors.systemGreen.resolveFrom(context)),
+          Icon(
+            CupertinoIcons.checkmark_circle,
+            size: 80,
+            color: CupertinoColors.systemGreen.resolveFrom(context),
+          ),
           const SizedBox(height: 16),
           Text(
             l10n.settleUpAllSettledTitle,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Text(
             l10n.settleUpNoDebtsIn(widget.group.name),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: context.iosSecondaryLabel,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: context.iosSecondaryLabel),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
@@ -179,13 +188,13 @@ class _SettleUpScreenState extends ConsumerState<SettleUpScreen> {
     );
   }
 
-  Widget _buildHeaderCard(
-      BuildContext context, List<Settlement> settlements) {
+  Widget _buildHeaderCard(BuildContext context, List<Settlement> settlements) {
     final l10n = AppLocalizations.of(context);
-    final totalCents =
-        settlements.fold<int>(0, (sum, s) => sum + s.amountCents);
-    final total =
-        formatCurrency(totalCents / 100, widget.group.currency);
+    final totalCents = settlements.fold<int>(
+      0,
+      (sum, s) => sum + s.amountCents,
+    );
+    final total = formatCurrency(totalCents / 100, widget.group.currency);
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primaryContainer,
@@ -206,23 +215,18 @@ class _SettleUpScreenState extends ConsumerState<SettleUpScreen> {
                 children: [
                   Text(
                     l10n.settleUpOpenCount(settlements.length),
-                    style:
-                        Theme.of(context).textTheme.titleSmall?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onPrimaryContainer,
-                              fontWeight: FontWeight.bold,
-                            ),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   Text(
                     l10n.settleUpTotal(total),
-                    style:
-                        Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onPrimaryContainer
-                                  .withAlpha(180),
-                            ),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onPrimaryContainer.withAlpha(180),
+                    ),
                   ),
                 ],
               ),
@@ -242,31 +246,29 @@ class _SettleUpScreenState extends ConsumerState<SettleUpScreen> {
     bool? confirmed;
     await showCupertinoModalPopup<void>(
       context: context,
-      builder: (ctx) => CupertinoActionSheet(
-        title: Text(l10n.settleUpSettleAllTitle),
-        message: Text(
-          l10n.settleUpSettleAllMessage(settlements.length),
-        ),
-        actions: [
-          CupertinoActionSheetAction(
-            isDestructiveAction: true,
-            onPressed: () {
-              HapticFeedback.mediumImpact();
-              confirmed = true;
-              Navigator.pop(ctx);
-            },
-            child:
-                Text(l10n.settleUpSettleAllAction(settlements.length)),
+      builder:
+          (ctx) => CupertinoActionSheet(
+            title: Text(l10n.settleUpSettleAllTitle),
+            message: Text(l10n.settleUpSettleAllMessage(settlements.length)),
+            actions: [
+              CupertinoActionSheetAction(
+                isDestructiveAction: true,
+                onPressed: () {
+                  HapticFeedback.mediumImpact();
+                  confirmed = true;
+                  Navigator.pop(ctx);
+                },
+                child: Text(l10n.settleUpSettleAllAction(settlements.length)),
+              ),
+            ],
+            cancelButton: CupertinoActionSheetAction(
+              onPressed: () {
+                confirmed = false;
+                Navigator.pop(ctx);
+              },
+              child: Text(l10n.cancel),
+            ),
           ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () {
-            confirmed = false;
-            Navigator.pop(ctx);
-          },
-          child: Text(l10n.cancel),
-        ),
-      ),
     );
 
     if (confirmed != true || !context.mounted) return;
@@ -275,28 +277,30 @@ class _SettleUpScreenState extends ConsumerState<SettleUpScreen> {
     final groupId = widget.group.id;
 
     try {
-      final notifier =
-          ref.read(settlementRecordsProvider(groupId).notifier);
+      final notifier = ref.read(settlementRecordsProvider(groupId).notifier);
       await Future.wait(
-        settlements.map((s) => notifier.addSettlement(
-              fromMemberId: s.fromMember.id,
-              toMemberId: s.toMember.id,
-              amount: s.amount,
-              fromMemberName: s.fromMember.name,
-              toMemberName: s.toMember.name,
-            )),
+        settlements.map(
+          (s) => notifier.addSettlement(
+            fromMemberId: s.fromMember.id,
+            toMemberId: s.toMember.id,
+            amount: s.amount,
+            fromMemberName: s.fromMember.name,
+            toMemberName: s.toMember.name,
+          ),
+        ),
       );
 
       ref.invalidate(groupComputedDataProvider(groupId));
 
       await Future.wait(
         settlements.map(
-            (s) => ActivityLogger.instance.logSettlementRecorded(
-                  groupId: groupId,
-                  fromName: s.fromMember.name,
-                  toName: s.toMember.name,
-                  amount: s.amount,
-                )),
+          (s) => ActivityLogger.instance.logSettlementRecorded(
+            groupId: groupId,
+            fromName: s.fromMember.name,
+            toName: s.toMember.name,
+            amount: s.amount,
+          ),
+        ),
       );
       ref.invalidate(activityProvider(groupId));
 
@@ -305,8 +309,11 @@ class _SettleUpScreenState extends ConsumerState<SettleUpScreen> {
           SnackBar(
             content: Row(
               children: const [
-                Icon(CupertinoIcons.checkmark_circle,
-                    color: Colors.white, size: 18),
+                Icon(
+                  CupertinoIcons.checkmark_circle,
+                  color: Colors.white,
+                  size: 18,
+                ),
                 SizedBox(width: 8),
               ],
             ),
@@ -339,15 +346,16 @@ class _SettleUpScreenState extends ConsumerState<SettleUpScreen> {
     double? confirmedAmount;
     await showCupertinoModalPopup<void>(
       context: context,
-      builder: (ctx) => _PartialPaymentSheet(
-        settlement: s,
-        currency: widget.group.currency,
-        onConfirm: (amount) {
-          confirmedAmount = amount;
-          Navigator.pop(ctx);
-        },
-        onCancel: () => Navigator.pop(ctx),
-      ),
+      builder:
+          (ctx) => _PartialPaymentSheet(
+            settlement: s,
+            currency: widget.group.currency,
+            onConfirm: (amount) {
+              confirmedAmount = amount;
+              Navigator.pop(ctx);
+            },
+            onCancel: () => Navigator.pop(ctx),
+          ),
     );
 
     if (confirmedAmount == null || !mounted) return;
@@ -378,8 +386,7 @@ class _SettleUpScreenState extends ConsumerState<SettleUpScreen> {
       );
       ref.invalidate(activityProvider(groupId));
 
-      final amountStr =
-          formatCurrency(settledAmount, widget.group.currency);
+      final amountStr = formatCurrency(settledAmount, widget.group.currency);
       await NotificationService.instance.showDebtSettled(
         groupName: widget.group.name,
         settledByName: s.fromMember.name,
@@ -396,16 +403,25 @@ class _SettleUpScreenState extends ConsumerState<SettleUpScreen> {
           SnackBar(
             content: Row(
               children: [
-                const Icon(CupertinoIcons.checkmark_circle,
-                    color: Colors.white, size: 18),
+                const Icon(
+                  CupertinoIcons.checkmark_circle,
+                  color: Colors.white,
+                  size: 18,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     isPartial
                         ? l10n.settleUpPartialPaidSnack(
-                            s.fromMember.name, amountStr, s.toMember.name)
+                          s.fromMember.name,
+                          amountStr,
+                          s.toMember.name,
+                        )
                         : l10n.settleUpSettledSnack(
-                            s.fromMember.name, amountStr, s.toMember.name),
+                          s.fromMember.name,
+                          amountStr,
+                          s.toMember.name,
+                        ),
                   ),
                 ),
               ],
@@ -487,15 +503,14 @@ class _SettlementCard extends StatelessWidget {
                       Text(
                         s.fromMember.name,
                         style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       Text(
                         l10n.settleUpOwes,
                         style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurface
-                                  .withAlpha(150),
-                            ),
+                          color: theme.colorScheme.onSurface.withAlpha(150),
+                        ),
                       ),
                     ],
                   ),
@@ -510,13 +525,11 @@ class _SettlementCard extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 20,
-                      backgroundColor:
-                          theme.colorScheme.primaryContainer,
+                      backgroundColor: theme.colorScheme.primaryContainer,
                       child: Text(
                         getInitial(s.toMember.name),
                         style: TextStyle(
-                          color:
-                              theme.colorScheme.onPrimaryContainer,
+                          color: theme.colorScheme.onPrimaryContainer,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -525,8 +538,8 @@ class _SettlementCard extends StatelessWidget {
                     Text(
                       s.toMember.name,
                       style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -536,9 +549,7 @@ class _SettlementCard extends StatelessWidget {
             const SizedBox(height: 12),
             Divider(
               height: 1,
-              color: isDark
-                  ? AppTheme.darkSeparator
-                  : const Color(0xFFE5E5EA),
+              color: isDark ? AppTheme.darkSeparator : const Color(0xFFE5E5EA),
             ),
             const SizedBox(height: 12),
 
@@ -551,16 +562,15 @@ class _SettlementCard extends StatelessWidget {
                     Text(
                       l10n.settleUpAmount,
                       style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurface
-                                .withAlpha(150),
-                          ),
+                        color: theme.colorScheme.onSurface.withAlpha(150),
+                      ),
                     ),
                     Text(
                       amountStr,
                       style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: theme.colorScheme.error,
-                          ),
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.error,
+                      ),
                     ),
                   ],
                 ),
@@ -568,19 +578,20 @@ class _SettlementCard extends StatelessWidget {
                 isProcessing
                     ? const CupertinoActivityIndicator()
                     : CupertinoButton.filled(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: AppTheme.paddingM, vertical: AppTheme.paddingS),
-                        onPressed: onMarkSettled,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(CupertinoIcons.checkmark,
-                                size: 16),
-                            const SizedBox(width: 6),
-                            Text(l10n.settleUpTitle),
-                          ],
-                        ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppTheme.paddingM,
+                        vertical: AppTheme.paddingS,
                       ),
+                      onPressed: onMarkSettled,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(CupertinoIcons.checkmark, size: 16),
+                          const SizedBox(width: 6),
+                          Text(l10n.settleUpTitle),
+                        ],
+                      ),
+                    ),
               ],
             ),
           ],
@@ -679,11 +690,16 @@ class _PartialPaymentSheetState extends State<_PartialPaymentSheet> {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? AppTheme.darkCard : Colors.white,
-        borderRadius:
-            const BorderRadius.vertical(top: Radius.circular(AppTheme.radiusL)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppTheme.radiusL),
+        ),
       ),
       padding: EdgeInsets.fromLTRB(
-          AppTheme.paddingL, AppTheme.paddingM, AppTheme.paddingL, MediaQuery.of(context).viewPadding.bottom + 24),
+        AppTheme.paddingL,
+        AppTheme.paddingM,
+        AppTheme.paddingL,
+        MediaQuery.of(context).viewPadding.bottom + 24,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -721,7 +737,10 @@ class _PartialPaymentSheetState extends State<_PartialPaymentSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _BigAvatar(name: s.fromMember.name, color: const Color(0xFFFFB4A9)),
+              _BigAvatar(
+                name: s.fromMember.name,
+                color: const Color(0xFFFFB4A9),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: Icon(
@@ -738,11 +757,9 @@ class _PartialPaymentSheetState extends State<_PartialPaymentSheet> {
           // Amount input
           CupertinoTextField(
             controller: _amountController,
-            keyboardType:
-                const TextInputType.numberWithOptions(decimal: true),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [
-              FilteringTextInputFormatter.allow(
-                  RegExp(r'^\d*\.?\d{0,2}')),
+              FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
             ],
             textAlign: TextAlign.center,
             style: theme.textTheme.headlineMedium?.copyWith(
@@ -761,11 +778,11 @@ class _PartialPaymentSheetState extends State<_PartialPaymentSheet> {
               ),
             ),
             padding: const EdgeInsets.symmetric(
-                horizontal: AppTheme.paddingM, vertical: 14),
+              horizontal: AppTheme.paddingM,
+              vertical: 14,
+            ),
             decoration: BoxDecoration(
-              color: isDark
-                  ? AppTheme.darkCardHigher
-                  : const Color(0xFFF2F2F7),
+              color: isDark ? AppTheme.darkCardHigher : const Color(0xFFF2F2F7),
               borderRadius: BorderRadius.circular(13),
             ),
             autofocus: true,
@@ -801,9 +818,11 @@ class _PartialPaymentSheetState extends State<_PartialPaymentSheet> {
               thumbColor: theme.colorScheme.primary,
             ),
             child: Slider(
-              value: ((_parsedAmount ?? widget.settlement.amount)
-                      .clamp(0.0, widget.settlement.amount))
-                  .toDouble(),
+              value:
+                  ((_parsedAmount ?? widget.settlement.amount).clamp(
+                    0.0,
+                    widget.settlement.amount,
+                  )).toDouble(),
               min: 0,
               max: widget.settlement.amount,
               onChanged: (v) {
@@ -828,13 +847,15 @@ class _PartialPaymentSheetState extends State<_PartialPaymentSheet> {
                 padding: EdgeInsets.zero,
                 minSize: 0,
                 onPressed: () {
-                  _amountController.text =
-                      widget.settlement.amount.toStringAsFixed(2);
+                  _amountController.text = widget.settlement.amount
+                      .toStringAsFixed(2);
                 },
                 child: Text(
                   l10n.settleUpSettleFull,
                   style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w600),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               Text(
@@ -888,8 +909,7 @@ class _PartialPaymentSheetState extends State<_PartialPaymentSheet> {
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content:
-                            Text(l10n.settleUpBankTransferComingSoon),
+                        content: Text(l10n.settleUpBankTransferComingSoon),
                         duration: const Duration(seconds: 2),
                       ),
                     );
@@ -909,9 +929,8 @@ class _PartialPaymentSheetState extends State<_PartialPaymentSheet> {
             width: double.infinity,
             child: CupertinoButton.filled(
               borderRadius: BorderRadius.circular(28),
-              onPressed: canConfirm
-                  ? () => widget.onConfirm(_parsedAmount!)
-                  : null,
+              onPressed:
+                  canConfirm ? () => widget.onConfirm(_parsedAmount!) : null,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -920,8 +939,8 @@ class _PartialPaymentSheetState extends State<_PartialPaymentSheet> {
                   Text(
                     _isPartial
                         ? l10n.settleUpConfirmPaymentAmount(
-                            formatCurrency(
-                                _parsedAmount ?? 0, widget.currency))
+                          formatCurrency(_parsedAmount ?? 0, widget.currency),
+                        )
                         : l10n.settleUpConfirmPayment,
                   ),
                 ],

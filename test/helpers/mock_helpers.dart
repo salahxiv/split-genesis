@@ -14,8 +14,10 @@ class MockDatabase extends Mock implements Database {
   MockTransaction? mockTransaction;
 
   @override
-  Future<T> transaction<T>(Future<T> Function(Transaction txn) action,
-      {bool? exclusive}) async {
+  Future<T> transaction<T>(
+    Future<T> Function(Transaction txn) action, {
+    bool? exclusive,
+  }) async {
     return await action(mockTransaction ?? MockTransaction());
   }
 }

@@ -21,18 +21,20 @@ final lifetimeSpentProvider = FutureProvider.autoDispose<double>((ref) async {
 
   final groups = await ref.watch(groupsProvider.future);
 
-  final perGroupCents = await Future.wait(groups.map((group) async {
-    final members = await ref.watch(membersProvider(group.id).future);
-    final me = members.where((m) => m.userId == userId).firstOrNull;
-    if (me == null) return 0;
+  final perGroupCents = await Future.wait(
+    groups.map((group) async {
+      final members = await ref.watch(membersProvider(group.id).future);
+      final me = members.where((m) => m.userId == userId).firstOrNull;
+      if (me == null) return 0;
 
-    final expenses = await ref.watch(expensesProvider(group.id).future);
-    var sum = 0;
-    for (final e in expenses) {
-      if (e.paidById == me.id) sum += e.amountCents;
-    }
-    return sum;
-  }));
+      final expenses = await ref.watch(expensesProvider(group.id).future);
+      var sum = 0;
+      for (final e in expenses) {
+        if (e.paidById == me.id) sum += e.amountCents;
+      }
+      return sum;
+    }),
+  );
 
   return perGroupCents.fold<int>(0, (a, b) => a + b) / 100.0;
 });
@@ -47,18 +49,22 @@ final lifetimeSettledProvider = FutureProvider.autoDispose<double>((ref) async {
 
   final groups = await ref.watch(groupsProvider.future);
 
-  final perGroupCents = await Future.wait(groups.map((group) async {
-    final members = await ref.watch(membersProvider(group.id).future);
-    final me = members.where((m) => m.userId == userId).firstOrNull;
-    if (me == null) return 0;
+  final perGroupCents = await Future.wait(
+    groups.map((group) async {
+      final members = await ref.watch(membersProvider(group.id).future);
+      final me = members.where((m) => m.userId == userId).firstOrNull;
+      if (me == null) return 0;
 
-    final settlements = await ref.watch(settlementRecordsProvider(group.id).future);
-    var sum = 0;
-    for (final s in settlements) {
-      if (s.fromMemberId == me.id) sum += s.amountCents;
-    }
-    return sum;
-  }));
+      final settlements = await ref.watch(
+        settlementRecordsProvider(group.id).future,
+      );
+      var sum = 0;
+      for (final s in settlements) {
+        if (s.fromMemberId == me.id) sum += s.amountCents;
+      }
+      return sum;
+    }),
+  );
 
   return perGroupCents.fold<int>(0, (a, b) => a + b) / 100.0;
 });

@@ -81,31 +81,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final l10n = AppLocalizations.of(context);
     showCupertinoModalPopup<void>(
       context: context,
-      builder: (context) => CupertinoActionSheet(
-        title: Text(l10n.settingsDefaultCurrency),
-        actions: _currencies.map((currency) {
-          return CupertinoActionSheetAction(
-            onPressed: () {
-              ref.read(defaultCurrencyProvider.notifier).set(currency);
-              Navigator.pop(context);
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(_currencyLabels[currency] ?? currency),
-                if (currency == currentCurrency)
-                  const Icon(CupertinoIcons.checkmark,
-                      size: 16, color: CupertinoColors.activeBlue),
-              ],
+      builder:
+          (context) => CupertinoActionSheet(
+            title: Text(l10n.settingsDefaultCurrency),
+            actions:
+                _currencies.map((currency) {
+                  return CupertinoActionSheetAction(
+                    onPressed: () {
+                      ref.read(defaultCurrencyProvider.notifier).set(currency);
+                      Navigator.pop(context);
+                    },
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(_currencyLabels[currency] ?? currency),
+                        if (currency == currentCurrency)
+                          const Icon(
+                            CupertinoIcons.checkmark,
+                            size: 16,
+                            color: CupertinoColors.activeBlue,
+                          ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+            cancelButton: CupertinoActionSheetAction(
+              isDefaultAction: true,
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel),
             ),
-          );
-        }).toList(),
-        cancelButton: CupertinoActionSheetAction(
-          isDefaultAction: true,
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-      ),
+          ),
     );
   }
 
@@ -113,71 +118,75 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final l10n = AppLocalizations.of(context);
     showCupertinoModalPopup<void>(
       context: context,
-      builder: (context) => Container(
-        decoration: BoxDecoration(
-          color: context.iosCardBackground,
-          borderRadius:
-              const BorderRadius.vertical(top: Radius.circular(AppTheme.radiusL)),
-        ),
-        padding: const EdgeInsets.fromLTRB(AppTheme.paddingL, AppTheme.paddingM, AppTheme.paddingL, 40),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: CupertinoColors.systemGrey4,
-                borderRadius: BorderRadius.circular(2),
+      builder:
+          (context) => Container(
+            decoration: BoxDecoration(
+              color: context.iosCardBackground,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(AppTheme.radiusL),
               ),
             ),
-            const SizedBox(height: 24),
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-                borderRadius: BorderRadius.circular(AppTheme.radiusL),
-              ),
-              child: const Icon(
-                CupertinoIcons.arrow_branch,
-                color: Colors.white,
-                size: 36,
-              ),
+            padding: const EdgeInsets.fromLTRB(
+              AppTheme.paddingL,
+              AppTheme.paddingM,
+              AppTheme.paddingL,
+              40,
             ),
-            const SizedBox(height: 16),
-            const Text(
-              'Split Genesis',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: CupertinoColors.systemGrey4,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primary,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusL),
+                  ),
+                  child: const Icon(
+                    CupertinoIcons.arrow_branch,
+                    color: Colors.white,
+                    size: 36,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Split Genesis',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.settingsAboutVersion('1.0.0'),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: context.iosSecondaryLabel,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.settingsAboutCopyright,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: context.iosSecondaryLabel,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                CupertinoButton.filled(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(l10n.settingsAboutClose),
+                ),
+              ],
             ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.settingsAboutVersion('1.0.0'),
-              style: TextStyle(
-                fontSize: 14,
-                color: context.iosSecondaryLabel,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.settingsAboutCopyright,
-              style: TextStyle(
-                fontSize: 12,
-                color: context.iosSecondaryLabel,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            CupertinoButton.filled(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.settingsAboutClose),
-            ),
-          ],
-        ),
-      ),
+          ),
     );
   }
 
@@ -191,9 +200,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     // Map ThemeMode to segment index
-    final segmentIndex = themeMode == ThemeMode.light
-        ? 0
-        : themeMode == ThemeMode.dark
+    final segmentIndex =
+        themeMode == ThemeMode.light
+            ? 0
+            : themeMode == ThemeMode.dark
             ? 2
             : 1;
 
@@ -201,7 +211,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       backgroundColor: context.iosGroupedBackground,
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(
-            parent: AlwaysScrollableScrollPhysics()),
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
         slivers: [
           SliverAppBar.large(
             title: Text(l10n.settingsTitle),
@@ -231,93 +242,93 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                           const SizedBox(width: 16),
                           Expanded(
-                            child: _isEditingName
-                                ? Row(
-                                    children: [
-                                      Expanded(
-                                        child: CupertinoTextField(
-                                          controller:
-                                              _displayNameController,
-                                          autofocus: true,
-                                          textCapitalization:
-                                              TextCapitalization.words,
-                                          placeholder: l10n.settingsYourNameHint,
-                                          padding:
-                                              const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 10,
+                            child:
+                                _isEditingName
+                                    ? Row(
+                                      children: [
+                                        Expanded(
+                                          child: CupertinoTextField(
+                                            controller: _displayNameController,
+                                            autofocus: true,
+                                            textCapitalization:
+                                                TextCapitalization.words,
+                                            placeholder:
+                                                l10n.settingsYourNameHint,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                              vertical: 10,
+                                            ),
+                                            onSubmitted:
+                                                (_) => _saveDisplayName(),
                                           ),
-                                          onSubmitted: (_) =>
-                                              _saveDisplayName(),
                                         ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      CupertinoButton(
-                                        padding: EdgeInsets.zero,
-                                        minSize: 36,
-                                        onPressed: _saveDisplayName,
-                                        child: Icon(
-                                          CupertinoIcons
-                                              .checkmark_circle_fill,
-                                          color: colorScheme.primary,
-                                          size: 28,
+                                        const SizedBox(width: 8),
+                                        CupertinoButton(
+                                          padding: EdgeInsets.zero,
+                                          minSize: 36,
+                                          onPressed: _saveDisplayName,
+                                          child: Icon(
+                                            CupertinoIcons
+                                                .checkmark_circle_fill,
+                                            color: colorScheme.primary,
+                                            size: 28,
+                                          ),
                                         ),
-                                      ),
-                                      CupertinoButton(
-                                        padding: EdgeInsets.zero,
-                                        minSize: 36,
-                                        onPressed: () {
-                                          _displayNameController.text =
-                                              displayName;
-                                          setState(() =>
-                                              _isEditingName = false);
-                                        },
-                                        child: Icon(
-                                          CupertinoIcons
-                                              .xmark_circle_fill,
-                                          color: CupertinoColors
-                                              .systemGrey,
-                                          size: 28,
+                                        CupertinoButton(
+                                          padding: EdgeInsets.zero,
+                                          minSize: 36,
+                                          onPressed: () {
+                                            _displayNameController.text =
+                                                displayName;
+                                            setState(
+                                              () => _isEditingName = false,
+                                            );
+                                          },
+                                          child: Icon(
+                                            CupertinoIcons.xmark_circle_fill,
+                                            color: CupertinoColors.systemGrey,
+                                            size: 28,
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  )
-                                : Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        displayName.isEmpty
-                                            ? l10n.settingsTapToSetName
-                                            : displayName,
-                                        style:
-                                            textTheme.titleMedium?.copyWith(
-                                          color: displayName.isEmpty
-                                              ? colorScheme
-                                                  .onSurfaceVariant
-                                              : colorScheme.onSurface,
-                                          fontStyle: displayName.isEmpty
-                                              ? FontStyle.italic
-                                              : FontStyle.normal,
+                                      ],
+                                    )
+                                    : Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          displayName.isEmpty
+                                              ? l10n.settingsTapToSetName
+                                              : displayName,
+                                          style: textTheme.titleMedium
+                                              ?.copyWith(
+                                                color:
+                                                    displayName.isEmpty
+                                                        ? colorScheme
+                                                            .onSurfaceVariant
+                                                        : colorScheme.onSurface,
+                                                fontStyle:
+                                                    displayName.isEmpty
+                                                        ? FontStyle.italic
+                                                        : FontStyle.normal,
+                                              ),
                                         ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        l10n.settingsDisplayName,
-                                        style: textTheme.bodySmall
-                                            ?.copyWith(
-                                          color: context.iosSecondaryLabel,
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          l10n.settingsDisplayName,
+                                          style: textTheme.bodySmall?.copyWith(
+                                            color: context.iosSecondaryLabel,
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
+                                      ],
+                                    ),
                           ),
                           if (!_isEditingName)
                             CupertinoButton(
                               padding: EdgeInsets.zero,
                               minSize: 36,
-                              onPressed: () =>
-                                  setState(() => _isEditingName = true),
+                              onPressed:
+                                  () => setState(() => _isEditingName = true),
                               child: Icon(
                                 CupertinoIcons.pencil,
                                 color: colorScheme.primary,
@@ -351,29 +362,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             groupValue: segmentIndex,
                             onValueChanged: (int? value) {
                               if (value == null) return;
-                              final mode = value == 0
-                                  ? ThemeMode.light
-                                  : value == 2
+                              final mode =
+                                  value == 0
+                                      ? ThemeMode.light
+                                      : value == 2
                                       ? ThemeMode.dark
                                       : ThemeMode.system;
-                              ref
-                                  .read(themeModeProvider.notifier)
-                                  .set(mode);
+                              ref.read(themeModeProvider.notifier).set(mode);
                             },
                             children: {
                               0: Padding(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: AppTheme.paddingS),
+                                  horizontal: AppTheme.paddingS,
+                                ),
                                 child: Text(l10n.settingsThemeLight),
                               ),
                               1: Padding(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: AppTheme.paddingS),
+                                  horizontal: AppTheme.paddingS,
+                                ),
                                 child: Text(l10n.settingsThemeSystem),
                               ),
                               2: Padding(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: AppTheme.paddingS),
+                                  horizontal: AppTheme.paddingS,
+                                ),
                                 child: Text(l10n.settingsThemeDark),
                               ),
                             },
@@ -412,12 +425,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                         ],
                       ),
-                      onTap: () =>
-                          _showCurrencyPicker(defaultCurrency),
+                      onTap: () => _showCurrencyPicker(defaultCurrency),
                     ),
                     Padding(
-                      padding:
-                          const EdgeInsets.fromLTRB(AppTheme.paddingM, 0, AppTheme.paddingM, 12),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTheme.paddingM,
+                        0,
+                        AppTheme.paddingM,
+                        12,
+                      ),
                       child: Text(
                         l10n.settingsCurrencyHelp,
                         style: textTheme.bodySmall?.copyWith(
@@ -460,10 +476,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         color: context.iosSecondaryLabel,
                       ),
                       title: l10n.settingsPrivacyTerms,
-                      onTap: () => Navigator.push(
-                        context,
-                        slideRoute(const LegalScreen()),
-                      ),
+                      onTap:
+                          () => Navigator.push(
+                            context,
+                            slideRoute(const LegalScreen()),
+                          ),
                     ),
                     IosSectionRow(
                       leading: Icon(

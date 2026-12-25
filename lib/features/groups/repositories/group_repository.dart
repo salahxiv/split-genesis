@@ -7,7 +7,11 @@ import '../../../core/services/connectivity_service.dart';
 import '../models/group.dart';
 
 class GroupRepository with ApiFirstRepository {
-  GroupRepository({DatabaseHelper? db, SupabaseDataSource? api, ConnectivityService? connectivity}) {
+  GroupRepository({
+    DatabaseHelper? db,
+    SupabaseDataSource? api,
+    ConnectivityService? connectivity,
+  }) {
     initDeps(db: db, api: api, connectivity: connectivity);
   }
   Future<List<Group>> getAllGroups() async {
@@ -16,21 +20,17 @@ class GroupRepository with ApiFirstRepository {
       cacheWriter: (database, rows) async {
         final batch = database.batch();
         for (final row in rows) {
-          batch.insert(
-            'groups',
-            {
-              'id': row['id'],
-              'name': row['name'],
-              'share_code': row['share_code'],
-              'created_at': row['created_at'],
-              'updated_at': row['updated_at'],
-              'created_by_user_id': row['created_by_user_id'],
-              'currency': row['currency'] ?? 'USD',
-              'type': row['type'] ?? 'other',
-              'sync_status': 'synced',
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          batch.insert('groups', {
+            'id': row['id'],
+            'name': row['name'],
+            'share_code': row['share_code'],
+            'created_at': row['created_at'],
+            'updated_at': row['updated_at'],
+            'created_by_user_id': row['created_by_user_id'],
+            'currency': row['currency'] ?? 'USD',
+            'type': row['type'] ?? 'other',
+            'sync_status': 'synced',
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
         await batch.commit(noResult: true);
       },
@@ -46,25 +46,25 @@ class GroupRepository with ApiFirstRepository {
     final result = await fetchSingleAndCache(
       apiCall: () => api.selectSingle('groups', filters: {'id': id}),
       cacheWriter: (database, row) async {
-        await database.insert(
-          'groups',
-          {
-            'id': row['id'],
-            'name': row['name'],
-            'share_code': row['share_code'],
-            'created_at': row['created_at'],
-            'updated_at': row['updated_at'],
-            'created_by_user_id': row['created_by_user_id'],
-            'currency': row['currency'] ?? 'USD',
-            'type': row['type'] ?? 'other',
-            'sync_status': 'synced',
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        await database.insert('groups', {
+          'id': row['id'],
+          'name': row['name'],
+          'share_code': row['share_code'],
+          'created_at': row['created_at'],
+          'updated_at': row['updated_at'],
+          'created_by_user_id': row['created_by_user_id'],
+          'currency': row['currency'] ?? 'USD',
+          'type': row['type'] ?? 'other',
+          'sync_status': 'synced',
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       },
       sqliteCall: () async {
         final database = await db.database;
-        final maps = await database.query('groups', where: 'id = ?', whereArgs: [id]);
+        final maps = await database.query(
+          'groups',
+          where: 'id = ?',
+          whereArgs: [id],
+        );
         if (maps.isEmpty) return null;
         return Group.fromMap(maps.first);
       },
@@ -104,7 +104,8 @@ class GroupRepository with ApiFirstRepository {
     await writeThrough(
       apiCall: () async {
         if (existingGroup != null) {
-          final fullMap = existingGroup.copyWith(name: name, updatedAt: now).toApiMap();
+          final fullMap =
+              existingGroup.copyWith(name: name, updatedAt: now).toApiMap();
           await api.upsert('groups', fullMap);
         } else {
           // Partial update as last resort — only name + updated_at
@@ -144,21 +145,18 @@ class GroupRepository with ApiFirstRepository {
   Future<Group?> getGroupByShareCode(String code) async {
     return fetchSingleAndCache(
       // Use the secure SECURITY DEFINER RPC instead of direct table query
-      apiCall: () => api.rpcSingle(
-        'find_group_by_share_code',
-        params: {'p_share_code': code.toUpperCase()},
-      ),
+      apiCall:
+          () => api.rpcSingle(
+            'find_group_by_share_code',
+            params: {'p_share_code': code.toUpperCase()},
+          ),
       cacheWriter: (database, row) async {
         // Only id + name are returned by the RPC (minimal exposure)
-        await database.insert(
-          'groups',
-          {
-            'id': row['id'],
-            'name': row['name'],
-            'sync_status': 'partial', // full data fetched after joining
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        await database.insert('groups', {
+          'id': row['id'],
+          'name': row['name'],
+          'sync_status': 'partial', // full data fetched after joining
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       },
       sqliteCall: () async {
         final database = await db.database;
