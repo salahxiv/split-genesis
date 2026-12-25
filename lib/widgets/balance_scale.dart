@@ -51,19 +51,25 @@ String balanceText(BuildContext context, GroupData group, String memberId) {
   final l = context.l10n;
   final b = group.balance(memberId);
   final amount = context.money.format(b.abs(), group.currency);
+  // Zero can also mean that something does not count yet.
+  final sure = group.isComplete;
   if (memberId == group.me) {
     return b > 0
         ? l.youGet(amount)
         : b < 0
         ? l.youOwe(amount)
-        : l.youSettled;
+        : sure
+        ? l.youSettled
+        : l.youUnsure;
   }
   final name = group.name(memberId);
   return b > 0
       ? l.memberGets(name, amount)
       : b < 0
       ? l.memberOwes(name, amount)
-      : l.memberSettled(name);
+      : sure
+      ? l.memberSettled(name)
+      : l.memberUnsure(name);
 }
 
 class _Row extends StatelessWidget {

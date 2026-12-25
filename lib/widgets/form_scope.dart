@@ -33,7 +33,11 @@ class FormScope extends StatelessWidget {
         navigator.close(route);
       }
     },
-    child: AbsorbPointer(absorbing: saving, child: child),
+    // The keyboard is another way in.
+    child: ExcludeFocus(
+      excluding: saving,
+      child: AbsorbPointer(absorbing: saving, child: child),
+    ),
   );
 }
 

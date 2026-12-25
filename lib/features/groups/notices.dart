@@ -104,10 +104,16 @@ class SignedOutNotice extends ConsumerWidget {
             );
             if (!yes || !context.mounted) return;
             final navigator = Navigator.of(context);
-            final done = await context.save(
-              () async => ref.read(sharingProvider)?.continueWithoutServer(),
+            var gone = const <String>[];
+            await context.save(
+              () async =>
+                  gone =
+                      await ref
+                          .read(sharingProvider)
+                          ?.continueWithoutServer() ??
+                      gone,
             );
-            if (done) navigator.popUntil((r) => r.isFirst);
+            gone.forEach(navigator.closeGroup);
           },
         ),
       ],
@@ -191,8 +197,9 @@ class _MissingRatesState extends ConsumerState<_MissingRates> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (stillMissing != null) {
-      context.say(context.l10n.rateNotFound);
       _open(context, widget.group, stillMissing);
+      // Opening a screen takes away what was said before.
+      context.say(context.l10n.rateNotFound);
     }
   }
 

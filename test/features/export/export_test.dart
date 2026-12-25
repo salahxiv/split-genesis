@@ -125,6 +125,27 @@ void main() {
     expect((await table('en')).toCsv(), contains(',"Taxi;=1+1",'));
   });
 
+  test(
+    'the title of a payment is a sentence, whoever is named in it',
+    () async {
+      final names = {
+        for (final m in (await group()).members.values) m.id: m.name,
+      };
+      await store.write('rome', [
+        for (final id in names.keys)
+          Write(EntryType.member, id, {'name': 'علي ${names[id]}'}),
+      ]);
+      final rows = (await table('de')).shortRows;
+      final payment = rows.singleWhere((r) => r.titleIsSentence);
+      final line = PdfLine.of(
+        payment.cells[1],
+        sentence: payment.titleIsSentence,
+      );
+      expect(line.rightToLeft, isFalse);
+      expect(rows.where((r) => !r.titleIsSentence), isNotEmpty);
+    },
+  );
+
   test('the PDF holds long groups and an Arabic name', () async {
     await store.write('rome', [
       Write(EntryType.group, 'rome', {'name': 'رحلة روما \u{1F355}'}),

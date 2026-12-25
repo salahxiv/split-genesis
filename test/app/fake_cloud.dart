@@ -30,6 +30,9 @@ class FakeCloud implements Cloud {
   /// What happens while the server is told that this person leaves.
   Future<void> Function()? duringLeave;
 
+  /// What happens while the server lets somebody in.
+  Future<void> Function()? duringJoin;
+
   /// Every call fails like without a network, or like without a session.
   SyncUnavailable? problem;
 
@@ -112,6 +115,7 @@ class FakeCloud implements Cloud {
   Future<(CodeStatus, String?)> redeemInvite(String code) async {
     await _answer('redeemInvite $code', null);
     final id = code == 'ABCDEFGHJKMN' ? invitedTo : null;
+    await duringJoin?.call();
     if (id == null) return (CodeStatus.invalid, null);
     await _net.addAccess(id, _me);
     return (CodeStatus.ok, id);
@@ -136,8 +140,9 @@ class FakeCloud implements Cloud {
 
   @override
   Future<void> leaveGroup(String groupId) async {
+    await _answer('leaveGroup', null);
+    await _net.removeAccess(groupId, _me);
     await duringLeave?.call();
-    return _answer('leaveGroup', null);
   }
 
   @override

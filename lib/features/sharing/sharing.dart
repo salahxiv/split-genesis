@@ -62,8 +62,11 @@ class Sharing {
         // Removed in the meantime. Nothing left to leave.
       }
     }
-    // Something may have been entered while the server was answering.
-    return store.forgetGroup(groupId, lose: lose);
+    // Something may have been entered while the server was answering. The access
+    // is over all the same: the group says so and can go on as an own copy.
+    final entered = await store.forgetGroup(groupId, lose: lose);
+    if (entered > 0) await store.setSyncState(groupId, GroupSyncState.removed);
+    return entered;
   }
 
   Future<void> deleteForEverybody(String groupId) async {
@@ -129,12 +132,15 @@ class Sharing {
   }
 
   /// Turns all shared groups into own copies. Also the way out when the session
-  /// is lost and there is no recovery code.
-  Future<void> continueWithoutServer() async {
-    for (final g in await store.groups()) {
-      if (g.syncState == GroupSyncState.on) {
-        await store.continueAsCopy(g.id);
-      }
+  /// is lost and there is no recovery code. Returns the ids that are gone.
+  Future<List<String>> continueWithoutServer() async {
+    final shared = [
+      for (final g in await store.groups())
+        if (g.syncState == GroupSyncState.on) g.id,
+    ];
+    for (final id in shared) {
+      await store.continueAsCopy(id);
     }
+    return shared;
   }
 }

@@ -101,10 +101,13 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     await ref.read(settingsProvider.notifier).setWelcomed();
     final group = await ref.read(storeProvider).group(groupId);
     // Whatever was open below stays open: a link can arrive at any time.
-    navigator.replaceWith(route, GroupScreen.route(groupId));
-    if (group?.myMemberId == null) {
+    final next = GroupScreen.route(groupId);
+    navigator.replaceWith(route, next);
+    // Behind something else the group itself asks, once it is in front.
+    if (group?.myMemberId == null && next.isCurrent) {
       await navigator.push(
         MaterialPageRoute<void>(
+          settings: next.settings,
           builder: (_) => WhoAreYouScreen(groupId: groupId),
         ),
       );
@@ -132,6 +135,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l.join)),
       body: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
           Lead(l.joinTitle, sub: l.joinHint),
           Padding(

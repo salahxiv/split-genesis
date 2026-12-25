@@ -7,7 +7,7 @@ import 'package:split_genesis/domain/group_data.dart';
 import 'package:split_genesis/domain/models.dart';
 import 'package:split_genesis/features/expenses/expense_draft.dart';
 
-Entry entry(EntryType type, String id, Json payload) => Entry(
+Entry entry(EntryType type, String id, Json payload, {int day = 1}) => Entry(
   type: type,
   id: id,
   payload: payload,
@@ -16,8 +16,8 @@ Entry entry(EntryType type, String id, Json payload) => Entry(
   changeId: 'c-$id',
   dirty: false,
   rejected: null,
-  createdAt: DateTime.utc(2026, 12, 1),
-  updatedAt: DateTime.utc(2026, 12, 1),
+  createdAt: DateTime.utc(2026, 12, day),
+  updatedAt: DateTime.utc(2026, 12, day),
 );
 
 GroupData group({String? me = 'anna', bool benRemoved = false}) =>
@@ -221,6 +221,73 @@ void main() {
     }
     type(d, '9,00');
     expect(d.build().shares, {'anna': 450, 'ben': 450});
+  });
+
+  /// Only Ben and Cem had dinner on the 5th. Dora came on the 7th.
+  ExpenseDraft withDinner({
+    SplitMode mode = SplitMode.equal,
+    bool dora = false,
+  }) {
+    final trip = group();
+    return ExpenseDraft.create(
+      GroupData.build(trip.row, [
+        for (final m in trip.members.values)
+          entry(EntryType.member, m.id, m.toJson()),
+        if (dora)
+          entry(
+            EntryType.member,
+            'dora',
+            const Member(id: 'dora', name: 'dora').toJson(),
+            day: 7,
+          ),
+        entry(
+          EntryType.expense,
+          'dinner',
+          Expense(
+            id: 'dinner',
+            title: 'Dinner',
+            category: 'food',
+            amount: 900,
+            currency: 'EUR',
+            date: DateTime(2026, 12, 5),
+            payers: const {'ben': 900},
+            mode: mode,
+            inputs: const {'ben': 1, 'cem': 2},
+            shares: const {'ben': 300, 'cem': 600},
+          ).toJson(),
+          day: 5,
+        ),
+      ], const []),
+    );
+  }
+
+  ExpenseItem dinner(ExpenseDraft d) => d.group.item('dinner')! as ExpenseItem;
+
+  test('an earlier expense: takes over the split as well', () {
+    final d = withDinner(mode: SplitMode.shares);
+    d.repeatFrom(dinner(d));
+    expect((d.title, d.category), ('Dinner', 'food'));
+    expect(d.mode, SplitMode.shares);
+    expect(d.inputs, {'ben': 1, 'cem': 2});
+  });
+
+  test('an earlier expense: keeps the split somebody has chosen already', () {
+    final d = withDinner()..setParticipant('cem', false);
+    final before = Map.of(d.inputs);
+    d.repeatFrom(dinner(d));
+    expect(d.title, 'Dinner');
+    expect(d.inputs, before);
+  });
+
+  test('an earlier expense: whoever came later takes part', () {
+    final d = withDinner(dora: true);
+    d.repeatFrom(dinner(d));
+    expect(d.inputs.keys, unorderedEquals(['ben', 'cem', 'dora']));
+    // Nobody knows which share would be right for the new one.
+    final shares = withDinner(dora: true, mode: SplitMode.shares);
+    shares.repeatFrom(dinner(shares));
+    expect(shares.mode, SplitMode.equal);
+    expect(shares.inputs, hasLength(4));
   });
 
   test('without knowing who I am the first person pays', () {

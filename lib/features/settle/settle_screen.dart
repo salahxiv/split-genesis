@@ -132,6 +132,10 @@ class _Transfer extends ConsumerWidget {
             () => store.write(g.id, [Write.delete(EntryType.payment, id)]),
           ),
     );
+    // In a large group it can take a while until this transfer is gone.
+    if (!context.mounted) return;
+    ref.invalidate(groupProvider(g.id));
+    await ref.read(groupProvider(g.id).future);
   }
 
   @override

@@ -1082,6 +1082,12 @@ abstract class AppLocalizations {
   /// **'{name} is settled'**
   String memberSettled(String name);
 
+  /// No description provided for @memberUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: not everything counts yet'**
+  String memberUnsure(String name);
+
   /// No description provided for @membersTitle.
   ///
   /// In en, this message translates to:
@@ -2317,6 +2323,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are settled'**
   String get youSettled;
+
+  /// No description provided for @youUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'Not everything counts yet'**
+  String get youUnsure;
 }
 
 class _AppLocalizationsDelegate

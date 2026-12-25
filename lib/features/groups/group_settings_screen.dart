@@ -182,45 +182,40 @@ class GroupSettingsScreen extends ConsumerWidget {
   Future<void> _leave(BuildContext context, WidgetRef ref, GroupData g) async {
     final l = context.l10n;
     final navigator = Navigator.of(context);
+    final store = ref.read(storeProvider);
+    final sharing = ref.read(sharingProvider);
     final shared = g.row.syncState == GroupSyncState.on;
+    final removed = g.row.syncState == GroupSyncState.removed;
     final open = g.me != null && g.balance(g.me!) != 0;
     // Without access they can never be sent any more.
-    final unsent =
-        g.row.syncState == GroupSyncState.removed
-            ? await ref.read(storeProvider).unsentCount(g.id)
-            : 0;
+    var lose = removed ? await store.unsentCount(g.id) : 0;
     if (!context.mounted) return;
     final yes = await context.confirm(
       title: shared ? l.leaveGroup : l.deleteGroup,
       body: [
         shared ? l.leaveHint : l.deleteHint,
         if (shared && open) l.leaveOpenBalance,
-        if (unsent > 0) l.leaveUnsent(unsent),
+        if (lose > 0) l.leaveUnsent(lose),
       ].join('\n\n'),
       action: shared ? l.leave : l.delete,
     );
-    if (!yes || !context.mounted) return;
-    if (shared) {
-      final sharing = ref.read(sharingProvider);
-      if (sharing == null) return;
-      var lose = 0;
-      while (true) {
-        final unsent = await context.attempt(
-          () => sharing.leave(g.id, lose: lose),
-        );
-        if (unsent == 0) break;
-        if (unsent == null || !context.mounted) return;
-        final anyway = await context.confirm(
-          title: l.leaveGroup,
-          body: l.leaveUnsent(unsent),
-          action: l.leave,
-        );
-        if (!anyway || !context.mounted) return;
-        lose = unsent;
-      }
-    } else {
-      final store = ref.read(storeProvider);
-      if (!await context.save(() => store.forgetGroup(g.id))) return;
+    if (!yes || !context.mounted || (shared && sharing == null)) return;
+    while (true) {
+      final unsent = await context.attempt(
+        () =>
+            shared
+                ? sharing!.leave(g.id, lose: lose)
+                : store.forgetGroup(g.id, lose: removed ? lose : null),
+      );
+      if (unsent == 0) break;
+      if (unsent == null || !context.mounted) return;
+      final anyway = await context.confirm(
+        title: shared ? l.leaveGroup : l.deleteGroup,
+        body: l.leaveUnsent(unsent),
+        action: shared ? l.leave : l.delete,
+      );
+      if (!anyway || !context.mounted) return;
+      lose = unsent;
     }
     navigator.closeGroup(g.id);
   }

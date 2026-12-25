@@ -44,6 +44,19 @@ void main() {
     expect(GiroCode.normalizeIban('AT611904300234573201'), isNotNull);
     expect(GiroCode.normalizeIban('AT87A904300234573201'), isNull);
     expect(GiroCode.normalizeIban('NL91ABNA0417164300'), isNotNull);
+    // Right length and check digits, but there is no bank called 1234.
+    expect(GiroCode.normalizeIban('NL5312340417164300'), isNull);
+    // The examples of the IBAN registry, for all formats with letters.
+    for (final example in [
+      'BG80BNBG96611020345678', 'CY17002001280000001200527600', //
+      'FR1420041010050500013M02606', 'GR1601101250000000012300695', //
+      'IE29AIBK93115212345678', 'IT60X0542811101000000123456', //
+      'LI21088100002324013AA', 'LU280019400644750000', //
+      'LV80BANK0000435195001', 'MT84MALT011000012345MTLCAST001S', //
+      'RO49AAAA1B31007593840000',
+    ]) {
+      expect(GiroCode.normalizeIban(example), example);
+    }
     // Outside the EEA the code would need the BIC as well.
     const swiss = 'CH93 0076 2011 6238 5295 7';
     expect(GiroCode.normalizeIban(swiss), isNull);

@@ -28,7 +28,7 @@ class GroupScreen extends StatefulWidget {
 
   /// Has a name, so that leaving the group closes its screens and no others.
   static Route<void> route(String groupId) => MaterialPageRoute(
-    settings: RouteSettings(name: 'group/$groupId'),
+    settings: OpenScreens.settings(groupId),
     builder: (_) => GroupScreen(groupId: groupId),
   );
 

@@ -396,6 +396,14 @@
       }
     }
   },
+  "memberUnsure": "{name}: not everything counts yet",
+  "@memberUnsure": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "membersTitle": "People",
   "meObject": "me",
   "missing": "Missing",
@@ -915,5 +923,6 @@
       }
     }
   },
-  "youSettled": "You are settled"
+  "youSettled": "You are settled",
+  "youUnsure": "Not everything counts yet"
 }

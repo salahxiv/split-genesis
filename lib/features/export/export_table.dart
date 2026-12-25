@@ -4,6 +4,10 @@ import '../../core/money/money_format.dart';
 import '../../domain/group_data.dart';
 import '../../l10n/app_localizations.dart';
 
+/// Date, title, payer and amount. The title of a payment is a sentence of the
+/// app with names in it, the one of an expense was typed.
+typedef ShortRow = ({List<String> cells, bool titleIsSentence});
+
 /// A group as plain rows, ready for a file. Holds only text, so it can be
 /// sent to another isolate.
 class ExportTable {
@@ -38,7 +42,7 @@ class ExportTable {
     String day(DateTime d) => d.toIso8601String().substring(0, 10);
 
     final rows = <List<String>>[];
-    final shortRows = <List<String>>[];
+    final shortRows = <ShortRow>[];
     for (final i in g.timeline.reversed) {
       final effects = [
         for (final m in members)
@@ -64,12 +68,15 @@ class ExportTable {
             ...effects,
             _safe(e.note),
           ]);
-          shortRows.add([
-            day(e.date),
-            e.title.isEmpty ? category : e.title,
-            payers,
-            money.format(amount, e.currency),
-          ]);
+          shortRows.add((
+            cells: [
+              day(e.date),
+              e.title.isEmpty ? category : e.title,
+              payers,
+              money.format(amount, e.currency),
+            ],
+            titleIsSentence: false,
+          ));
         case PaymentItem(payment: final p):
           final title = l.paymentTitle(g.name(p.from), g.name(p.to));
           rows.add([
@@ -84,12 +91,15 @@ class ExportTable {
             ...effects,
             _safe(p.note),
           ]);
-          shortRows.add([
-            day(p.date),
-            title,
-            g.name(p.from),
-            money.format(p.amount, p.currency),
-          ]);
+          shortRows.add((
+            cells: [
+              day(p.date),
+              title,
+              g.name(p.from),
+              money.format(p.amount, p.currency),
+            ],
+            titleIsSentence: true,
+          ));
       }
     }
     return ExportTable(
@@ -141,7 +151,7 @@ class ExportTable {
   final List<String> transfers;
   final String entriesTitle;
   final List<String> shortHeader;
-  final List<List<String>> shortRows;
+  final List<ShortRow> shortRows;
 
   /// A title that starts like a formula would be run by a spreadsheet, and
   /// titles can come from other people.

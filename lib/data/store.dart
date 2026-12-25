@@ -556,12 +556,12 @@ class Store {
         where: 'group_id = ?',
         whereArgs: [id],
       );
-      // What the others already had stays as it was, before everything that a
-      // new server will count.
+      // Who did what and when stays as it was, before everything that a new
+      // server will count.
       await txn.update(
         'history',
         {'seq': 0},
-        where: 'group_id = ? AND seq IS NOT NULL',
+        where: 'group_id = ?',
         whereArgs: [id],
       );
       await txn.delete('groups', where: 'id = ?', whereArgs: [groupId]);
@@ -651,14 +651,16 @@ class Store {
     _notify(groupId);
   }
 
-  /// Whether the server has something from this device or for it.
+  /// Whether the server has something from this device or for it. Operations
+  /// wait in the outbox only after the server has accepted the group, and an
+  /// answer to them can be lost.
   Future<bool> hasSharedGroups() async {
     final rows = await db.rawQuery(
       '''
       SELECT 1 FROM groups g WHERE sync_state = ? AND (
         cursor > 0 OR EXISTS (
           SELECT 1 FROM entries e WHERE e.group_id = g.id AND e.version > 0
-        )
+        ) OR EXISTS (SELECT 1 FROM outbox o WHERE o.group_id = g.id)
       ) LIMIT 1
       ''',
       [GroupSyncState.on.name],

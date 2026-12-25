@@ -13,13 +13,17 @@ import 'package:split_genesis/data/store.dart';
 import 'package:split_genesis/domain/group_data.dart';
 import 'package:split_genesis/domain/models.dart';
 import 'package:split_genesis/features/expenses/expense_detail_screen.dart';
+import 'package:split_genesis/features/expenses/expense_draft.dart';
 import 'package:split_genesis/features/expenses/expense_editor_screen.dart';
 import 'package:split_genesis/features/expenses/payers_screen.dart';
 import 'package:split_genesis/features/expenses/recurring_service.dart';
+import 'package:split_genesis/features/expenses/split_screen.dart';
 import 'package:split_genesis/features/groups/group_editor_screen.dart';
 import 'package:split_genesis/features/groups/group_screen.dart';
 import 'package:split_genesis/features/groups/group_settings_screen.dart';
 import 'package:split_genesis/features/groups/history_screen.dart';
+import 'package:split_genesis/features/groups/overview_screen.dart';
+import 'package:split_genesis/features/groups/why_screen.dart';
 import 'package:split_genesis/features/settings/settings_screen.dart';
 import 'package:split_genesis/features/settle/giro_code_screen.dart';
 import 'package:split_genesis/features/settle/payment_editor_screen.dart';
@@ -30,6 +34,7 @@ import 'package:split_genesis/features/sharing/who_are_you_screen.dart';
 import 'package:split_genesis/l10n/app_localizations.dart';
 import 'package:split_genesis/sync/sync_server.dart';
 import 'package:split_genesis/widgets/common.dart';
+import 'package:split_genesis/widgets/money_input.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../sync/fake_server.dart';
@@ -103,6 +108,32 @@ void main() {
       final added = all.firstWhere((p) => p.id != 'pay');
       expect((added.from, added.to, added.amount), ('cem', 'anna', 7017));
       await app.tap(l.markPaid);
+      expect(find.text(l.allSettled), findsOneWidget);
+    });
+
+    testWidgets('a second tap while a large group is being read', (
+      tester,
+    ) async {
+      final app = await AppHarness.start(
+        tester,
+        open: _LargeStore.new,
+        prepare: romeTrip,
+      );
+      await tester.pump(const Duration(seconds: 2));
+      await app.open(const SettleScreen(groupId: 'rome'));
+      final button = tester.getCenter(find.text(l.markPaid).first);
+      await tester.tapAt(button);
+      for (var i = 0; i < 9; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.tapAt(button);
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      final all = await tester.runAsync(() => app.group('rome'));
+      expect(payments(all!), hasLength(2));
+      await app.tap(l.markPaid);
+      await tester.pump(const Duration(seconds: 2));
       expect(find.text(l.allSettled), findsOneWidget);
     });
 
@@ -363,7 +394,89 @@ void main() {
       await app.tap(find.text(l.leave).last);
       expect(find.text(l.leaveUnsent(1)), findsOneWidget);
       await app.tap(l.cancel);
-      expect((await app.group('rome')).item('late'), isNotNull);
+      final rome = await app.group('rome');
+      expect(rome.item('late'), isNotNull);
+      // Leaving cannot be taken back, and the group does not hide that.
+      expect(rome.row.syncState, GroupSyncState.removed);
+      expect(find.text(l.deleteGroup), findsOneWidget);
+    });
+
+    testWidgets('something new while the deletion is being confirmed', (
+      tester,
+    ) async {
+      final app = await AppHarness.start(
+        tester,
+        prepare: (store) async {
+          await romeTrip(store);
+          await store.setSyncState('rome', GroupSyncState.removed);
+        },
+      );
+      final unsent = await app.store.unsentCount('rome');
+      await app.open(const GroupSettingsScreen(groupId: 'rome'));
+      await tester.scrollUntilVisible(find.text(l.deleteGroup), 200);
+      await app.tap(l.deleteGroup);
+      await add(app.store, abroad('late'));
+      await tester.pumpAndSettle();
+      await app.tap(l.delete);
+      expect(find.text(l.leaveUnsent(unsent + 1)), findsOneWidget);
+      await app.tap(l.delete);
+      expect(await app.store.group('rome'), isNull);
+    });
+
+    testWidgets('a link while a group is being left', (tester) async {
+      final cloud = await FakeCloud.connect(FakeServer(), 'phone')
+        ..invitedTo = 'trip';
+      final app = await AppHarness.start(
+        tester,
+        cloud: cloud,
+        prepare: (store) async {
+          await romeTrip(store);
+          await share(store, 'rome');
+        },
+      );
+      await app.sync();
+      final answer = Completer<void>();
+      cloud.duringLeave = () => answer.future;
+      await app.tap('Rom 2026');
+      await app.tap(find.byTooltip(l.groupSettings));
+      await tester.scrollUntilVisible(find.text(l.leaveGroup), 200);
+      await app.tap(l.leaveGroup);
+      await app.tap(find.text(l.leave).last);
+      app.links.add(Uri.parse('splitgenesis://join/ABCDEFGHJKMN'));
+      await tester.pumpAndSettle();
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect(await app.store.group('rome'), isNull);
+      expect(find.byType(JoinScreen), findsOneWidget);
+      await app.back();
+      expect(find.byType(OverviewScreen), findsOneWidget);
+    });
+
+    testWidgets('a link while the groups become own copies', (tester) async {
+      final cloud = await FakeCloud.connect(FakeServer(), 'anna')
+        ..problem = const SyncSignedOut();
+      final answer = Completer<void>();
+      final app = await AppHarness.start(
+        tester,
+        cloud: cloud,
+        open: (db) => _WaitingStore(db, answer.future),
+        prepare: (store) async {
+          await romeTrip(Store(store.db));
+          await share(store, 'rome');
+        },
+      );
+      await app.sync();
+      await app.tap('Rom 2026');
+      await app.tap(l.continueAsCopy);
+      await app.tap(find.text(l.continueAsCopy).last);
+      app.links.add(Uri.parse('splitgenesis://join/ABCDEFGHJKMN'));
+      await tester.pumpAndSettle();
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect((await app.store.groups()).single.syncState, GroupSyncState.local);
+      expect(find.byType(JoinScreen), findsOneWidget);
+      await app.back();
+      expect(find.byType(OverviewScreen), findsOneWidget);
     });
 
     testWidgets('leaving a group keeps the expense that is open below', (
@@ -445,6 +558,175 @@ void main() {
       expect(find.byType(ExpenseEditorScreen), findsNothing);
     });
 
+    testWidgets('a second link while the first group arrives', (tester) async {
+      final server = FakeServer();
+      await (await server.connect('ben')).createGroup('trip', 'ben');
+      final answer = Completer<void>();
+      final cloud =
+          await FakeCloud.connect(server, 'phone')
+            ..invitedTo = 'trip'
+            ..otherInvites['ZZZZZZZZZZZZ'] = 'WG'
+            ..duringJoin = () => answer.future;
+      final app = await AppHarness.start(tester, cloud: cloud);
+      app.links.add(Uri.parse('splitgenesis://join/ABCDEFGHJKMN'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, l.join));
+      await tester.pump();
+      app.links.add(Uri.parse('splitgenesis://join/ZZZZZZZZZZZZ'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(l.joinQuestion('WG')), findsOneWidget);
+      // The first group is below, nothing in between.
+      await app.back();
+      expect(find.byType(GroupScreen), findsOneWidget);
+      expect(find.byType(WhoAreYouScreen), findsNothing);
+      await app.back();
+      expect(find.byType(OverviewScreen), findsOneWidget);
+    });
+
+    testWidgets('the same link twice', (tester) async {
+      final app = await AppHarness.start(
+        tester,
+        cloud: await FakeCloud.connect(FakeServer(), 'phone')
+          ..invitedTo = 'trip',
+      );
+      for (var i = 0; i < 2; i++) {
+        app.links.add(Uri.parse('splitgenesis://join/ABCDEFGHJKMN'));
+        await tester.pumpAndSettle();
+      }
+      await app.back();
+      expect(find.byType(JoinScreen), findsNothing);
+      app.links.add(Uri.parse('splitgenesis://join/ABCDEFGHJKMN'));
+      await tester.pumpAndSettle();
+      expect(find.byType(JoinScreen), findsOneWidget);
+    });
+
+    testWidgets('the button is never behind the keyboard', (tester) async {
+      final app = await AppHarness.start(
+        tester,
+        cloud: await FakeCloud.connect(FakeServer(), 'phone'),
+        prepare: romeTrip,
+      );
+      final draft = ExpenseDraft.create(await app.group('rome'));
+      final several = ExpenseDraft.create(await app.group('rome'))
+        ..setSeveralPayers();
+      addTearDown(tester.view.resetViewInsets);
+      const keyboard = 300.0;
+      for (final (screen, sized) in [
+        (const GroupEditorScreen(), const Size(390, 844)),
+        (const GroupEditorScreen(), const Size(375, 667)),
+        (const JoinScreen(), const Size(375, 667)),
+        (SplitScreen(draft: draft..setMode(SplitMode.exact)), null),
+        (PayersScreen(draft: several), null),
+      ]) {
+        if (sized != null) await app.resize(sized);
+        await app.open(screen);
+        await app.tap(find.byType(TextField).last);
+        tester.view.viewInsets = FakeViewPadding(
+          bottom: keyboard * tester.view.devicePixelRatio,
+        );
+        await tester.pumpAndSettle();
+        final free =
+            tester.view.physicalSize.height / tester.view.devicePixelRatio -
+            keyboard;
+        expect(
+          tester.getBottomLeft(save).dy,
+          lessThanOrEqualTo(free),
+          reason: '$screen',
+        );
+        // What is being typed can still be seen.
+        await tester.ensureVisible(find.byType(TextField).last);
+        await tester.pumpAndSettle();
+        expect(
+          tester.getBottomLeft(find.byType(TextField).last).dy,
+          lessThan(tester.getTopLeft(save).dy),
+          reason: '$screen',
+        );
+        tester.view.resetViewInsets();
+        await tester.pumpAndSettle();
+        await app.back();
+      }
+    });
+
+    testWidgets('scrolling closes the keyboard of a new group', (tester) async {
+      final app = await AppHarness.start(tester);
+      await app.resize(const Size(568, 320));
+      await app.open(const GroupEditorScreen());
+      await app.tap(find.byType(TextField).first);
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.drag(find.byType(ListView), const Offset(0, -100));
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
+    testWidgets('the title keeps its keyboard on a phone on its side', (
+      tester,
+    ) async {
+      final app = await AppHarness.start(tester, prepare: romeTrip);
+      await app.resize(const Size(844, 390));
+      await app.open(ExpenseEditorScreen(group: await app.group('rome')));
+      final title = find.widgetWithText(TextField, l.whatFor);
+      await app.tap(title);
+      await tester.enterText(find.byType(TextField), 'Tax');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      await app.tap('8');
+      await app.tap(find.byType(TextField));
+      expect(tester.testTextInput.isVisible, isTrue);
+      expect(find.byType(NumberPad), findsNothing);
+    });
+
+    testWidgets('typing while a group is being created', (tester) async {
+      final answer = Completer<void>();
+      final app = await AppHarness.start(
+        tester,
+        open: (db) => _WaitingStore(db, answer.future),
+      );
+      await app.open(const GroupEditorScreen());
+      await app.type(find.widgetWithText(TextField, l.groupName), 'WG');
+      expect(tester.testTextInput.hasAnyClients, isTrue);
+      await tester.tap(save);
+      await tester.pump();
+      await tester.pump();
+      expect(tester.testTextInput.hasAnyClients, isFalse);
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect((await app.store.groups()), hasLength(1));
+    });
+
+    testWidgets('a wrong number stays visible in a long list', (tester) async {
+      final app = await AppHarness.start(
+        tester,
+        prepare: (store) async {
+          await romeTrip(store);
+          await store.write('rome', [
+            for (var i = 0; i < 40; i++)
+              Write(
+                EntryType.member,
+                'm$i',
+                Member(id: 'm$i', name: 'Person $i').toJson(),
+              ),
+          ]);
+        },
+      );
+      final draft = ExpenseDraft.create(await app.group('rome'))
+        ..setSeveralPayers();
+      await app.open(PayersScreen(draft: draft));
+      await app.type(find.byType(TextField).first, '1,2,3');
+      expect(find.text(l.notANumber), findsOneWidget);
+      FocusManager.instance.primaryFocus?.unfocus();
+      final list = find.byType(ListView);
+      await tester.drag(list, const Offset(0, -2500));
+      await tester.pumpAndSettle();
+      expect(find.text(l.notANumber), findsNothing);
+      await tester.drag(list, const Offset(0, 2500));
+      await tester.pumpAndSettle();
+      expect(find.text('1,2,3'), findsOneWidget);
+      expect(find.text(l.notANumber), findsOneWidget);
+    });
+
     testWidgets('a former member who paid stays while it is corrected', (
       tester,
     ) async {
@@ -509,6 +791,35 @@ void main() {
       await app.store.db.execute('DROP TRIGGER full');
       await app.tap(find.widgetWithText(FilledButton, l.join));
       expect(find.byType(JoinScreen), findsNothing);
+    });
+
+    testWidgets('no space, and the screen is already closed', (tester) async {
+      final server = FakeServer();
+      await (await server.connect('ben')).createGroup('trip', 'ben');
+      final answer = Completer<void>();
+      final app = await AppHarness.start(
+        tester,
+        cloud:
+            await FakeCloud.connect(server, 'phone')
+              ..invitedTo = 'trip'
+              ..duringJoin = () => answer.future,
+      );
+      await app.store.db.execute(
+        'CREATE TRIGGER full BEFORE INSERT ON groups '
+        "BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+      );
+      await app.open(const JoinScreen(code: 'ABCDEFGHJKMN'));
+      await tester.tap(find.widgetWithText(FilledButton, l.join));
+      await tester.pump();
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      expect(find.byType(JoinScreen, skipOffstage: false), findsNothing);
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(JoinScreen), findsNothing);
+      expect(find.text(l.notSaved), findsOneWidget);
     });
 
     testWidgets('a note never covers the number pad', (tester) async {
@@ -675,6 +986,23 @@ void main() {
       expect(saved.rate?.value, '0.8');
     });
 
+    testWidgets('no rate for an entry is said on top of that entry', (
+      tester,
+    ) async {
+      final app = await AppHarness.start(
+        tester,
+        overrides: [rates(MockClient((_) async => http.Response('', 503)))],
+        prepare: (store) async {
+          await romeTrip(store);
+          await add(store, abroad('usd'));
+        },
+      );
+      await app.open(const SettleScreen(groupId: 'rome'));
+      await app.tap(l.fetchRates);
+      expect(find.byType(ExpenseDetailScreen), findsOneWidget);
+      expect(find.text(l.rateNotFound), findsOneWidget);
+    });
+
     testWidgets('editing looks for a rate that is missing', (tester) async {
       final app = await AppHarness.start(
         tester,
@@ -813,6 +1141,13 @@ void main() {
         await nothingClaimed();
         await app.back();
       }
+      // Not in the explanation and not for a screen reader either.
+      await app.open(const WhyScreen(groupId: 'rome', memberId: 'cem'));
+      expect(find.text(l.memberUnsure('Cem')), findsOneWidget);
+      await app.open(const WhyScreen(groupId: 'rome', memberId: 'anna'));
+      expect(find.text(l.youUnsure), findsOneWidget);
+      await app.back();
+      await app.back();
       // An entry that a newer version of the app has written.
       await app.store.db.update('entries', {
         'payload': '{"amount":"x"}',
@@ -833,6 +1168,21 @@ void main() {
       expect(at(eur('107,83')), greaterThan(middle));
       expect(at(eur('37,66')), lessThan(middle));
       expect(at(eur('70,17')), lessThan(middle));
+    });
+
+    testWidgets('the overview says who gets and who pays', (tester) async {
+      for (final (me, says, not) in [
+        ('anna', l.noteGet, l.noteOwe),
+        ('ben', l.noteOwe, l.noteGet),
+      ]) {
+        await AppHarness.start(
+          tester,
+          prepare: (store) => romeTrip(store, me: me),
+        );
+        expect(find.text(says), findsOneWidget, reason: me);
+        expect(find.text(not), findsNothing, reason: me);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('the QR code is for whoever gets the money', (tester) async {
@@ -996,6 +1346,22 @@ void main() {
       expect(await app.store.hasSharedGroups(), isTrue);
     });
 
+    testWidgets('deleting needs the session if an answer was lost', (
+      tester,
+    ) async {
+      final cloud = await FakeCloud.connect(FakeServer(), 'phone');
+      final app = await AppHarness.start(
+        tester,
+        cloud: cloud,
+        prepare: romeTrip,
+      );
+      await app.store.setSyncState('rome', GroupSyncState.on);
+      expect(await app.store.hasSharedGroups(), isFalse);
+      await cloud.createGroup('rome', 'anna');
+      await cloud.push('rome', await app.store.takeOutbox('rome'));
+      expect(await app.store.hasSharedGroups(), isTrue);
+    });
+
     testWidgets('ending an access also ends the invitation on the screen', (
       tester,
     ) async {
@@ -1079,5 +1445,43 @@ class _SlowStore extends Store {
   Future<int> write(String groupId, List<Write> writes) async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     return super.write(groupId, writes);
+  }
+}
+
+/// Reading takes longer than anybody waits before tapping again.
+class _LargeStore extends Store {
+  _LargeStore(super.db);
+
+  @override
+  Future<List<Entry>> entries(
+    String groupId, {
+    bool includeDeleted = false,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    return super.entries(groupId, includeDeleted: includeDeleted);
+  }
+}
+
+/// Some steps take as long as the test wants.
+class _WaitingStore extends Store {
+  _WaitingStore(super.db, this._until);
+
+  final Future<void> _until;
+
+  @override
+  Future<void> createGroup({
+    required String id,
+    required List<Write> writes,
+    String? myMemberId,
+    DateTime? createdAt,
+  }) async {
+    await _until;
+    await super.createGroup(id: id, writes: writes, myMemberId: myMemberId);
+  }
+
+  @override
+  Future<String> continueAsCopy(String groupId) async {
+    await _until;
+    return super.continueAsCopy(groupId);
   }
 }

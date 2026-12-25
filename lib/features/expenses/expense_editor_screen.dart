@@ -47,6 +47,9 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
           );
   late final _title = TextEditingController(text: _draft.title);
   final _titleFocus = FocusNode();
+
+  /// What is above the title changes, and it must not lose its keyboard then.
+  final _titleKey = GlobalKey();
   Future<void>? _rateLoad;
   var _loadingRate = false;
   var _saving = false;
@@ -316,6 +319,7 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
             child: TextField(
+              key: _titleKey,
               controller: _title,
               focusNode: _titleFocus,
               maxLength: 100,

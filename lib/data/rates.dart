@@ -32,6 +32,14 @@ class Rates {
   /// app then asks for it and never guesses.
   Future<ExchangeRate?> find(String from, String to, DateTime day) async {
     if (from == to) return null;
+    try {
+      return await _find(from, to, day);
+    } on DatabaseException {
+      return null;
+    }
+  }
+
+  Future<ExchangeRate?> _find(String from, String to, DateTime day) async {
     final today = _now();
     final wanted = day.isAfter(today) ? today : day;
     final exact = await _stored(from, to, wanted, maxAge: Duration.zero);

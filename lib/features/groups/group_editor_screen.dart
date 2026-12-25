@@ -84,7 +84,8 @@ class _GroupEditorScreenState extends ConsumerState<GroupEditorScreen> {
     setState(() => _saving = true);
     const uuid = Uuid();
     final id = uuid.v4();
-    final ids = [for (final _ in _people) uuid.v4()];
+    final people = _people;
+    final ids = [for (final _ in people) uuid.v4()];
     final navigator = Navigator.of(context);
     final route = ModalRoute.of(context)!;
     final store = ref.read(storeProvider);
@@ -103,7 +104,7 @@ class _GroupEditorScreenState extends ConsumerState<GroupEditorScreen> {
               icon: _icon,
             ).toJson(),
           ),
-          for (final (i, name) in _people.indexed)
+          for (final (i, name) in people.indexed)
             Write(
               EntryType.member,
               ids[i],
@@ -119,7 +120,7 @@ class _GroupEditorScreenState extends ConsumerState<GroupEditorScreen> {
     }
     final settings = ref.read(settingsProvider);
     if (settings.name.isEmpty) {
-      await ref.read(settingsProvider.notifier).setName(_me.text.trim());
+      await ref.read(settingsProvider.notifier).setName(people.first);
     }
     navigator.replaceWith(route, GroupScreen.route(id));
   }
@@ -157,6 +158,7 @@ class _GroupEditorScreenState extends ConsumerState<GroupEditorScreen> {
           title: Text(l.newGroup),
         ),
         body: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.only(bottom: 24),
           children: [
             field(_name, label: l.groupName, autofocus: true),

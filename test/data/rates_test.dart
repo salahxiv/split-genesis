@@ -42,6 +42,11 @@ void main() {
   });
   final day = DateTime(2026, 12, 24);
 
+  test('a storage that cannot be read is like an unknown rate', () async {
+    await rates.db.close();
+    expect(await rates.find('USD', 'EUR', day), isNull);
+  });
+
   test('converts in every direction', () async {
     expect((await rates.find('USD', 'EUR', day))!.convert(1000), 800);
     expect((await rates.find('EUR', 'USD', day))!.convert(1000), 1250);

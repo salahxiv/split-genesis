@@ -624,6 +624,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String memberUnsure(String name) {
+    return '$name: Noch zählt nicht alles mit';
+  }
+
+  @override
   String get membersTitle => 'Personen';
 
   @override
@@ -1417,4 +1422,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get youSettled => 'Du bist ausgeglichen';
+
+  @override
+  String get youUnsure => 'Noch zählt nicht alles mit';
 }

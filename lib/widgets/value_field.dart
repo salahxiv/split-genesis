@@ -30,10 +30,16 @@ class ValueField extends StatefulWidget {
   State<ValueField> createState() => _ValueFieldState();
 }
 
-class _ValueFieldState extends State<ValueField> {
+class _ValueFieldState extends State<ValueField>
+    with AutomaticKeepAliveClientMixin {
   final _text = TextEditingController();
   late int _shown = widget.value;
   var _invalid = false;
+
+  /// In a long list the field would be built anew after scrolling, and what is
+  /// wrong with it would be gone.
+  @override
+  bool get wantKeepAlive => _invalid;
 
   String _format(int v) =>
       v == 0 ? '' : context.money.plain(v, widget.currency);
@@ -52,6 +58,7 @@ class _ValueFieldState extends State<ValueField> {
       _shown = widget.value;
       _invalid = false;
       _text.text = _format(widget.value);
+      updateKeepAlive();
     }
   }
 
@@ -65,38 +72,42 @@ class _ValueFieldState extends State<ValueField> {
     final value =
         text.trim().isEmpty ? 0 : context.money.parse(text, widget.currency);
     setState(() => _invalid = value == null);
+    updateKeepAlive();
     if (value != null) _shown = value;
     widget.onChanged(value);
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: MediaQuery.textScalerOf(
-      context,
-    ).scale(132).clamp(132, MediaQuery.sizeOf(context).width / 2),
-    child: Semantics(
-      label: widget.label,
-      child: TextField(
-        controller: _text,
-        textAlign: TextAlign.end,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(
-          hintText: context.money.plain(0, widget.currency),
-          suffixText: widget.suffix,
-          errorText: _invalid ? context.l10n.notANumber : null,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 12,
+  Widget build(BuildContext context) {
+    super.build(context);
+    return SizedBox(
+      width: MediaQuery.textScalerOf(
+        context,
+      ).scale(132).clamp(132, MediaQuery.sizeOf(context).width / 2),
+      child: Semantics(
+        label: widget.label,
+        child: TextField(
+          controller: _text,
+          textAlign: TextAlign.end,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            hintText: context.money.plain(0, widget.currency),
+            suffixText: widget.suffix,
+            errorText: _invalid ? context.l10n.notANumber : null,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
+            ),
           ),
+          onTap:
+              () =>
+                  _text.selection = TextSelection(
+                    baseOffset: 0,
+                    extentOffset: _text.text.length,
+                  ),
+          onChanged: _read,
         ),
-        onTap:
-            () =>
-                _text.selection = TextSelection(
-                  baseOffset: 0,
-                  extentOffset: _text.text.length,
-                ),
-        onChanged: _read,
       ),
-    ),
-  );
+    );
+  }
 }

@@ -11,6 +11,7 @@ import '../features/sharing/invite_code.dart';
 import '../features/sharing/join_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../sync/sync_server.dart';
+import 'context.dart';
 import 'providers.dart';
 import 'settings.dart';
 import 'theme.dart';
@@ -27,6 +28,7 @@ class SplitApp extends ConsumerStatefulWidget {
 
 class _SplitAppState extends ConsumerState<SplitApp> {
   final _navigator = GlobalKey<NavigatorState>();
+  final _screens = OpenScreens();
   final _light = buildTheme(Brightness.light);
   final _dark = buildTheme(Brightness.dark);
   late final AppLifecycleListener _lifecycle;
@@ -52,9 +54,15 @@ class _SplitAppState extends ConsumerState<SplitApp> {
     if (code == null) return;
     // The first link can arrive before the first frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final name = 'join/$code';
+      // People tap twice when nothing seems to happen.
+      if (_screens.inFront?.settings.name == name) return;
       // On top of whatever is open: a half entered expense must not be lost.
       _navigator.currentState?.push(
-        MaterialPageRoute<void>(builder: (_) => JoinScreen(code: code)),
+        MaterialPageRoute<void>(
+          settings: RouteSettings(name: name),
+          builder: (_) => JoinScreen(code: code),
+        ),
       );
     });
     WidgetsBinding.instance.scheduleFrame();
@@ -83,6 +91,7 @@ class _SplitAppState extends ConsumerState<SplitApp> {
     final settings = ref.watch(settingsProvider);
     return MaterialApp(
       navigatorKey: _navigator,
+      navigatorObservers: [_screens],
       title: 'Split Genesis',
       debugShowCheckedModeBanner: false,
       theme: _light,

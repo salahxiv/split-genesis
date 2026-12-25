@@ -146,6 +146,36 @@ void main() {
     expect((last.entryId, last.memberId), ('taxi', 'anna'));
   });
 
+  test('a copy after a transfer that was cut off', () async {
+    final server = FakeServer();
+    final anna = Store(
+      await LocalDb.open(
+        factory: databaseFactoryFfi,
+        path: inMemoryDatabasePath,
+      ),
+    );
+    addTearDown(anna.db.close);
+    await romeTrip(anna);
+    await anna.setSyncState('rome', GroupSyncState.on);
+    final connection = await server.connect('anna');
+    await connection.createGroup('rome', 'anna');
+    // Sent and accepted, but nothing was fetched after that.
+    final ops = await anna.takeOutbox('rome');
+    await anna.applyPushResults(
+      'rome',
+      ops,
+      await connection.push('rome', ops),
+    );
+    await anna.db.update('history', {'at': '2026-12-01T10:00:00.000Z'});
+    final id = await anna.continueAsCopy('rome');
+    await anna.setSyncState(id, GroupSyncState.on);
+    await SyncEngine(anna, connection).sync(id);
+    expect(
+      {for (final c in await anna.history(id)) c.at.toUtc()},
+      {DateTime.utc(2026, 12, 1, 10)},
+    );
+  });
+
   test('a copy can be shared like a new group', () async {
     final server = FakeServer();
     final phones = [

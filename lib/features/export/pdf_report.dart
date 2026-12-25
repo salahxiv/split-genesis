@@ -104,12 +104,21 @@ Future<Uint8List> buildPdf(ExportTable t, ReportFonts fonts) {
     horizontalInside: pw.BorderSide(color: PdfColors.grey300, width: 0.5),
     bottom: pw.BorderSide(color: PdfColors.grey300, width: 0.5),
   );
-  pw.TableRow row(List<String> cells, {bool bold = false}) => pw.TableRow(
+  pw.TableRow row(
+    List<String> cells, {
+    bool bold = false,
+    bool titleIsSentence = false,
+  }) => pw.TableRow(
     children: [
       for (final (i, c) in cells.indexed)
         pw.Padding(
           padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 3),
-          child: text(c, bold: bold, end: i == cells.length - 1),
+          child: text(
+            c,
+            bold: bold,
+            end: i == cells.length - 1,
+            sentence: titleIsSentence && i == 1,
+          ),
         ),
     ],
   );
@@ -151,7 +160,8 @@ Future<Uint8List> buildPdf(ExportTable t, ReportFonts fonts) {
               },
               children: [
                 row(t.shortHeader, bold: true),
-                for (final r in t.shortRows) row(r),
+                for (final r in t.shortRows)
+                  row(r.cells, titleIsSentence: r.titleIsSentence),
               ],
             ),
           ],

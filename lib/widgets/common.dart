@@ -144,25 +144,34 @@ class BottomAction extends StatelessWidget {
   final bool busy;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    minimum: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-    child: FilledButton(
-      onPressed: busy ? null : onPressed,
-      child:
-          busy
-              ? const SizedBox.square(
-                dimension: 22,
-                child: CircularProgressIndicator(strokeWidth: 2.5),
-              )
-              : Text(
-                label,
-                textAlign: TextAlign.center,
-                textScaler: MediaQuery.textScalerOf(
-                  context,
-                ).clamp(maxScaleFactor: 2),
-              ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    // Not every keyboard has a key that closes it, so the button must not be
+    // behind it. Only on a phone on its side there is no space for both.
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final fits = MediaQuery.sizeOf(context).height - keyboard > 300;
+    return Padding(
+      padding: EdgeInsets.only(bottom: fits ? keyboard : 0),
+      child: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+        child: FilledButton(
+          onPressed: busy ? null : onPressed,
+          child:
+              busy
+                  ? const SizedBox.square(
+                    dimension: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2.5),
+                  )
+                  : Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    textScaler: MediaQuery.textScalerOf(
+                      context,
+                    ).clamp(maxScaleFactor: 2),
+                  ),
+        ),
+      ),
+    );
+  }
 }
 
 /// A line with a title on the left and an amount on the right. With large text

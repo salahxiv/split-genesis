@@ -164,6 +164,7 @@
   "memberGets": "{name} bekommt {amount}",
   "memberOwes": "{name} zahlt noch {amount}",
   "memberSettled": "{name} ist ausgeglichen",
+  "memberUnsure": "{name}: Noch zählt nicht alles mit",
   "membersTitle": "Personen",
   "meObject": "mich",
   "missing": "Fehlt noch",
@@ -369,5 +370,6 @@
   "yourName": "Dein Name",
   "yourShare": "Dein Anteil {amount}",
   "yourVersion": "Deine Fassung: {text}",
-  "youSettled": "Du bist ausgeglichen"
+  "youSettled": "Du bist ausgeglichen",
+  "youUnsure": "Noch zählt nicht alles mit"
 }
