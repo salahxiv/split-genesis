@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split Genesis: klickbare Entwürfe</title>
+<style>
+:root{--paper:#f4f6fa;--sheet:#fff;--ink:#14203a;--soft:#586580;--line:#dbe1ec;--pen:#2142c7;--pen-soft:#e4e9fb;--gets:#00766a;--owes:#b5174f;--mark:#ffe45c;--on-mark:#3a3000}
+@media (prefers-color-scheme:dark){:root{--paper:#000;--sheet:#15181f;--ink:#f1f4fb;--soft:#a0abc2;--line:#2b3140;--pen:#93a8ff;--pen-soft:#1e2646;--gets:#4fd1bf;--owes:#ff86ac;--mark:#ffe45c;--on-mark:#3a3000}}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.45 system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums;display:grid;justify-content:center;padding:24px 12px 48px;gap:20px}
+.intro{max-width:390px}.intro p{color:var(--soft);font-size:15px;margin-top:4px}
+.phone{width:min(390px,100vw - 24px);height:780px;background:var(--paper);border:1px solid var(--line);border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;text-align:start;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:8px}
+header{display:flex;align-items:center;gap:4px;padding:14px 12px 6px;min-height:62px}
+header h2{font-size:19px;flex:1}header button{color:var(--pen);padding:0 10px;font-weight:600}
+main{flex:1;overflow:auto;padding:4px 20px 110px}
+.lead{font-size:28px;font-weight:700;line-height:1.2;letter-spacing:-.01em;margin:10px 0 4px}
+.sub{color:var(--soft);font-size:15px}
+.gets{color:var(--gets)}.owes{color:var(--owes)}
+.row{display:flex;width:100%;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row>span:first-child{flex:1;min-width:0}.row b{font-weight:600;display:block}.row small{color:var(--soft);font-size:14px}
+.row .amt{text-align:end;font-weight:600;white-space:nowrap}.row .amt small{display:block;font-weight:400}
+h3{font-size:15px;color:var(--soft);font-weight:600;margin:24px 0 2px}
+.scale{background:var(--sheet);border-radius:18px;padding:6px 14px 10px;margin:16px 0 14px}
+.scale button{display:grid;grid-template-columns:1fr 1fr;width:100%;align-items:center;position:relative;padding:5px 0}
+.scale button::after{content:"";position:absolute;inset:0 auto 0 50%;width:2px;margin-left:-1px;background:var(--ink)}
+.half{display:flex;align-items:center;gap:8px;min-height:38px;font-size:15px}
+.half.l{justify-content:flex-end;padding-right:10px;text-align:end}.half.r{padding-left:10px}
+.bar{position:absolute;height:26px;top:11px;border-radius:6px 0 0 6px;opacity:.2}
+.main{display:block;width:100%;background:var(--pen);color:var(--sheet);border-radius:14px;padding:13px;text-align:center;font-weight:650;font-size:17px}
+.main[disabled]{opacity:.4;cursor:default}
+.quiet{color:var(--pen);font-weight:600;padding:0}
+.fab{position:absolute;inset:auto 20px 24px 20px;width:auto}
+.amount{font-size:52px;font-weight:700;letter-spacing:-.02em;text-align:center;margin:14px 0 2px}
+.amount.empty{color:var(--soft)}
+.sentence{font-size:19px;line-height:2;text-align:center;margin:4px 0 8px}
+.sentence button{color:var(--pen);font-weight:650;min-height:36px;padding:0 8px;background:var(--pen-soft);border-radius:9px}
+.field{width:100%;font:inherit;color:inherit;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.pad button{text-align:center;font-size:25px;font-weight:500;background:var(--sheet);border-radius:12px;min-height:50px}
+.seg{display:grid;grid-auto-flow:column;background:var(--sheet);border-radius:12px;padding:3px;margin:14px 0}
+.seg button{text-align:center;border-radius:9px;font-size:15px}.seg [aria-pressed=true]{background:var(--pen);color:var(--sheet);font-weight:600}
+.split{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.split label{flex:1;display:flex;gap:10px;align-items:center;min-height:44px}.split input[type=checkbox]{width:22px;height:22px;accent-color:var(--pen)}
+.split .field{width:92px;text-align:end;padding:8px 10px}
+.mark{background:var(--mark);color:var(--on-mark);border-radius:4px;padding:10px 12px;margin:12px 0;font-size:15px}
+.slip{background:var(--sheet);padding:18px 18px 26px;margin-top:14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),95% 100%,90% calc(100% - 9px),85% 100%,80% calc(100% - 9px),75% 100%,70% calc(100% - 9px),65% 100%,60% calc(100% - 9px),55% 100%,50% calc(100% - 9px),45% 100%,40% calc(100% - 9px),35% 100%,30% calc(100% - 9px),25% 100%,20% calc(100% - 9px),15% 100%,10% calc(100% - 9px),5% 100%,0 calc(100% - 9px))}
+.slip div{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.slip small{color:var(--soft);display:block}
+.slip .sum{border-top:2px solid var(--ink);margin-top:8px;padding-top:10px;font-weight:700;font-size:18px}
+</style>
+</head>
+<body>
+<div class="intro"><h1 style="font-size:22px">Klickbare Entwürfe</h1>
+<p>Fünf Bildschirme mit echter Rechnung: Gruppen, Gruppe, Ausgabe erfassen, Ausgabe bearbeiten, Ausgleich. Auf eine Person in der Waage tippen erklärt ihren Saldo.</p></div>
+<div class="phone" id="app"></div>
+<script>
+const P={a:'Anna',b:'Ben',c:'Cem',d:'Dilan'},me='a';
+let ex=[{id:1,t:'Hotel, zwei Nächte',by:'a',amt:24000,mode:'gleich',inp:{a:1,b:1,c:1,d:1},day:'Sonntag, 20. Dezember'},
+{id:2,t:'Einkauf Markt',by:'b',amt:4730,mode:'gleich',inp:{a:1,b:1,c:1,d:1},day:'Sonntag, 20. Dezember'},
+{id:3,t:'Taxi zum Bahnhof',by:'c',amt:1850,mode:'gleich',inp:{a:1,c:1},day:'Montag, 21. Dezember'},
+{id:4,t:'Abendessen',by:'d',amt:8640,mode:'anteile',inp:{a:1,b:2,c:1,d:1},day:'Montag, 21. Dezember'}],pay=[],nav=['home'],d=null;
+const app=document.getElementById('app'),eur=c=>(c/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'}).replace('-','−');
+function alloc(total,w){const k=Object.keys(w).filter(x=>w[x]>0),s=k.reduce((n,x)=>n+w[x],0);if(!s)return{};const r={},m=k.map(x=>{const v=total*w[x];r[x]=Math.floor(v/s);return[x,v%s]}).sort((x,y)=>y[1]-x[1]||(x[0]<y[0]?-1:1));let left=total-k.reduce((n,x)=>n+r[x],0);for(const[x]of m){if(left--<=0)break;r[x]++}return r}
+const shares=e=>e.mode==='beträge'?e.inp:alloc(e.amt,e.inp);
+function lines(p){const l=[];for(const e of ex){const s=shares(e)[p]||0,z=e.by===p?e.amt:0;if(s||z)l.push([e.t,z,s])}for(const x of pay){if(x.from===p)l.push(['Zahlung an '+P[x.to],x.amt,0]);if(x.to===p)l.push(['Zahlung von '+P[x.from],0,x.amt])}return l}
+const bal=()=>Object.fromEntries(Object.keys(P).map(p=>[p,lines(p).reduce((n,l)=>n+l[1]-l[2],0)]));
+function transfers(){const b=bal(),c=Object.keys(b).filter(k=>b[k]>0).map(k=>[k,b[k]]).sort((x,y)=>y[1]-x[1]),o=Object.keys(b).filter(k=>b[k]<0).map(k=>[k,-b[k]]).sort((x,y)=>y[1]-x[1]),t=[];while(c.length&&o.length){const m=Math.min(c[0][1],o[0][1]);t.push({from:o[0][0],to:c[0][0],amt:m});c[0][1]-=m;o[0][1]-=m;if(!c[0][1])c.shift();if(!o[0][1])o.shift()}return t}
+const say=(n,who)=>n===0?(who?'ist ausgeglichen':'Du bist ausgeglichen'):who?(n>0?'bekommt ':'zahlt noch ')+eur(Math.abs(n)):(n>0?'Du bekommst ':'Du zahlst noch ')+eur(Math.abs(n));
+const cls=n=>n>0?'gets':n<0?'owes':'';
+const go=(...s)=>{nav.push(s.length>1?s:s[0]);draw()},back=()=>{nav.pop();draw()};
+const S={home(){const m=bal()[me];return`<header><h2>Gruppen</h2><button>Beitreten</button></header><main>
+<button class="row" onclick="go('group')"><span><b>Kilis im Winter</b><small>4 Personen, zuletzt Abendessen</small></span><span class="amt ${cls(m)}">${eur(Math.abs(m))}<small>${m>0?'bekommst du':m<0?'zahlst du noch':'ausgeglichen'}</small></span></button>
+<button class="row"><span><b>WG Lindenstraße</b><small>3 Personen, Miete am 1. Januar</small></span><span class="amt owes">18,40 €<small>zahlst du noch</small></span></button>
+<button class="row"><span><b>Kino mit Mira</b><small>2 Personen, nur auf diesem Gerät</small></span><span class="amt">0,00 €<small>ausgeglichen</small></span></button></main>
+<button class="main fab">Neue Gruppe</button>`},
+group(){const b=bal(),mx=Math.max(1,...Object.values(b).map(Math.abs)),days=[...new Set(ex.map(e=>e.day))].reverse();return`<header><button onclick="back()" aria-label="Zurück">Zurück</button><h2></h2><button>Einladen</button></header><main>
+<p class="sub">Kilis im Winter</p><p class="lead ${cls(b[me])}">${say(b[me])}</p>
+<div class="scale" role="group" aria-label="Salden">${Object.keys(P).map(p=>{const n=b[p],w=Math.abs(n)/mx*48;return`<button onclick="go('why','${p}')" aria-label="${P[p]} ${say(n,1)}. Warum?"><span class="bar" style="width:${w}%;background:var(--${n<0?'owes':'gets'});${n<0?`right:50%`:`left:50%;transform:scaleX(-1)`}"></span><span class="half l">${n<0?`<span class="owes">${eur(-n)}</span>`:P[p]}</span><span class="half r">${n<0?P[p]:n>0?`<span class="gets">${eur(n)}</span>`:'0,00 €'}</span></button>`}).join('')}</div>
+<button class="quiet" onclick="go('settle')">Ausgleichen</button>
+${days.map(day=>`<h3>${day}</h3>`+ex.filter(e=>e.day===day).map(e=>{const s=shares(e)[me]||0;return`<button class="row" onclick="edit(${e.id})"><span><b>${e.t||'Ohne Titel'}</b><small>${e.by===me?'Du hast':P[e.by]+' hat'} bezahlt</small></span><span class="amt">${eur(e.amt)}<small>dein Anteil ${eur(s)}</small></span></button>`}).join('')).join('')}</main>
+<button class="main fab" onclick="edit()">Ausgabe eintragen</button>`},
+why(p){const l=lines(p),b=bal()[p];return`<header><button onclick="back()">Zurück</button><h2></h2></header><main><p class="lead ${cls(b)}">${p===me?say(b):P[p]+' '+say(b,1)}</p><p class="sub">So setzt sich der Betrag zusammen.</p>
+<div class="slip">${l.map(x=>`<div><span>${x[0]}<small>${[x[1]?'bezahlt '+eur(x[1]):'',x[2]?'Anteil '+eur(x[2]):''].filter(Boolean).join(', ')}</small></span><b class="${cls(x[1]-x[2])}">${(x[1]-x[2]>0?'+':'')+eur(x[1]-x[2])}</b></div>`).join('')}<div class="sum"><span>Summe</span><span>${(b>0?'+':'')+eur(b)}</span></div></div></main>`},
+settle(){const t=transfers();return`<header><button onclick="back()">Zurück</button><h2></h2></header><main><p class="lead">${t.length?t.length+(t.length>1?' Zahlungen':' Zahlung')+' und alle sind quitt':'Alle sind quitt'}</p><p class="sub">Es werden nur Zahlungen zusammengelegt. An den Salden ändert das nichts.</p>
+${t.map((x,i)=>`<div class="row"><span><b>${P[x.from]} an ${P[x.to]}</b><small>${x.from===me?'Überweisen mit GiroCode möglich':x.to===me?'Geht an dich':'&nbsp;'}</small></span><span class="amt">${eur(x.amt)}<br><button class="quiet" onclick="pay.push(transfers()[${i}]);draw()">Als bezahlt eintragen</button></span></div>`).join('')}
+${pay.length?`<h3>Eingetragen</h3>${pay.map((x,i)=>`<div class="row"><span>${P[x.from]} an ${P[x.to]}</span><span class="amt">${eur(x.amt)}<br><button class="quiet" onclick="pay.splice(${i},1);draw()">Rückgängig</button></span></div>`).join('')}`:''}</main>`},
+edit(){const on=Object.keys(P).filter(p=>d.inp[p]>0),all=on.length===4,who=d.mode==='gleich'?(all?'gleich für alle':on.length===1?'nur für '+P[on[0]]:'gleich für '+on.length+' Personen'):d.mode==='anteile'?'nach Anteilen':'nach Beträgen';return`<header><button onclick="back()">Abbrechen</button><h2></h2>${d.id?'<button class="owes" onclick="del()">Löschen</button>':''}</header><main>
+<p class="amount ${d.amt?'':'empty'}" aria-live="polite">${eur(d.amt)}</p>
+<p class="sentence"><button onclick="d.by=Object.keys(P)[(Object.keys(P).indexOf(d.by)+1)%4];draw()">${P[d.by]}</button> hat bezahlt, <button onclick="go('split')">${who}</button></p>
+<input class="field" aria-label="Wofür?" placeholder="Wofür? (freiwillig)" value="${d.t}" oninput="d.t=this.value">
+<div class="pad">${['1','2','3','4','5','6','7','8','9','00','0','←'].map(k=>`<button onclick="key('${k}')" ${k==='←'?'aria-label="Letzte Ziffer löschen"':''}>${k}</button>`).join('')}</div></main>
+<button class="main fab" ${d.amt&&ok()?'':'disabled'} onclick="save()">Speichern</button>`},
+split(){const s=d.mode==='beträge'?d.inp:alloc(d.amt,d.inp),rest=d.amt-Object.values(d.inp).reduce((a,b)=>a+b,0);return`<header><button onclick="back()">Fertig</button><h2></h2></header><main><p class="lead">Wer zahlt wie viel?</p>
+<div class="seg">${['gleich','anteile','beträge'].map(m=>`<button aria-pressed="${d.mode===m}" onclick="mode('${m}')">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
+${Object.keys(P).map(p=>`<div class="split"><label><input type="checkbox" ${d.inp[p]>0?'checked':''} onchange="d.inp[p]=this.checked?1:0;draw()">${P[p]}</label>${d.mode==='gleich'?`<span>${eur(s[p]||0)}</span>`:`<input class="field" inputmode="decimal" aria-label="${P[p]}" value="${d.mode==='anteile'?d.inp[p]||0:((d.inp[p]||0)/100).toLocaleString('de-DE',{minimumFractionDigits:2})}" onchange="d.inp[p]=num(this.value);draw()">`}</div>`).join('')}
+${d.mode==='beträge'&&rest?`<p class="mark">${rest>0?eur(rest)+' sind noch nicht verteilt.':eur(-rest)+' zu viel verteilt.'}</p>`:''}</main>`}};
+function num(v){v=parseFloat(v.replace(/\./g,'').replace(',','.'))||0;return d.mode==='anteile'?Math.max(0,Math.round(v)):Math.max(0,Math.round(v*100))}
+function mode(m){const on=Object.keys(P).filter(p=>d.inp[p]>0);d.inp=m==='beträge'?{a:0,b:0,c:0,d:0,...alloc(d.amt,Object.fromEntries(on.map(p=>[p,1])))}:Object.fromEntries(Object.keys(P).map(p=>[p,on.includes(p)?1:0]));d.mode=m;draw()}
+const ok=()=>d.mode==='beträge'?Object.values(d.inp).reduce((a,b)=>a+b,0)===d.amt:Object.values(d.inp).some(v=>v>0);
+function edit(id){const e=ex.find(x=>x.id===id);d=e?{...e,inp:{...e.inp}}:{t:'',by:me,amt:0,mode:'gleich',inp:{a:1,b:1,c:1,d:1},day:'Heute'};go('edit')}
+function key(k){d.amt=k==='←'?Math.floor(d.amt/10):Math.min(99999999,k==='00'?d.amt*100:d.amt*10+ +k);draw()}
+function save(){if(d.id)ex=ex.map(e=>e.id===d.id?d:e);else ex.push({...d,id:Date.now()});back()}
+function del(){ex=ex.filter(e=>e.id!==d.id);back()}
+function draw(){const n=nav[nav.length-1];app.innerHTML=Array.isArray(n)?S[n[0]](n[1]):S[n]()}
+draw();
+</script>
+</body>
+</html>
