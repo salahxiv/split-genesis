@@ -47,13 +47,14 @@ class Sharing {
   }
 
   /// Own changes are sent first, so nobody misses them. Returns how many did
-  /// not get through: then the group stays, unless [evenIfUnsent] is set.
-  Future<int> leave(String groupId, {bool evenIfUnsent = false}) async {
+  /// not get through: then the group stays, unless the person agreed to [lose]
+  /// as many.
+  Future<int> leave(String groupId, {int lose = 0}) async {
     Future<bool> hasAccess() async =>
         (await store.group(groupId))?.syncState == GroupSyncState.on;
     if (await hasAccess()) await runner.engine.sync(groupId);
     final unsent = await store.unsentCount(groupId);
-    if (unsent > 0 && !evenIfUnsent) return unsent;
+    if (unsent > lose) return unsent;
     if (await hasAccess()) {
       try {
         await cloud.leaveGroup(groupId);
@@ -61,8 +62,8 @@ class Sharing {
         // Removed in the meantime. Nothing left to leave.
       }
     }
-    await store.forgetGroup(groupId);
-    return 0;
+    // Something may have been entered while the server was answering.
+    return store.forgetGroup(groupId, lose: lose);
   }
 
   Future<void> deleteForEverybody(String groupId) async {

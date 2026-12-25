@@ -84,6 +84,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
   Future<void> _join() async {
     final sharing = ref.read(sharingProvider)!;
     final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context)!;
     setState(() => _busy = true);
     final result = await context.attempt(() => sharing.join(_code!));
     if (!mounted) return;
@@ -100,11 +101,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     await ref.read(settingsProvider.notifier).setWelcomed();
     final group = await ref.read(storeProvider).group(groupId);
     // Whatever was open below stays open: a link can arrive at any time.
-    unawaited(
-      navigator.pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => GroupScreen(groupId: groupId)),
-      ),
-    );
+    navigator.replaceWith(route, GroupScreen.route(groupId));
     if (group?.myMemberId == null) {
       await navigator.push(
         MaterialPageRoute<void>(

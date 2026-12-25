@@ -12,6 +12,12 @@ class GiroCode {
     'SI': 19, 'SK': 24,
   };
 
+  /// Here banks and accounts have only digits, as in the IBAN registry.
+  static const _onlyDigits = {
+    'AT', 'BE', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'HR', 'HU', 'IS', 'LT', //
+    'NO', 'PL', 'PT', 'SE', 'SI', 'SK',
+  };
+
   static String _compact(String text) =>
       text.replaceAll(RegExp(r'\s'), '').toUpperCase();
 
@@ -26,9 +32,12 @@ class GiroCode {
   static String? normalizeIban(String text) {
     final iban = _compact(text);
     if (!RegExp(r'^[A-Z]{2}\d{2}[A-Z0-9]+$').hasMatch(iban)) return null;
-    if (iban.length != _lengths[iban.substring(0, 2)]) return null;
-    if (iban.startsWith('DE') && !RegExp(r'^DE\d+$').hasMatch(iban))
+    final country = iban.substring(0, 2);
+    if (iban.length != _lengths[country]) return null;
+    if (_onlyDigits.contains(country) &&
+        iban.substring(2).contains(RegExp('[A-Z]'))) {
       return null;
+    }
     var rest = 0;
     for (final c in (iban.substring(4) + iban.substring(0, 4)).codeUnits) {
       final value = c < 58 ? c - 48 : c - 55;

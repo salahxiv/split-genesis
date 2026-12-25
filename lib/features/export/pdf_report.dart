@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:bidi/bidi.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -13,9 +14,50 @@ final _emoji = RegExp(
   r'(?![©®™])\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}]',
   unicode: true,
 );
-final _rightToLeft = RegExp('[\u0590-\u08ff\ufb1d-\ufeff]');
 const _letters = '[\u0600-\u08ff\ufb50-\ufeff]+';
 final _arabicWords = RegExp('$_letters(?: +$_letters)*');
+
+/// One text, cut into parts for the two fonts.
+///
+/// The fallback font would be chosen letter by letter, and single letters are
+/// not joined. So Arabic words get their font as a whole.
+class PdfLine {
+  const PdfLine._(this.rightToLeft, this.parts);
+
+  /// A [sentence] of the app is German or English, whoever is named in it. A
+  /// text that somebody typed is read the way it begins.
+  factory PdfLine.of(String text, {bool sentence = false}) {
+    final clean = text.replaceAll(_emoji, '').trim();
+    final first = RegExp(r'\p{L}', unicode: true).stringMatch(clean);
+    final rightToLeft =
+        !sentence && first != null && RegExp(_letters).hasMatch(first);
+    final parts = <(String, bool)>[];
+    clean.splitMapJoin(
+      _arabicWords,
+      onMatch: (m) {
+        // The package only turns and joins letters in lines from the right.
+        parts.add((rightToLeft ? m[0]! : _drawn(m[0]!), true));
+        return '';
+      },
+      onNonMatch: (other) {
+        if (other.isNotEmpty) parts.add((other, false));
+        return '';
+      },
+    );
+    return PdfLine._(rightToLeft, parts);
+  }
+
+  final bool rightToLeft;
+
+  /// Text, and whether it is Arabic.
+  final List<(String, bool)> parts;
+
+  /// The joined letters in the order in which they stand from left to right.
+  static String _drawn(String words) => [
+    for (final p in BidiString.fromLogical(words).paragraphs)
+      String.fromCharCodes(p.bidiText),
+  ].join(' ');
+}
 
 /// Balances, open payments and all entries on A4.
 Future<Uint8List> buildPdf(ExportTable t, ReportFonts fonts) {
@@ -34,32 +76,18 @@ Future<Uint8List> buildPdf(ExportTable t, ReportFonts fonts) {
     double size = 10,
     bool bold = false,
     bool end = false,
+    bool sentence = false,
   }) {
-    // The fallback font is chosen letter by letter, and single letters are not
-    // joined. So Arabic words get their font as a whole.
-    final parts = <pw.InlineSpan>[];
-    s
-        .replaceAll(_emoji, '')
-        .trim()
-        .splitMapJoin(
-          _arabicWords,
-          onMatch: (m) {
-            parts.add(pw.TextSpan(text: m[0], style: arabicStyle));
-            return '';
-          },
-          onNonMatch: (other) {
-            if (other.isNotEmpty) parts.add(pw.TextSpan(text: other));
-            return '';
-          },
-        );
+    final line = PdfLine.of(s, sentence: sentence);
     return pw.RichText(
       textAlign: end ? pw.TextAlign.right : pw.TextAlign.left,
       textDirection:
-          _rightToLeft.hasMatch(s)
-              ? pw.TextDirection.rtl
-              : pw.TextDirection.ltr,
+          line.rightToLeft ? pw.TextDirection.rtl : pw.TextDirection.ltr,
       text: pw.TextSpan(
-        children: parts,
+        children: [
+          for (final (part, isArabic) in line.parts)
+            pw.TextSpan(text: part, style: isArabic ? arabicStyle : null),
+        ],
         style: pw.TextStyle(
           fontSize: size,
           fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
@@ -109,7 +137,7 @@ Future<Uint8List> buildPdf(ExportTable t, ReportFonts fonts) {
               for (final s in t.transfers)
                 pw.Padding(
                   padding: const pw.EdgeInsets.symmetric(vertical: 2),
-                  child: text(s),
+                  child: text(s, sentence: true),
                 ),
             ],
             heading(t.entriesTitle),

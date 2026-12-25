@@ -157,6 +157,29 @@ void main() {
     if (folder.isNotEmpty) File('$folder/export.pdf').writeAsBytesSync(bytes);
   });
 
+  test('an Arabic name does not turn a sentence around', () {
+    String shown(String text, {bool sentence = false}) {
+      final line = PdfLine.of(text, sentence: sentence);
+      return '${line.rightToLeft ? 'rtl' : 'ltr'} '
+          '${[for (final (part, isArabic) in line.parts) isArabic ? '[$part]' : part].join()}';
+    }
+
+    // Letters in the order and form in which they are drawn, left to right.
+    const ali = '\ufef2\ufee0\ufecb';
+    expect(
+      shown('Anna zahlt علي 10,00 €', sentence: true),
+      'ltr Anna zahlt [$ali] 10,00 €',
+    );
+    expect(
+      shown('علي zahlt Anna 10,00 €', sentence: true),
+      'ltr [$ali] zahlt Anna 10,00 €',
+    );
+    expect(shown('Hotel علي'), 'ltr Hotel [$ali]');
+    // A title is read the way it begins.
+    expect(shown('علي Hotel'), 'rtl [علي] Hotel');
+    expect(shown('Hotel'), 'ltr Hotel');
+  });
+
   test('file names', () {
     expect(fileName('Rom 2026'), 'Rom 2026');
     expect(fileName('../a/b:c'), 'a b c');

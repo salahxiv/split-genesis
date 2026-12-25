@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:sqflite/sqflite.dart' show DatabaseException;
@@ -83,8 +85,8 @@ extension AppContext on BuildContext {
   Future<bool> save(Future<void> Function() write) =>
       ScaffoldMessenger.of(this).save(l10n, write);
 
-  /// Runs something that needs the server. Says so if it did not work and
-  /// returns null then.
+  /// Runs something that needs the server, and maybe space on this phone. Says
+  /// so if it did not work and returns null then.
   Future<T?> attempt<T>(Future<T> Function() action) async {
     try {
       return await action();
@@ -94,8 +96,41 @@ extension AppContext on BuildContext {
       if (mounted) say(l10n.noConnection);
     } on SyncAccessDenied {
       if (mounted) say(l10n.noAccess);
+    } on DatabaseException {
+      if (mounted) say(l10n.notSaved);
     }
     return null;
+  }
+}
+
+/// A link can open something on top at any time. So a screen that has finished
+/// closes itself and not whatever is in front.
+extension AppNavigator on NavigatorState {
+  void close(Route<void> route) {
+    if (route.isCurrent) {
+      pop();
+    } else if (route.isActive) {
+      removeRoute(route);
+    }
+  }
+
+  void replaceWith(Route<void> old, Route<void> next) {
+    if (old.isCurrent) {
+      unawaited(pushReplacement(next));
+    } else if (old.isActive) {
+      replace(oldRoute: old, newRoute: next);
+    }
+  }
+
+  /// Closes everything down to the screen of this group and that one as well.
+  /// What was open below stays.
+  void closeGroup(String groupId) {
+    var closed = false;
+    popUntil((route) {
+      if (closed || route.isFirst) return true;
+      closed = route.settings.name == 'group/$groupId';
+      return false;
+    });
   }
 }
 

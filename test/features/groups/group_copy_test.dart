@@ -103,6 +103,49 @@ void main() {
     },
   );
 
+  test('sharing a copy does not change who did what and when', () async {
+    final server = FakeServer();
+    final [anna, ben] = [
+      for (var i = 0; i < 2; i++)
+        Store(
+          await LocalDb.open(
+            factory: databaseFactoryFfi,
+            path: inMemoryDatabasePath,
+          ),
+        ),
+    ];
+    addTearDown(anna.db.close);
+    addTearDown(ben.db.close);
+    await romeTrip(ben, me: 'ben');
+    await ben.setSyncState('rome', GroupSyncState.on);
+    await SyncEngine(ben, await server.connect('ben')).sync('rome');
+    await server.addAccess('rome', 'anna');
+    final engine = SyncEngine(anna, await server.connect('anna'));
+    await anna.addJoinedGroup('rome');
+    await engine.sync('rome');
+    await anna.setMyMember('rome', 'anna');
+    await anna.setSyncState('rome', GroupSyncState.removed);
+    await anna.db.update('history', {'at': '2026-12-01T10:00:00.000Z'});
+
+    final id = await anna.continueAsCopy('rome');
+    Future<List<String>> history() async => [
+      for (final c in await anna.history(id))
+        '${c.kind} ${c.entryId} ${c.memberId} ${c.at.toUtc()}',
+    ]..sort();
+    final before = await history();
+    expect(before.first, contains('ben 2026-12-01'));
+    await anna.setSyncState(id, GroupSyncState.on);
+    await engine.sync(id);
+    expect(await history(), before);
+    // What comes later still gets the time of the server.
+    await anna.write(id, [const Write.delete(EntryType.expense, 'taxi')]);
+    await engine.sync(id);
+    final last = (await anna.history(
+      id,
+    )).singleWhere((c) => c.kind == ChangeKind.deleted);
+    expect((last.entryId, last.memberId), ('taxi', 'anna'));
+  });
+
   test('a copy can be shared like a new group', () async {
     final server = FakeServer();
     final phones = [

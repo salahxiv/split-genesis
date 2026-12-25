@@ -80,11 +80,13 @@ class _GroupEditorScreenState extends ConsumerState<GroupEditorScreen> {
       (_me.text, _currency, _icon) != _atStart;
 
   Future<void> _save() async {
+    if (_saving) return;
     setState(() => _saving = true);
     const uuid = Uuid();
     final id = uuid.v4();
     final ids = [for (final _ in _people) uuid.v4()];
     final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context)!;
     final store = ref.read(storeProvider);
     final done = await context.save(
       () => store.createGroup(
@@ -119,9 +121,7 @@ class _GroupEditorScreenState extends ConsumerState<GroupEditorScreen> {
     if (settings.name.isEmpty) {
       await ref.read(settingsProvider.notifier).setName(_me.text.trim());
     }
-    await navigator.pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => GroupScreen(groupId: id)),
-    );
+    navigator.replaceWith(route, GroupScreen.route(id));
   }
 
   @override
@@ -150,6 +150,7 @@ class _GroupEditorScreenState extends ConsumerState<GroupEditorScreen> {
 
     return FormScope(
       changed: _changed,
+      saving: _saving,
       child: Scaffold(
         appBar: AppBar(
           leading: const CloseFormButton(),

@@ -203,25 +203,26 @@ class GroupSettingsScreen extends ConsumerWidget {
     if (shared) {
       final sharing = ref.read(sharingProvider);
       if (sharing == null) return;
-      final lost = await context.attempt(() => sharing.leave(g.id));
-      if (lost == null || !context.mounted) return;
-      if (lost > 0) {
+      var lose = 0;
+      while (true) {
+        final unsent = await context.attempt(
+          () => sharing.leave(g.id, lose: lose),
+        );
+        if (unsent == 0) break;
+        if (unsent == null || !context.mounted) return;
         final anyway = await context.confirm(
           title: l.leaveGroup,
-          body: l.leaveUnsent(lost),
+          body: l.leaveUnsent(unsent),
           action: l.leave,
         );
         if (!anyway || !context.mounted) return;
-        final done = await context.attempt(
-          () => sharing.leave(g.id, evenIfUnsent: true),
-        );
-        if (done == null) return;
+        lose = unsent;
       }
     } else {
       final store = ref.read(storeProvider);
       if (!await context.save(() => store.forgetGroup(g.id))) return;
     }
-    navigator.popUntil((r) => r.isFirst);
+    navigator.closeGroup(g.id);
   }
 
   Widget _repetition(
@@ -406,7 +407,7 @@ class _DeleteForAll extends ConsumerWidget {
           await ref.read(sharingProvider)!.deleteForEverybody(group.id);
           return true;
         });
-        if (done != null) navigator.popUntil((r) => r.isFirst);
+        if (done != null) navigator.closeGroup(group.id);
       },
     );
   }

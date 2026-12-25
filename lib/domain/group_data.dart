@@ -101,6 +101,12 @@ class GroupData {
 
   int balance(String memberId) => ledger.balances[memberId] ?? 0;
 
+  /// Whether every entry counts. Otherwise a balance of zero says nothing.
+  bool get isComplete =>
+      ledger.missingRates.isEmpty &&
+      ledger.incomplete.isEmpty &&
+      unreadable == 0;
+
   String name(String? memberId) => members[memberId]?.name ?? '?';
 
   Delivery delivery(Entry e) {

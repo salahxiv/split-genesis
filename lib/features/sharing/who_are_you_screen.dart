@@ -24,6 +24,7 @@ class _WhoAreYouScreenState extends ConsumerState<WhoAreYouScreen> {
 
   Future<void> _choose(String memberId) async {
     final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context)!;
     final sharing = ref.read(sharingProvider);
     setState(() => _busy = true);
     final done = await context.attempt(() async {
@@ -36,7 +37,7 @@ class _WhoAreYouScreenState extends ConsumerState<WhoAreYouScreen> {
     });
     if (!mounted) return;
     setState(() => _busy = false);
-    if (done != null) navigator.pop();
+    if (done != null) navigator.close(route);
   }
 
   @override

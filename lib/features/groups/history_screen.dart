@@ -7,6 +7,7 @@ import '../../data/store.dart';
 import '../../domain/group_data.dart';
 import '../../domain/models.dart';
 import '../../widgets/common.dart';
+import '../../widgets/one_at_a_time.dart';
 import '../../widgets/with_group.dart';
 import 'notices.dart';
 
@@ -91,47 +92,50 @@ class TrashScreen extends ConsumerWidget {
       final store = ref.watch(storeProvider);
       return Scaffold(
         appBar: AppBar(title: Text(l.trash)),
-        body: FutureBuilder(
-          key: ObjectKey(g),
-          future: store.entries(g.id, includeDeleted: true),
-          builder: (context, snapshot) {
-            final data = snapshot.data;
-            if (data == null) return const SizedBox.shrink();
-            final deleted = [
-              for (final e in data)
-                if (e.deleted &&
-                    (e.type == EntryType.expense ||
-                        e.type == EntryType.payment))
-                  e,
-            ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-            if (deleted.isEmpty) return Lead(l.trashEmpty);
-            return ListView(
-              children: [
-                for (final e in deleted)
-                  ActionRow(
-                    title: entryName(context, g, e.type, e.payload),
-                    subtitle: context.money.format(
-                      (e.payload['amount'] as num? ?? 0).toInt(),
-                      e.payload['currency'] as String? ?? g.currency,
-                    ),
-                    action: l.restore,
-                    onAction:
-                        g.row.syncState == GroupSyncState.removed
-                            ? null
-                            : () async {
-                              final done = await context.save(
-                                () => store.write(g.id, [
-                                  Write.restore(e.type, e.id),
-                                ]),
-                              );
-                              if (done && context.mounted) {
-                                context.say(l.restored);
-                              }
-                            },
-                  ),
-              ],
-            );
-          },
+        body: OneAtATime(
+          builder:
+              (context, run) => FutureBuilder(
+                key: ObjectKey(g),
+                future: store.entries(g.id, includeDeleted: true),
+                builder: (context, snapshot) {
+                  final data = snapshot.data;
+                  if (data == null) return const SizedBox.shrink();
+                  final deleted = [
+                    for (final e in data)
+                      if (e.deleted &&
+                          (e.type == EntryType.expense ||
+                              e.type == EntryType.payment))
+                        e,
+                  ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+                  if (deleted.isEmpty) return Lead(l.trashEmpty);
+                  return ListView(
+                    children: [
+                      for (final e in deleted)
+                        ActionRow(
+                          title: entryName(context, g, e.type, e.payload),
+                          subtitle: context.money.format(
+                            (e.payload['amount'] as num? ?? 0).toInt(),
+                            e.payload['currency'] as String? ?? g.currency,
+                          ),
+                          action: l.restore,
+                          onAction:
+                              g.row.syncState == GroupSyncState.removed
+                                  ? null
+                                  : () => run(() async {
+                                    final done = await context.save(
+                                      () => store.write(g.id, [
+                                        Write.restore(e.type, e.id),
+                                      ]),
+                                    );
+                                    if (done && context.mounted) {
+                                      context.say(l.restored);
+                                    }
+                                  }),
+                        ),
+                    ],
+                  );
+                },
+              ),
         ),
       );
     },

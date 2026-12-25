@@ -147,13 +147,14 @@ class ExpenseDraft extends ChangeNotifier {
   bool get isRefund => _isRefund;
   bool get isForeign => _currency != group.currency;
 
-  /// Members to choose from: active ones, and former ones already in here.
+  /// Members to choose from: active ones, and former ones that were already in
+  /// here. They stay on the screen while their amount is typed again.
   List<Member> get people => [
     for (final m in group.members.values)
       if (!m.removed ||
-          inputs.containsKey(m.id) ||
-          payers.containsKey(m.id) ||
-          payer == m.id)
+          (_before?.payers.containsKey(m.id) ?? false) ||
+          (_before?.inputs.containsKey(m.id) ?? false) ||
+          (_before?.shares.containsKey(m.id) ?? false))
         m,
   ];
 
@@ -194,11 +195,17 @@ class ExpenseDraft extends ChangeNotifier {
     payer = null;
   });
 
-  /// Null means that the text in the field is not a number.
+  /// Null means that the text in the field is not a number. The last amount
+  /// stays until there is a new one.
   void setPayerAmount(String memberId, int? value) => _set(() {
-    value == null ? _unreadable.add(memberId) : _unreadable.remove(memberId);
-    (value ?? 0) > 0 ? payers[memberId] = value! : payers.remove(memberId);
+    if (!_isNumber(memberId, value)) return;
+    value! > 0 ? payers[memberId] = value : payers.remove(memberId);
   });
+
+  bool _isNumber(String memberId, int? value) {
+    value == null ? _unreadable.add(memberId) : _unreadable.remove(memberId);
+    return value != null;
+  }
 
   /// What is still missing from the payers; negative if it is too much.
   int get payersMissing =>
@@ -252,6 +259,7 @@ class ExpenseDraft extends ChangeNotifier {
 
   void setParticipant(String memberId, bool takesPart) => _set(() {
     _splitChosen = true;
+    _unreadable.remove(memberId);
     if (!takesPart) {
       inputs.remove(memberId);
     } else {
@@ -260,11 +268,10 @@ class ExpenseDraft extends ChangeNotifier {
     }
   });
 
-  /// Null means that the text in the field is not a number.
+  /// See [setPayerAmount].
   void setInput(String memberId, int? value) => _set(() {
     _splitChosen = true;
-    value == null ? _unreadable.add(memberId) : _unreadable.remove(memberId);
-    inputs[memberId] = value ?? 0;
+    if (_isNumber(memberId, value)) inputs[memberId] = value!;
   });
 
   /// Takes over what an earlier expense was for, and also how it was split,

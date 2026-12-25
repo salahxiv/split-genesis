@@ -43,12 +43,10 @@ class SettleScreen extends ConsumerWidget {
         body: ListView(
           padding: const EdgeInsets.only(bottom: 24),
           children: [
-            Lead(
-              transfers.isEmpty
-                  ? l.allSettled
-                  : l.transfersNeeded(transfers.length),
-              sub: transfers.isEmpty ? null : l.transfersHint,
-            ),
+            if (transfers.isNotEmpty)
+              Lead(l.transfersNeeded(transfers.length), sub: l.transfersHint)
+            else if (g.isComplete)
+              Lead(l.allSettled),
             ...balanceNotices(context, g),
             const SizedBox(height: 12),
             OneAtATime(

@@ -42,6 +42,7 @@ void main() {
     // The check digits are right, but German ones have only digits.
     expect(GiroCode.normalizeIban('DE85A70400440532013000'), isNull);
     expect(GiroCode.normalizeIban('AT611904300234573201'), isNotNull);
+    expect(GiroCode.normalizeIban('AT87A904300234573201'), isNull);
     expect(GiroCode.normalizeIban('NL91ABNA0417164300'), isNotNull);
     // Outside the EEA the code would need the BIC as well.
     const swiss = 'CH93 0076 2011 6238 5295 7';

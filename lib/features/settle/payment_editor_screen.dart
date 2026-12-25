@@ -122,6 +122,7 @@ class _PaymentEditorScreenState extends ConsumerState<PaymentEditorScreen> {
     if (_saving) return;
     setState(() => _saving = true);
     final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context)!;
     final payment = Payment(
       id: _id,
       from: _from,
@@ -144,7 +145,7 @@ class _PaymentEditorScreenState extends ConsumerState<PaymentEditorScreen> {
     );
     if (done) {
       unawaited(HapticFeedback.mediumImpact());
-      navigator.pop();
+      navigator.close(route);
     } else if (mounted) {
       setState(() => _saving = false);
     }
@@ -176,6 +177,7 @@ class _PaymentEditorScreenState extends ConsumerState<PaymentEditorScreen> {
     );
     return FormScope(
       changed: _entered != _atStart,
+      saving: _saving,
       child: Scaffold(
         appBar: AppBar(
           leading: const CloseFormButton(),

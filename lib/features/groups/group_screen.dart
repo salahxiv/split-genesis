@@ -26,6 +26,12 @@ import 'why_screen.dart';
 class GroupScreen extends StatefulWidget {
   const GroupScreen({super.key, required this.groupId});
 
+  /// Has a name, so that leaving the group closes its screens and no others.
+  static Route<void> route(String groupId) => MaterialPageRoute(
+    settings: RouteSettings(name: 'group/$groupId'),
+    builder: (_) => GroupScreen(groupId: groupId),
+  );
+
   final String groupId;
 
   @override
@@ -89,12 +95,12 @@ class _GroupScreenState extends State<GroupScreen> {
           slivers: [
             SliverList.list(
               children: [
-                if (me != null)
+                if (me != null && (g.isComplete || g.balance(me) != 0))
                   Lead(
                     balanceText(context, g, me),
                     color: context.colors.of(g.balance(me)),
                   )
-                else if (g.ledger.isSettled)
+                else if (g.ledger.isSettled && g.isComplete)
                   Lead(l.allSettled),
                 _SyncLine(g),
                 ...groupNotices(context, g),

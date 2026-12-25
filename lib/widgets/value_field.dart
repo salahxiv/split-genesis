@@ -65,7 +65,7 @@ class _ValueFieldState extends State<ValueField> {
     final value =
         text.trim().isEmpty ? 0 : context.money.parse(text, widget.currency);
     setState(() => _invalid = value == null);
-    _shown = value ?? 0;
+    if (value != null) _shown = value;
     widget.onChanged(value);
   }
 

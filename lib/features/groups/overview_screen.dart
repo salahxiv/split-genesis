@@ -103,12 +103,7 @@ class _Total extends StatelessWidget {
       sums[g.currency] = (sums[g.currency] ?? 0) + mine;
     }
     if (get.isEmpty && owe.isEmpty) {
-      final sure = groups.every(
-        (g) =>
-            g.me != null &&
-            g.ledger.missingRates.isEmpty &&
-            g.ledger.incomplete.isEmpty,
-      );
+      final sure = groups.every((g) => g.me != null && g.isComplete);
       return sure ? Lead(l.youSettled) : const SizedBox.shrink();
     }
     return Column(
@@ -163,10 +158,10 @@ class _GroupRow extends StatelessWidget {
               ? l.noteGet
               : mine < 0
               ? l.noteOwe
-              : me == null
+              : me == null || !group.isComplete
               ? ''
               : l.noteSettled,
-      onTap: () => context.push(GroupScreen(groupId: group.id)),
+      onTap: () => Navigator.of(context).push(GroupScreen.route(group.id)),
     );
   }
 }

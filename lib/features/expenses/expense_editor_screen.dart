@@ -243,6 +243,7 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
     if (_saving) return;
     setState(() => _saving = true);
     final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context)!;
     final store = ref.read(storeProvider);
     // Without its rate the expense would not count.
     await _rateLoad;
@@ -268,7 +269,7 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
     }
     if (done) {
       unawaited(HapticFeedback.mediumImpact());
-      navigator.pop();
+      navigator.close(route);
     } else if (mounted) {
       setState(() => _saving = false);
     }
@@ -278,8 +279,11 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _draft,
     builder:
-        (context, _) =>
-            FormScope(changed: _draft.isChanged, child: _build(context)),
+        (context, _) => FormScope(
+          changed: _draft.isChanged,
+          saving: _saving,
+          child: _build(context),
+        ),
   );
 
   Widget _build(BuildContext context) {

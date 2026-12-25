@@ -27,6 +27,9 @@ class FakeCloud implements Cloud {
   /// Holds back the answer to a preview until the test lets it go.
   Future<void> Function(String code)? duringPreview;
 
+  /// What happens while the server is told that this person leaves.
+  Future<void> Function()? duringLeave;
+
   /// Every call fails like without a network, or like without a session.
   SyncUnavailable? problem;
 
@@ -132,7 +135,10 @@ class FakeCloud implements Cloud {
   }) => _answer('removeAccess $accessId $withInvited', null);
 
   @override
-  Future<void> leaveGroup(String groupId) => _answer('leaveGroup', null);
+  Future<void> leaveGroup(String groupId) async {
+    await duringLeave?.call();
+    return _answer('leaveGroup', null);
+  }
 
   @override
   Future<String> createRecoveryCode() =>

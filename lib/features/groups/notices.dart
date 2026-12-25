@@ -104,8 +104,10 @@ class SignedOutNotice extends ConsumerWidget {
             );
             if (!yes || !context.mounted) return;
             final navigator = Navigator.of(context);
-            await ref.read(sharingProvider)?.continueWithoutServer();
-            navigator.popUntil((r) => r.isFirst);
+            final done = await context.save(
+              () async => ref.read(sharingProvider)?.continueWithoutServer(),
+            );
+            if (done) navigator.popUntil((r) => r.isFirst);
           },
         ),
       ],
@@ -130,15 +132,14 @@ class _NoAccess extends ConsumerWidget {
         context.l10n.continueAsCopy,
         () async {
           final navigator = Navigator.of(context);
+          final route = ModalRoute.of(context)!;
           late final String id;
           final done = await context.save(
             () async =>
                 id = await ref.read(storeProvider).continueAsCopy(row.id),
           );
           if (!done) return;
-          await navigator.pushReplacement(
-            MaterialPageRoute<void>(builder: (_) => GroupScreen(groupId: id)),
-          );
+          navigator.replaceWith(route, GroupScreen.route(id));
         },
       ),
     ],
@@ -163,6 +164,8 @@ class _MissingRatesState extends ConsumerState<_MissingRates> {
     final rates = ref.read(ratesProvider);
     // The answer can arrive when this is no longer on the screen.
     final store = ref.read(storeProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     final writes = <Write>[];
     String? stillMissing;
     for (final id in g.ledger.missingRates) {
@@ -184,11 +187,7 @@ class _MissingRatesState extends ConsumerState<_MissingRates> {
         );
       }
     }
-    if (!mounted) {
-      await store.write(g.id, writes);
-      return;
-    }
-    await context.save(() => store.write(g.id, writes));
+    await messenger.save(l, () => store.write(g.id, writes));
     if (!mounted) return;
     setState(() => _busy = false);
     if (stillMissing != null) {
