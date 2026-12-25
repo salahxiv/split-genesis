@@ -187,8 +187,9 @@ class Cloud implements SyncServer {
                   table: 'sg_groups',
                   callback: (change) {
                     final id = change.newRecord['id'];
-                    if (id is String && !controller.isClosed)
+                    if (id is String && !controller.isClosed) {
                       controller.add(id);
+                    }
                   },
                 )
                 .subscribe();

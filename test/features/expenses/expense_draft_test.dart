@@ -1,0 +1,198 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:split_genesis/core/money/exchange_rate.dart';
+import 'package:split_genesis/core/money/money_format.dart';
+import 'package:split_genesis/core/money/split.dart';
+import 'package:split_genesis/data/store.dart';
+import 'package:split_genesis/domain/group_data.dart';
+import 'package:split_genesis/domain/models.dart';
+import 'package:split_genesis/features/expenses/expense_draft.dart';
+
+Entry entry(EntryType type, String id, Json payload) => Entry(
+  type: type,
+  id: id,
+  payload: payload,
+  deleted: false,
+  version: 0,
+  changeId: 'c-$id',
+  dirty: false,
+  rejected: null,
+  createdAt: DateTime.utc(2026, 12, 1),
+  updatedAt: DateTime.utc(2026, 12, 1),
+);
+
+GroupData group({String? me = 'anna', bool benRemoved = false}) =>
+    GroupData.build(
+      GroupRow(
+        id: 'g',
+        myMemberId: me,
+        syncState: GroupSyncState.local,
+        cursor: 0,
+        lastSyncedAt: null,
+        syncError: null,
+        createdAt: DateTime.utc(2026, 12, 1),
+      ),
+      [
+        entry(
+          EntryType.group,
+          'g',
+          const GroupInfo(id: 'g', name: 'Trip', currency: 'EUR').toJson(),
+        ),
+        for (final m in ['anna', 'ben', 'cem'])
+          entry(
+            EntryType.member,
+            m,
+            Member(id: m, name: m, removed: m == 'ben' && benRemoved).toJson(),
+          ),
+      ],
+      const [],
+    );
+
+void type(ExpenseDraft d, String amount) =>
+    d.input = AmountInput.of(MoneyFormat('de').parse(amount, d.currency)!, 2);
+
+int sum(Map<String, int> m) => m.values.fold(0, (a, b) => a + b);
+
+void main() {
+  test('the usual case needs only the amount', () {
+    final d = ExpenseDraft.create(group(), today: DateTime(2026, 12, 24, 23));
+    expect(d.canSave, isFalse);
+    type(d, '10,00');
+    expect(d.canSave, isTrue);
+    final e = d.build();
+    expect(e.payers, {'anna': 1000});
+    expect(e.shares.keys, unorderedEquals(['anna', 'ben', 'cem']));
+    expect(sum(e.shares), 1000);
+    expect(e.date, DateTime(2026, 12, 24));
+    expect(e.rate, isNull);
+  });
+
+  test('opening and saving without a change changes nothing', () {
+    // The old app turned 100 EUR paid by two people into 100 USD paid by one.
+    final e = Expense(
+      id: 'e1',
+      title: 'Hotel',
+      category: 'accommodation',
+      note: 'two nights',
+      amount: 10000,
+      currency: 'USD',
+      rate: ExchangeRate(
+        from: 'USD',
+        to: 'EUR',
+        value: '0.8',
+        source: 'manual',
+        date: DateTime(2026, 12, 20),
+      ),
+      date: DateTime(2026, 12, 20),
+      payers: const {'anna': 6000, 'ben': 4000},
+      mode: SplitMode.percent,
+      inputs: const {'anna': 5000, 'ben': 2500, 'cem': 2500},
+      shares: const {'anna': 5000, 'ben': 2500, 'cem': 2500},
+      isRefund: true,
+      recurringId: 'r1',
+    );
+    expect(ExpenseDraft.edit(group(), e).build().toJson(), e.toJson());
+  });
+
+  test('changing the mode keeps the amounts', () {
+    final d = ExpenseDraft.create(group());
+    type(d, '100,00');
+    d.setMode(SplitMode.shares);
+    d.setInput('anna', 2);
+    expect(d.shares, {'anna': 5000, 'ben': 2500, 'cem': 2500});
+    d.setMode(SplitMode.exact);
+    expect(d.shares, {'anna': 5000, 'ben': 2500, 'cem': 2500});
+    d.setMode(SplitMode.percent);
+    expect(d.inputs, {'anna': 5000, 'ben': 2500, 'cem': 2500});
+    d.setMode(SplitMode.equal);
+    expect(sum(d.shares), 10000);
+    expect(d.canSave, isTrue);
+  });
+
+  test('amounts that do not add up cannot be saved', () {
+    final d = ExpenseDraft.create(group());
+    type(d, '30,00');
+    d.setMode(SplitMode.exact);
+    d.setInput('anna', 500);
+    expect(d.canSave, isFalse);
+    expect((d.split as SplitMismatch).missing, 500);
+    d.setInput('ben', 1500);
+    expect(d.canSave, isTrue);
+    type(d, '31,00');
+    expect(d.canSave, isFalse, reason: 'the total was changed afterwards');
+  });
+
+  test('several payers', () {
+    final d = ExpenseDraft.create(group());
+    type(d, '50,00');
+    d.setSeveralPayers();
+    expect(d.canSave, isTrue);
+    d.setPayerAmount('anna', 2000);
+    expect(d.payersMissing, 3000);
+    expect(d.canSave, isFalse);
+    d.setPayerAmount('ben', 3000);
+    expect(d.build().payers, {'anna': 2000, 'ben': 3000});
+    d.setPayer('cem');
+    expect(d.build().payers, {'cem': 5000});
+  });
+
+  test('leaving people out', () {
+    final d = ExpenseDraft.create(group());
+    type(d, '9,00');
+    d.setParticipant('cem', false);
+    expect(d.build().shares, {'anna': 450, 'ben': 450});
+    d
+      ..setParticipant('anna', false)
+      ..setParticipant('ben', false);
+    expect(d.canSave, isFalse);
+    d.setParticipant('cem', true);
+    expect(d.build().shares, {'cem': 900});
+  });
+
+  test('people with zero are not stored as participants', () {
+    final d = ExpenseDraft.create(group());
+    type(d, '9,00');
+    d
+      ..setMode(SplitMode.shares)
+      ..setInput('cem', 0);
+    final e = d.build();
+    expect(e.shares.keys, unorderedEquals(['anna', 'ben']));
+    expect(e.inputs.keys, unorderedEquals(['anna', 'ben']));
+  });
+
+  test('another currency needs a rate and drops the old one', () {
+    final d = ExpenseDraft.create(group());
+    type(d, '12,50');
+    d.setCurrency('JPY');
+    expect(d.amount, 12);
+    expect(d.converted, isNull);
+    d.setCurrency('EUR');
+    expect(d.converted, 1200);
+  });
+
+  test('without knowing who I am the first person pays', () {
+    expect(ExpenseDraft.create(group(me: null)).payer, 'anna');
+  });
+
+  test('former members only appear where they already take part', () {
+    final g = group(benRemoved: true);
+    final d = ExpenseDraft.create(g);
+    expect(d.people.map((m) => m.id), ['anna', 'cem']);
+    type(d, '9,00');
+    expect(d.build().shares.keys, isNot(contains('ben')));
+    final old = Expense(
+      id: 'old',
+      amount: 900,
+      currency: 'EUR',
+      date: DateTime(2026, 12, 1),
+      payers: const {'ben': 900},
+      mode: SplitMode.equal,
+      inputs: const {'ben': 1, 'cem': 1},
+      shares: const {'ben': 450, 'cem': 450},
+    );
+    expect(ExpenseDraft.edit(g, old).people.map((m) => m.id), [
+      'anna',
+      'ben',
+      'cem',
+    ]);
+  });
+}

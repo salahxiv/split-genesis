@@ -327,6 +327,46 @@ void syncScenarios(TestServer Function() newServer, {int randomRuns = 25}) {
     await expectSame();
   });
 
+  test('a change that arrives while the editor is open is not lost', () async {
+    final opened = dinner().toJson();
+    await ben.save(dinner(title: 'Pizza'));
+    await settle();
+
+    Future<void> saveFrom(Expense e) => anna.store.write(g, [
+      Write(EntryType.expense, 'e1', e.toJson(), basedOn: opened),
+    ]);
+    await saveFrom(dinner(note: 'with tip'));
+    await settle();
+    var e = await ben.expense('e1');
+    expect((e!.title, e.note), ('Pizza', 'with tip'));
+    expect(await anna.store.conflicts(g), isEmpty);
+
+    // Both changed the amount: the newer server state stays, the own version
+    // is kept for a decision.
+    await ben.save(dinner(title: 'Pizza', note: 'with tip', amount: 4000));
+    await settle();
+    await saveFrom(dinner(amount: 5000));
+    await settle();
+    e = await ben.expense('e1');
+    expect(e!.amount, 4000);
+    final conflict = (await anna.store.conflicts(g)).single;
+    expect((conflict.mine['amount'], conflict.memberId), (5000, 'ben'));
+
+    // Deleted in the meantime: stays deleted, but can be brought back.
+    await anna.store.resolveConflict(g, conflict.id, useMine: false);
+    await ben.delete('e1');
+    await settle();
+    await saveFrom(dinner(amount: 6000));
+    await settle();
+    expect(await anna.expense('e1'), isNull);
+    final lost = (await anna.store.conflicts(g)).single;
+    expect(lost.theirsDeleted, isTrue);
+    await anna.store.resolveConflict(g, lost.id, useMine: true);
+    await settle();
+    expect((await ben.expense('e1'))!.amount, 6000);
+    await expectSame();
+  });
+
   test('a removed person keeps a copy but gets nothing new', () async {
     await server.removeAccess(g, 'ben');
     await anna.save(dinner(id: 'e2', title: 'Secret'));
@@ -345,6 +385,7 @@ void syncScenarios(TestServer Function() newServer, {int randomRuns = 25}) {
     expect(await ben.titles(), ['Dinner', 'Good']);
     final e = await anna.store.entry(g, EntryType.expense, 'bad');
     expect(e!.rejected, 'invalid_shares');
+    expect(await anna.store.pendingCount(g), 0, reason: 'nothing to repeat');
     await anna.save(dinner(id: 'bad', title: 'Fixed'));
     await settle();
     expect(await ben.titles(), ['Dinner', 'Fixed', 'Good']);

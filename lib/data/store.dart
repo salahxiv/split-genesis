@@ -106,18 +106,21 @@ class Write {
     this.type,
     this.id,
     Json this.payload, {
+    this.basedOn,
     this.createdAt,
     this.onlyIfNew = false,
   }) : deleted = false;
 
   const Write.delete(this.type, this.id)
     : payload = null,
+      basedOn = null,
       deleted = true,
       createdAt = null,
       onlyIfNew = false;
 
   const Write.restore(this.type, this.id)
     : payload = null,
+      basedOn = null,
       deleted = false,
       createdAt = null,
       onlyIfNew = false;
@@ -125,6 +128,11 @@ class Write {
   final EntryType type;
   final String id;
   final Json? payload;
+
+  /// What the person saw when they started editing. If somebody else changed
+  /// the entry in the meantime, both changes are merged as in a sync instead of
+  /// the later one silently winning.
+  final Json? basedOn;
   final bool deleted;
 
   /// Used by the import of old data to keep original dates.
@@ -297,10 +305,12 @@ class Store {
         ),
   ];
 
+  /// Entries that can be sent. Refused ones wait until they are corrected.
   Future<int> pendingCount(String groupId) async =>
       Sqflite.firstIntValue(
         await db.rawQuery(
-          'SELECT COUNT(*) FROM entries WHERE group_id = ? AND dirty = 1',
+          'SELECT COUNT(*) FROM entries '
+          'WHERE group_id = ? AND dirty = 1 AND rejected IS NULL',
           [groupId],
         ),
       ) ??
@@ -385,10 +395,38 @@ class Store {
     } else {
       final old = decodeJson(row['payload'] as String);
       final wasDeleted = row['deleted'] == 1;
+      var deleted = w.deleted;
       // Keep fields written by a newer version of the app.
-      payload = {...old, ...?w.payload};
-      if (jsonEquals(payload, old) && wasDeleted == w.deleted) return;
-      kind = switch ((wasDeleted, w.deleted)) {
+      final seen = w.basedOn;
+      if (seen == null || (!wasDeleted && jsonEquals({...old, ...seen}, old))) {
+        payload = {...old, ...?w.payload};
+      } else {
+        final mine = {...seen, ...?w.payload};
+        final merged = mergeEntry(
+          type: w.type,
+          base: seen,
+          mine: mine,
+          mineDeleted: false,
+          theirs: old,
+          theirsDeleted: wasDeleted,
+        );
+        if (merged.mineLost) {
+          await _insertConflict(
+            txn,
+            groupId,
+            type: w.type.name,
+            entryId: w.id,
+            mine: mine,
+            theirs: old,
+            theirsDeleted: wasDeleted,
+            memberId: await _lastAuthor(txn, groupId, w.type.name, w.id),
+          );
+        }
+        payload = merged.payload;
+        deleted = merged.deleted;
+      }
+      if (jsonEquals(payload, old) && wasDeleted == deleted) return;
+      kind = switch ((wasDeleted, deleted)) {
         (_, true) => ChangeKind.deleted,
         (true, false) => ChangeKind.restored,
         (false, false) => ChangeKind.updated,
@@ -396,7 +434,7 @@ class Store {
       final firstChange = row['dirty'] == 0;
       await _update(txn, row, {
         'payload': encodeJson(payload),
-        'deleted': w.deleted ? 1 : 0,
+        'deleted': deleted ? 1 : 0,
         'change_id': changeId,
         'dirty': 1,
         'rejected': null,
@@ -660,17 +698,16 @@ class Store {
       theirsDeleted: change.deleted,
     );
     if (merged.mineLost) {
-      await txn.insert('conflicts', {
-        'id': _newId(),
-        'group_id': groupId,
-        'type': change.type,
-        'entry_id': change.id,
-        'mine': row['payload'],
-        'theirs': encodeJson(change.payload),
-        'theirs_deleted': change.deleted ? 1 : 0,
-        'member_id': change.memberId,
-        'at': _timestamp(),
-      });
+      await _insertConflict(
+        txn,
+        groupId,
+        type: change.type,
+        entryId: change.id,
+        mine: mine,
+        theirs: change.payload,
+        theirsDeleted: change.deleted,
+        memberId: change.memberId,
+      );
     }
     if (!merged.needsPush) {
       await _update(txn, row, clean);
@@ -740,6 +777,44 @@ class Store {
   }
 
   // ---------------------------------------------------------------- helpers
+
+  Future<void> _insertConflict(
+    Transaction txn,
+    String groupId, {
+    required String type,
+    required String entryId,
+    required Json mine,
+    required Json theirs,
+    required bool theirsDeleted,
+    required String? memberId,
+  }) => txn.insert('conflicts', {
+    'id': _newId(),
+    'group_id': groupId,
+    'type': type,
+    'entry_id': entryId,
+    'mine': encodeJson(mine),
+    'theirs': encodeJson(theirs),
+    'theirs_deleted': theirsDeleted ? 1 : 0,
+    'member_id': memberId,
+    'at': _timestamp(),
+  });
+
+  Future<String?> _lastAuthor(
+    Transaction txn,
+    String groupId,
+    String type,
+    String entryId,
+  ) async {
+    final rows = await txn.query(
+      'history',
+      columns: ['member_id'],
+      where: 'group_id = ? AND type = ? AND entry_id = ?',
+      whereArgs: [groupId, type, entryId],
+      orderBy: 'at DESC, seq DESC, rowid DESC',
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.single['member_id'] as String?;
+  }
 
   Future<Map<String, Object?>?> _row(
     DatabaseExecutor e,
