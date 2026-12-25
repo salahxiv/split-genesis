@@ -101,6 +101,14 @@ class SyncUnavailable implements Exception {
   String toString() => message;
 }
 
+/// The session of this device is gone, and with it the access to its groups. A
+/// recovery code or a new invitation brings it back.
+class SyncSignedOut extends SyncUnavailable {
+  const SyncSignedOut() : super(code);
+
+  static const code = 'signed_out';
+}
+
 abstract interface class SyncServer {
   /// Makes the group known to the server. Repeating the call is harmless.
   Future<void> createGroup(String groupId, String? myMemberId);

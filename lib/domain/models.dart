@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math' show max;
 
 import '../core/money/exchange_rate.dart';
 import '../core/money/ledger.dart';
@@ -86,10 +85,14 @@ class GroupInfo {
 
   factory GroupInfo.fromJson(String id, Json json) => GroupInfo(
     id: id,
-    name: json['name'] as String? ?? '',
-    currency: json['currency'] as String? ?? 'EUR',
-    icon: json['icon'] as String? ?? 'other',
+    name: _string(json['name'], ''),
+    currency: _string(json['currency'], 'EUR'),
+    icon: _string(json['icon'], 'other'),
   );
+
+  /// Never throws: a group with an odd symbol has to open all the same.
+  static String _string(Object? value, String fallback) =>
+      value is String ? value : fallback;
 
   GroupInfo copyWith({String? name, String? currency, String? icon}) =>
       GroupInfo(
@@ -315,7 +318,7 @@ class Recurring {
     ),
     unit:
         RecurrenceUnit.values.asNameMap()[json['unit']] ?? RecurrenceUnit.month,
-    every: max(1, (json['every'] as num? ?? 1).toInt()),
+    every: (json['every'] as num? ?? 1).toInt().clamp(1, 1000),
     start: dayFromString(json['start'] as String),
     from: json['from'] == null ? null : dayFromString(json['from'] as String),
     paused: json['paused'] == true,
@@ -353,7 +356,12 @@ class Recurring {
   }
 }
 
-String encodeJson(Json json) => jsonEncode(json);
+/// Numbers that JSON cannot express (somebody sent `1e400`) become null. The
+/// entry is unreadable then, but the rest of the group is not held up.
+String encodeJson(Json json) => jsonEncode(
+  json,
+  toEncodable: (o) => o is double ? null : throw JsonUnsupportedObjectError(o),
+);
 
 Json decodeJson(String text) =>
     (jsonDecode(text) as Map).cast<String, Object?>();

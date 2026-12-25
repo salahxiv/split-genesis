@@ -135,13 +135,17 @@ class _Importer {
         for (final m in members[id] ?? const <_Row>[])
           m['id']! as String: Member(
             id: m['id']! as String,
-            name: _text(m['name'], '?'),
+            name: _text(m['name'], '?', 60),
           ),
       };
       // Someone may be named in an expense but missing in the member list.
       String person(Object? memberId, [Object? name]) {
         final key = memberId! as String;
-        people[key] ??= Member(id: key, name: _text(name, '?'), removed: true);
+        people[key] ??= Member(
+          id: key,
+          name: _text(name, '?', 60),
+          removed: true,
+        );
         return key;
       }
 
@@ -216,9 +220,9 @@ class _Importer {
             id,
             GroupInfo(
               id: id,
-              name: _text(g['name'], '?'),
+              name: _text(g['name'], '?', 100),
               currency: currency,
-              icon: _text(g['type'], 'other'),
+              icon: _text(g['type'], 'other', 40),
             ).toJson(),
             createdAt: createdAt,
           ),
@@ -288,17 +292,22 @@ class _Importer {
     }
 
     final values = shares.values.toList()..sort();
+    final title = _text(e['description'], '');
+    final note = [
+      for (final c in commentRows)
+        '${_text(c['member_name'], '?')}: ${_text(c['content'], '')}',
+    ].join('\n');
+    final shortTitle = _cut(title, 200);
+    final shortNote = _cut(note, 4000);
+    if (shortTitle != title || shortNote != note) review = true;
     final equal =
         (e['split_type'] ?? 'equal') == 'equal' &&
         values.last - values.first <= 1;
     return Expense(
       id: id,
-      title: _text(e['description'], ''),
-      category: _text(e['category'], 'general'),
-      note: [
-        for (final c in commentRows)
-          '${_text(c['member_name'], '?')}: ${_text(c['content'], '')}',
-      ].join('\n'),
+      title: shortTitle,
+      category: _text(e['category'], 'general', 40),
+      note: shortNote,
       date: _date(e['expense_date'] ?? e['created_at']),
       amount: amount,
       currency: currency,
@@ -332,10 +341,17 @@ class _Importer {
     );
   }
 
-  static String _text(Object? value, String fallback) {
+  static String _text(Object? value, String fallback, [int? limit]) {
     final text = value is String ? value.trim() : '';
-    return text.isEmpty ? fallback : text;
+    if (text.isEmpty) return fallback;
+    return limit == null ? text : _cut(text, limit);
   }
+
+  /// The server refuses longer texts, and with a person every expense of theirs.
+  static String _cut(String text, int limit) =>
+      text.runes.length <= limit
+          ? text
+          : '${String.fromCharCodes(text.runes.take(limit - 1))}…';
 
   static String _currency(Object? value) {
     final code = _text(value, 'USD').toUpperCase();

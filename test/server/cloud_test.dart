@@ -165,6 +165,39 @@ void main() => group('real server', () {
     expect((await anna.access(g)).single.isMe, isTrue);
   });
 
+  test('a lost session is reported, not replaced by a stranger', () async {
+    final code = await anna.createRecoveryCode();
+    var shared = true;
+    final client = newClient();
+    final phone = Cloud(client, hasSharedGroups: () async => shared);
+    await expectLater(phone.pull(g, 0), throwsA(isA<SyncSignedOut>()));
+    await expectLater(phone.createInvite(g), throwsA(isA<SyncSignedOut>()));
+    expect(phone.isSignedIn, isFalse, reason: 'no new user on the quiet');
+    expect(await phone.redeemRecoveryCode(code), CodeStatus.ok);
+    expect((await phone.pull(g, 0)).changes, isNotEmpty);
+
+    shared = false;
+    final fresh = Cloud(newClient(), hasSharedGroups: () async => shared);
+    expect(await fresh.myGroups(), isEmpty);
+  });
+
+  test('who invited whom, and removing them together', () async {
+    final ben = await join('ben');
+    final eve = Cloud(newClient());
+    await eve.redeemInvite((await ben.createInvite(g)).code!);
+    await eve.setMyMember(g, 'anna');
+    var access = await anna.access(g);
+    final benHere = access.firstWhere((a) => a.memberId == 'ben');
+    final eveHere = access.firstWhere((a) => a.invitedBy == benHere.person);
+    expect(eveHere.memberId, 'anna', reason: 'names can be chosen freely');
+    expect(access.firstWhere((a) => a.isMe).invitedBy, isNull);
+
+    await anna.removeAccess(g, benHere.id, withInvited: true);
+    access = await anna.access(g);
+    expect(access.single.isMe, isTrue);
+    await expectLater(eve.pull(g, 0), _denied);
+  });
+
   test('recovery code opens the groups on a new phone', () async {
     final code = await anna.createRecoveryCode();
     expect(code, hasLength(20));

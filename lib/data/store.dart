@@ -566,6 +566,18 @@ class Store {
     _notify(groupId);
   }
 
+  /// Whether there are groups on the server that this device has read.
+  Future<bool> hasSharedGroups() async {
+    final rows = await db.query(
+      'groups',
+      columns: ['id'],
+      where: 'sync_state = ? AND cursor > 0',
+      whereArgs: [GroupSyncState.on.name],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
   /// Operations to send now: first what is still unanswered, otherwise a new
   /// snapshot of changed entries. They are stored before they are returned.
   Future<List<PushOp>> takeOutbox(String groupId, {int limit = 100}) =>
@@ -639,7 +651,13 @@ class Store {
               'base_deleted': !unchangedSince && op.deleted ? 1 : 0,
             });
           case PushConflict(:final current):
-            await _applyRemote(txn, groupId, current);
+            if (current.version < (row['version'] as int)) {
+              // The server knows less than this device, for example after a
+              // backup was restored. Asking again would never end.
+              await _update(txn, row, {'rejected': 'server_behind'});
+            } else {
+              await _applyRemote(txn, groupId, current);
+            }
           case PushRejected(:final reason):
             if (unchangedSince) await _update(txn, row, {'rejected': reason});
         }
@@ -765,8 +783,8 @@ class Store {
         'at': at,
         if (change.memberId != null) 'member_id': change.memberId,
       },
-      where: 'change_id = ?',
-      whereArgs: [change.opId],
+      where: 'group_id = ? AND change_id = ?',
+      whereArgs: [groupId, change.opId],
     );
     if (known > 0) return;
     final previous = await txn.query(

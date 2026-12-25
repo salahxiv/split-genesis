@@ -106,7 +106,7 @@ class _Decimal {
   final BigInt unscaled;
   final int scale;
 
-  static final _pattern = RegExp(r'^\d{1,18}(\.\d{1,30})?$');
+  static final _pattern = RegExp(r'^\d{1,12}(\.\d{1,30})?$');
 
   static _Decimal? tryParse(String text) {
     if (!_pattern.hasMatch(text)) return null;

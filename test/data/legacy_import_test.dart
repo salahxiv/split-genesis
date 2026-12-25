@@ -211,6 +211,35 @@ void main() {
     expect(l.balances.values.fold<int>(0, (a, b) => a + b), 0);
   });
 
+  test('texts are short enough for the server, and marked if cut', () async {
+    final old = await createLegacyDatabase(oldPath, 15);
+    await addLegacyExpense(old, 15, 'long', 10, {'anna': 10});
+    await old.update('expenses', {
+      'description': '\u{1F355}' * 300,
+    }, where: "id = 'long'");
+    await old.update('members', {'name': 'x' * 80}, where: "id = 'anna'");
+    await old.update('groups', {'name': 'y' * 200});
+    await old.insert('expense_comments', {
+      'id': 'c1',
+      'expense_id': 'long',
+      'member_name': 'Ben',
+      'content': 'z' * 5000,
+      'created_at': '2026-02-02T21:00:00.000',
+    });
+    await old.close();
+    await import();
+    final e = await expense('long');
+    expect((e.title.runes.length, e.note.runes.length), (200, 4000));
+    expect(e.title, '${'\u{1F355}' * 199}…', reason: 'no half characters');
+    expect(e.needsReview, isTrue);
+    final names = [
+      for (final e in await store.entries('g1'))
+        if (e.type == EntryType.group || e.id == 'anna')
+          (e.payload['name']! as String).length,
+    ];
+    expect(names, unorderedEquals([100, 60]));
+  });
+
   test(
     'yen lose the two extra zeros, foreign money waits for a rate',
     () async {

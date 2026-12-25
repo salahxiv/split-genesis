@@ -41,40 +41,69 @@ class Access {
     required this.isOwner,
     required this.isMe,
     required this.joinedAt,
+    required this.person,
+    this.invitedBy,
     this.memberId,
   });
 
   final String id;
+
+  /// Who they say they are. Anybody can choose any name.
   final String? memberId;
   final bool isOwner;
   final bool isMe;
   final DateTime joinedAt;
+
+  /// The same for all devices of one person, as far as the server knows.
+  final String person;
+
+  /// The [person] whose invitation was used, null for who created the group.
+  final String? invitedBy;
 }
 
 /// The server side of shared groups. Nothing here is needed for a group that
 /// stays on the device: the anonymous user is created with the first call that
 /// needs one.
 class Cloud implements SyncServer {
-  Cloud(this._client, {this.timeout = const Duration(seconds: 20)});
+  Cloud(
+    this._client, {
+    this.timeout = const Duration(seconds: 20),
+    this.hasSharedGroups,
+  });
 
   final SupabaseClient _client;
   final Duration timeout;
+
+  /// Whether this device has groups that only its previous user can open. Then a
+  /// lost session is not replaced by a new user on the quiet: to the server
+  /// that would be a stranger, and every group would look like it was taken
+  /// away.
+  final Future<bool> Function()? hasSharedGroups;
   Future<void>? _signingIn;
 
   bool get isSignedIn => _client.auth.currentSession != null;
 
-  Future<void> _signIn() {
-    if (isSignedIn) return Future.value();
-    return _signingIn ??= _client.auth.signInAnonymously().whenComplete(
+  Future<void> _signIn({required bool withCode}) async {
+    if (isSignedIn) return;
+    if (!withCode && await (hasSharedGroups?.call() ?? Future.value(false))) {
+      throw const SyncSignedOut();
+    }
+    if (isSignedIn) return;
+    await (_signingIn ??= _client.auth.signInAnonymously().whenComplete(
       () => _signingIn = null,
-    );
+    ));
   }
 
   /// Calls a server function and turns every failure into one of the two
-  /// exceptions the app knows.
-  Future<dynamic> _call(String name, [Map<String, Object?>? params]) async {
+  /// exceptions the app knows. [withCode]: the person entered a code, which
+  /// gives access whoever this device was before.
+  Future<dynamic> _call(
+    String name, [
+    Map<String, Object?>? params,
+    bool withCode = false,
+  ]) async {
     try {
-      return await _signIn()
+      return await _signIn(withCode: withCode)
           .then((_) => _client.rpc<dynamic>(name, params: params))
           .timeout(timeout);
     } on PostgrestException catch (e) {
@@ -83,7 +112,7 @@ class Cloud implements SyncServer {
       // must not make the app believe that it was removed from the group.
       if (e.message == 'sg_denied') throw const SyncAccessDenied();
       throw SyncUnavailable(e.message);
-    } on SyncAccessDenied {
+    } on SyncUnavailable {
       rethrow;
     } catch (e) {
       throw SyncUnavailable('$e');
@@ -244,7 +273,7 @@ class Cloud implements SyncServer {
   );
 
   Future<InvitePreview> previewInvite(String code) async {
-    final r = await _call('sg_preview_invite', {'p_code': code});
+    final r = await _call('sg_preview_invite', {'p_code': code}, true);
     return _read(() {
       final json = r as Json;
       return InvitePreview(
@@ -257,7 +286,7 @@ class Cloud implements SyncServer {
 
   /// Joins the group and returns its id, or null with the reason.
   Future<(CodeStatus, String?)> redeemInvite(String code) async {
-    final r = await _call('sg_redeem_invite', {'p_code': code});
+    final r = await _call('sg_redeem_invite', {'p_code': code}, true);
     return _read(() => (_status(r as Json), r['group_id'] as String?));
   }
 
@@ -301,15 +330,24 @@ class Cloud implements SyncServer {
             isOwner: r['role'] == 'owner',
             isMe: r['is_me'] as bool,
             joinedAt: DateTime.parse(r['joined_at'] as String),
+            person: r['person'] as String,
+            invitedBy: r['invited_by'] as String?,
           ),
       ],
     );
   }
 
-  Future<void> removeAccess(String groupId, String accessId) => _call(
-    'sg_remove_access',
-    {'p_group_id': groupId, 'p_access_id': accessId},
-  );
+  /// Ends the access of a person on all their devices and all invitations.
+  /// [withInvited]: also of everybody who came by an invitation of theirs.
+  Future<void> removeAccess(
+    String groupId,
+    String accessId, {
+    bool withInvited = false,
+  }) => _call('sg_remove_access', {
+    'p_group_id': groupId,
+    'p_access_id': accessId,
+    'p_with_invited': withInvited,
+  });
 
   Future<void> leaveGroup(String groupId) =>
       _call('sg_leave_group', {'p_group_id': groupId});
@@ -323,7 +361,7 @@ class Cloud implements SyncServer {
       await _call('sg_create_recovery_code') as String;
 
   Future<CodeStatus> redeemRecoveryCode(String code) async {
-    final r = await _call('sg_redeem_recovery_code', {'p_code': code});
+    final r = await _call('sg_redeem_recovery_code', {'p_code': code}, true);
     return _read(() => _status(r as Json));
   }
 

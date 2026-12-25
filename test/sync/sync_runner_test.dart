@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:split_genesis/data/store.dart';
+import 'package:split_genesis/domain/group_data.dart';
 import 'package:split_genesis/domain/models.dart';
 import 'package:split_genesis/sync/sync_runner.dart';
+import 'package:split_genesis/sync/sync_server.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:uuid/uuid.dart';
 
@@ -135,5 +138,103 @@ void main() {
     news.add(g);
     await _pause();
     expect(await anna.titles(), ['Taxi']);
+  });
+
+  RemoteChange foreign(
+    int seq,
+    EntryType type,
+    String id,
+    Json payload, {
+    String? opId,
+  }) => RemoteChange(
+    seq: seq,
+    opId: opId ?? const Uuid().v4(),
+    type: type.name,
+    id: id,
+    version: 1,
+    payload: payload,
+    deleted: false,
+    at: DateTime.utc(2026, 12, 24),
+    memberId: 'eve',
+  );
+
+  test('a number no phone can store does not hold up the group', () async {
+    await anna.store.setSyncState(g, GroupSyncState.on);
+    await anna.sync();
+    final log = await server.log(g);
+    final last = log.length;
+    // What `1e400` becomes when the answer of the server is read.
+    final odd = jsonDecode('{"a": [1e400]}') as Json;
+    log
+      ..add(
+        foreign(last + 1, EntryType.expense, 'odd', {
+          ...dinner(id: 'odd').toJson(),
+          'new': odd,
+        }),
+      )
+      ..add(
+        foreign(last + 2, EntryType.expense, 'broken', {
+          ...dinner(id: 'broken').toJson(),
+          'amount': double.infinity,
+        }),
+      )
+      ..add(
+        foreign(
+          last + 3,
+          EntryType.expense,
+          'next',
+          dinner(id: 'next').toJson(),
+        ),
+      );
+    await anna.sync();
+    final row = (await anna.store.group(g))!;
+    expect((row.cursor, row.syncError), (log.length, null));
+    final data = GroupData.build(row, await anna.store.entries(g), const []);
+    expect({for (final i in data.timeline) i.id}, {'odd', 'next'});
+    expect(data.unreadable, 1);
+  });
+
+  test('a server that went back in time ends in a mark, not a loop', () async {
+    await anna.store.setSyncState(g, GroupSyncState.on);
+    await anna.save(dinner());
+    await anna.sync();
+    final backup = (await server.log(g)).length;
+    await anna.save(dinner(amount: 4000));
+    await anna.sync();
+    server.restoreBackup(g, backup);
+    await anna.save(dinner(amount: 5000));
+    final before = anna.net.pushCalls;
+    await anna.sync().timeout(const Duration(seconds: 5));
+    expect(anna.net.pushCalls - before, lessThan(3));
+    final entry = (await anna.store.entry(g, EntryType.expense, 'e1'))!;
+    expect(entry.rejected, 'server_behind');
+    expect(entry.payload['amount'], 5000, reason: 'nothing is lost here');
+  });
+
+  test('the same change number in another group is another change', () async {
+    await anna.store.setSyncState(g, GroupSyncState.on);
+    await anna.save(dinner());
+    await anna.sync();
+    final mine = (await server.log(g)).last;
+    final other = const Uuid().v4();
+    await (await server.connect('eve')).createGroup(other, null);
+    (await server.log(other)).add(
+      foreign(
+        1,
+        EntryType.expense,
+        'x',
+        dinner(id: 'x').toJson(),
+        opId: mine.opId,
+      ),
+    );
+    await server.addAccess(other, 'anna');
+    await anna.store.addJoinedGroup(other);
+    await anna.engine.sync(other);
+    expect((await anna.store.group(other))!.cursor, 1);
+    final own = (await anna.store.history(
+      g,
+    )).firstWhere((h) => h.id == mine.opId);
+    expect((own.memberId, own.entryId), ('anna', 'e1'));
+    expect((await anna.store.history(other)).single.memberId, 'eve');
   });
 }

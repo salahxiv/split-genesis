@@ -83,7 +83,7 @@ class LocalDb {
     // Every change, own and foreign. Feeds the activity list and "restore".
     '''
     CREATE TABLE history (
-      change_id TEXT PRIMARY KEY,
+      change_id TEXT NOT NULL,
       group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
       type TEXT NOT NULL,
       entry_id TEXT NOT NULL,
@@ -91,7 +91,8 @@ class LocalDb {
       payload TEXT NOT NULL,
       member_id TEXT,
       at TEXT NOT NULL,
-      seq INTEGER
+      seq INTEGER,
+      PRIMARY KEY (group_id, change_id)
     )
     ''',
     'CREATE INDEX history_group ON history(group_id, at)',

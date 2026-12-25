@@ -201,7 +201,7 @@ void main() {
     // The answer for dollars arrives after yen were chosen.
     d.rate = rate('USD', '0.8');
     expect(d.rate, isNull);
-    d.rate = rate('JPY', '999999999999999999');
+    d.rate = rate('JPY', '999999999999');
     expect(d.canSave, isFalse, reason: 'mistyped');
     d.rate = null;
     expect(d.canSave, isTrue, reason: 'the rate can follow later');

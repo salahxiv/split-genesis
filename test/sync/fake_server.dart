@@ -30,6 +30,15 @@ class FakeServer implements TestServer {
 
   @override
   Future<List<RemoteChange>> log(String groupId) async => _groups[groupId]!.log;
+
+  /// The server lost everything after change number [seq].
+  void restoreBackup(String groupId, int seq) {
+    final g = _groups[groupId]!;
+    g.log.removeWhere((c) => c.seq > seq);
+    g.current
+      ..clear()
+      ..addAll({for (final c in g.log) '${c.type}/${c.id}': c});
+  }
 }
 
 class _Group {

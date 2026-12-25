@@ -152,7 +152,16 @@ from (values
   ('expense', null, t.expense(1000000000000, '{"ma":1000000000000}'), false, 'invalid_amount'),
   ('expense', null, t.expense(1000, '{"ma":1000}', '{"amount":"1000"}'), false, 'invalid_amount'),
   ('expense', null, t.expense(1000, '{"ma":1000}', '{"currency":"euro"}'), false, 'invalid_amount'),
-  ('expense', null, t.expense(1000, '{"ma":1000}', '{"rate":{"value":"-1"}}'), false, 'invalid_amount'),
+  ('expense', null, t.expense(1000, '{"ma":1000}', '{"currency":"USD","rate":{"from":"USD","to":"EUR","value":"-1"}}'), false, 'invalid_rate'),
+  ('expense', null, t.expense(1000, '{"ma":1000}', '{"currency":"USD","rate":{"from":"USD","to":"EUR","value":"9999999999999"}}'), false, 'invalid_rate'),
+  ('expense', null, t.expense(1000, '{"ma":1000}', '{"currency":"USD","rate":{"from":"GBP","to":"EUR","value":"1.2"}}'), false, 'invalid_rate'),
+  ('expense', null, t.expense(1000, '{"ma":1000}', '{"currency":"USD","rate":{"from":"USD","to":"JPY","value":"1.2"}}'), false, 'invalid_rate'),
+  ('expense', null, t.expense(1000, '{"ma":1000}', '{"currency":"USD","rate":{"value":"1.2"}}'), false, 'invalid_rate'),
+  ('expense', null, t.expense(1000, '{"ma":1000}', '{"new_field":1e400}'), false, 'invalid_number'),
+  ('expense', null, t.expense(1000, '{"ma":1000}', '{"new_field":[{"deep":[-1e16]}]}'), false, 'invalid_number'),
+  ('member', null, '{"name":"x","score":1e400}', false, 'invalid_number'),
+  ('member', null, ('{"name":"x","deep":' || repeat('[', 5000) || repeat(']', 5000) || '}')::jsonb, false, 'too_deep'),
+  ('recurring', null, '{"unit":"week","every":999999999999,"start":"2026-12-24"}', false, 'invalid_schedule'),
   ('expense', null, t.expense(1000, '{"ma":1000}', '{"date":"soon"}'), false, 'invalid_date'),
   ('expense', null, t.expense(1000, '{"ma":1000}', jsonb_build_object('title', repeat('x', 201))), false, 'invalid_title'),
   ('expense', null, t.expense(1000, '{"ma":1000}', jsonb_build_object('x', repeat('x', 40000))), false, 'too_large'),
@@ -166,8 +175,23 @@ from (values
   ('group', '22222222-2222-2222-2222-222222222222', '{"name":"x","currency":"EUR"}', false, 'invalid_id'),
   ('anything', null, '{}', false, 'invalid_type')
 ) v (typ, eid, body, del, expected);
+select t.ok(t.push('a', :g1, t.op('group', :g1, 1, '{"name":"Trip","currency":"EUR","icon":5}')) -> 0 ->> 'reason' = 'invalid_icon', 'rejected: a symbol that is no text');
+select t.ok(t.push('a', :g1, t.op('expense', 'usd', 0, t.expense(1000, '{"ma":1000}', '{"currency":"USD","rate":{"from":"USD","to":"EUR","value":"0.85"},"new_field":{"a":[1.5,null]}}'))) -> 0 ->> 'status' = 'accepted', 'a fitting rate and unknown fields are fine');
 select t.ok(t.push('a', :g1, t.op('member', 'mb', 1, '{"name":"Ben"}', true)) -> 0 ->> 'reason' = 'not_deletable', 'members cannot be deleted');
 select t.ok(t.push('a', :g1, t.op('group', :g1, 1, '{"name":"Trip","currency":"USD"}')) -> 0 ->> 'reason' = 'currency_locked', 'currency is fixed once there are expenses');
+-- Without entries the currency may change. An entry with a rate into the old one
+-- cannot come back then.
+select t.run('c', format('select public.sg_create_group(%L, null)', '33333333-3333-3333-3333-333333333333'));
+select t.push('c', '33333333-3333-3333-3333-333333333333',
+  t.op('group', '33333333-3333-3333-3333-333333333333', 0, '{"name":"x","currency":"EUR"}'),
+  t.op('member', 'ma', 0, '{"name":"Anna"}'),
+  t.op('expense', 'gbp', 0, t.expense(100, '{"ma":100}', '{"currency":"GBP","rate":{"from":"GBP","to":"EUR","value":"1.17"}}')),
+  t.op('expense', 'gbp', 1, t.expense(100, '{"ma":100}', '{"currency":"GBP","rate":{"from":"GBP","to":"EUR","value":"1.17"}}'), true));
+select t.ok(t.push('c', '33333333-3333-3333-3333-333333333333',
+  t.op('group', '33333333-3333-3333-3333-333333333333', 1, '{"name":"x","currency":"JPY"}')) -> 0 ->> 'status' = 'accepted', 'the currency of an empty group can change');
+select t.ok(t.push('c', '33333333-3333-3333-3333-333333333333',
+  t.op('expense', 'gbp', 2, t.expense(100, '{"ma":100}', '{"currency":"GBP","rate":{"from":"GBP","to":"EUR","value":"1.17"}}'))) -> 0 ->> 'reason' = 'invalid_rate', 'an entry with a rate into the old currency stays out');
+select t.run('c', format('select public.sg_delete_group(%L)', '33333333-3333-3333-3333-333333333333'));
 select t.ok(t.push('a', :g1, t.op('expense', 'ghost', 3, t.expense(100, '{"ma":100}'))) -> 0 ->> 'reason' = 'unknown_entry', 'cannot update what never existed');
 
 -- ---------------------------------------------------- versions and repeats
@@ -238,6 +262,52 @@ select t.denied(u, format('select public.sg_pull(%L, 0)', :g1), 'removing a pers
 select t.ok(t.run('a', format('select count(*) from public.sg_list_access(%L)', :g1)) = '2', 'both devices of the owner are still there');
 delete from sg_attempts;
 
+-- What somebody calls themselves decides nothing. M joins, adds a second device
+-- and a second user with an own invitation, and calls one of them Ben. The real
+-- Ben is C.
+insert into auth.users (id) values
+  ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000002'),
+  ('00000000-0000-0000-0000-000000000003'), ('00000000-0000-0000-0000-000000000004');
+select t.push('a', :g1, t.op('member', 'mm', 0, '{"name":"M","removed":false}'));
+create function t.join(p_user text, p_inviter text, p_member text) returns void language plpgsql as $$
+declare g uuid := '11111111-1111-1111-1111-111111111111';
+begin
+  perform t.run(p_user, format('select public.sg_redeem_invite(%L)',
+    t.run(p_inviter, format('select public.sg_create_invite(%L)', g))::jsonb ->> 'code'));
+  if p_member is not null then
+    perform t.run(p_user, format('select public.sg_set_my_member(%L, %L)', g, p_member));
+  end if;
+end
+$$;
+select t.join('c', 'a', 'mb');
+select t.join('1', 'a', 'mm');
+select t.run('2', format('select public.sg_redeem_recovery_code(%L)', t.run('1', 'select public.sg_create_recovery_code()')));
+select t.run('2', format('select public.sg_set_my_member(%L, ''mb'')', :g1));
+select t.join('3', '1', null);
+select t.join('4', '3', 'mb');
+create function t.reads(p_user text) returns boolean language plpgsql as $$
+begin
+  perform t.run(p_user, 'select public.sg_pull(''11111111-1111-1111-1111-111111111111'', 0)');
+  return true;
+exception when others then
+  if sqlerrm not like '%sg_denied%' then raise; end if;
+  return false;
+end
+$$;
+select t.ok((select bool_and(t.reads(u)) from unnest(array['c', '1', '2', '3', '4']) u), 'everybody reads');
+select t.ok(t.run('a', format('select count(*) from public.sg_list_access(%1$L) x join public.sg_list_access(%1$L) y on x.invited_by = y.person where x.person <> y.person', :g1))::int >= 4, 'the list shows by whose invitation somebody came');
+savepoint before_removal;
+select t.run('a', format('select public.sg_remove_access(%L, %L)', :g1, (select id from sg_memberships where user_id::text like '%01' and group_id = :g1)));
+select t.ok(not t.reads('1') and not t.reads('2'), 'a second device goes too, whatever name it chose');
+select t.ok(t.reads('c'), 'the person whose name was taken stays');
+select t.ok(t.reads('3'), 'invited people stay unless the owner says otherwise');
+rollback to before_removal;
+select t.run('a', format('select public.sg_remove_access(%L, %L, true)', :g1, (select id from sg_memberships where user_id::text like '%01' and group_id = :g1)));
+select t.ok(not exists (select 1 from unnest(array['1', '2', '3', '4']) u where t.reads(u)), 'with the invited ones the whole chain goes');
+select t.ok(t.reads('a') and t.reads('b') and t.reads('c'), 'nobody else is affected');
+select t.run('a', format('select public.sg_remove_access(%L, %L, true)', :g1, (select id from sg_memberships where user_id::text like '%0c' and group_id = :g1)));
+delete from sg_attempts;
+
 -- ------------------------------------------------------------- guessing
 do $$
 begin
@@ -247,6 +317,17 @@ $$;
 select t.ok(t.run('c', format('select public.sg_redeem_invite(%L)', t.code()))::jsonb ->> 'status' = 'throttled', 'guessing is slowed down');
 
 -- ------------------------------------------------------ leaving, deleting
+savepoint before_deleting;
+select t.join('1', 'a', null);
+delete from auth.users where id::text like '%0a' or id::text like '%0b';
+select t.ok((select string_agg(role, ',') from sg_memberships where group_id = :g1) = 'owner', 'a group whose owner was deleted by hand gets a new one');
+delete from auth.users where id::text like '%01';
+select t.ok(not exists (select 1 from sg_groups where id = :g1), 'and goes with the last person');
+rollback to before_deleting;
+savepoint full_group;
+update sg_groups set bytes = 20000000 where id = :g1;
+select t.ok(t.push('a', :g1, t.op('member', 'more', 0, '{"name":"More"}')) -> 0 ->> 'reason' = 'group_full', 'a group has a largest size');
+rollback to full_group;
 select t.run('a', format('select public.sg_leave_group(%L)', :g1));
 select t.denied('a', format('select public.sg_pull(%L, 0)', :g1), 'after leaving');
 select t.ok((select count(*) from sg_groups where id = :g1) = 1, 'the group stays for the others');

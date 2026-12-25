@@ -83,16 +83,19 @@ class RecurringService {
     for (final e in entries) {
       if (e.type != EntryType.recurring || e.deleted) continue;
       final Recurring r;
+      final List<DateTime> due;
       try {
         r = Recurring.fromJson(e.id, e.payload, currency);
+        due = [
+          ...r
+              .dueUntil(today)
+              .where((day) => !known.contains(expenseId(r.id, day)))
+              .take(_atOnce),
+        ];
       } catch (_) {
         continue; // Written by an app version this one does not know.
       }
       if (r.paused) continue;
-      final due = r
-          .dueUntil(today)
-          .where((day) => !known.contains(expenseId(r.id, day)))
-          .take(_atOnce);
       for (final day in due) {
         final id = expenseId(r.id, day);
         final from = r.template.currency;

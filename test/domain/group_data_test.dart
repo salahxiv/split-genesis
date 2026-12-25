@@ -99,6 +99,17 @@ void main() {
     expect(g.timeline.single.id, 'ok');
   });
 
+  test('a group with an odd symbol opens all the same', () {
+    final g = _build([
+      _entry(EntryType.group, 'g', {
+        'name': 'Rome',
+        'currency': 'USD',
+        'icon': 5,
+      }),
+    ]);
+    expect((g.info.name, g.info.currency), ('Rome', 'USD'));
+  });
+
   test('shows what has not arrived yet', () {
     final entries = [
       _entry(EntryType.expense, 'a', _expense(1, day)),

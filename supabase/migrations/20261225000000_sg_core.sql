@@ -15,6 +15,8 @@ create table public.sg_groups (
   -- Number of the last change. Counted under a row lock, so there are no gaps
   -- a client could miss.
   seq bigint not null default 0,
+  -- Size of all changes together.
+  bytes bigint not null default 0,
   created_by uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now()
 );
@@ -23,8 +25,13 @@ create table public.sg_memberships (
   id uuid not null unique default gen_random_uuid(),
   group_id uuid not null references public.sg_groups (id) on delete cascade,
   user_id uuid not null references auth.users (id) on delete cascade,
-  -- Which person of the group this user is. Null until chosen.
+  -- Which person of the group this user is. Null until chosen. Everybody picks
+  -- this for themselves, so it is good for names but never for rights.
   member_id text,
+  -- The same for all devices that were added with one recovery code.
+  person uuid not null default gen_random_uuid(),
+  -- The person whose invitation was used, null for whoever created the group.
+  invited_by uuid,
   role text not null default 'member' check (role in ('owner', 'member')),
   joined_at timestamptz not null default now(),
   primary key (group_id, user_id)
@@ -69,6 +76,7 @@ create table public.sg_invites (
   -- Only the hash is stored. A leaked database does not leak invitations.
   token_hash bytea not null unique,
   created_by uuid references auth.users (id) on delete set null,
+  person uuid not null,
   created_at timestamptz not null default now(),
   expires_at timestamptz not null,
   max_uses integer not null,
@@ -251,10 +259,22 @@ language sql immutable set search_path = ''
 as $$
   select sg_private.is_amount(p -> 'amount', 1)
     and coalesce(p ->> 'currency' ~ '^[A-Z]{3}$', false)
-    and (
-      coalesce(jsonb_typeof(p -> 'rate'), 'null') = 'null'
-      or coalesce(p -> 'rate' ->> 'value' ~ '^\d{1,18}(\.\d{1,30})?$', false)
-    )
+$$;
+
+-- No rate at all, or one from the currency of the entry into the one of the
+-- group. A rate for other currencies would silently falsify every balance.
+create function sg_private.is_rate(p_group_id uuid, p jsonb) returns boolean
+language sql stable set search_path = ''
+as $$
+  select coalesce(jsonb_typeof(p -> 'rate'), 'null') = 'null' or coalesce(
+    p -> 'rate' ->> 'value' ~ '^\d{1,12}(\.\d{1,30})?$'
+      and p -> 'rate' ->> 'from' = p ->> 'currency'
+      and p -> 'rate' ->> 'to' = (
+        select g.payload ->> 'currency' from public.sg_entries g
+        where g.group_id = p_group_id and g.type = 'group'
+      ),
+    false
+  )
 $$;
 
 -- Returns why a document is not acceptable, or null if it is fine. Fields the
@@ -270,11 +290,21 @@ begin
   end if;
   if jsonb_typeof(p) is distinct from 'object' then return 'invalid_payload'; end if;
   if octet_length(p::text) > 30000 then return 'too_large'; end if;
+  -- Also in fields the server does not know: a number that a phone cannot hold
+  -- would stop every device of the group from reading further.
+  if jsonb_path_exists(p, 'strict $.** ? (@.type() == "number"
+    && (@ > 1000000000000000 || @ < -1000000000000000))') then
+    return 'invalid_number';
+  end if;
+  if jsonb_path_exists(p, 'strict $.**{10}') then return 'too_deep'; end if;
 
   if p_type = 'group' then
     if p_id <> p_group_id::text then return 'invalid_id'; end if;
     if p_deleted then return 'not_deletable'; end if;
     if not sg_private.is_text(p -> 'name', 1, 100) then return 'invalid_name'; end if;
+    if p ? 'icon' and not sg_private.is_text(p -> 'icon', 0, 40) then
+      return 'invalid_icon';
+    end if;
     if not coalesce(p ->> 'currency' ~ '^[A-Z]{3}$', false) then
       return 'invalid_currency';
     end if;
@@ -304,12 +334,14 @@ begin
   if p_type = 'recurring' then
     if not coalesce(p ->> 'unit' in ('week', 'month', 'year'), false)
       or not sg_private.is_amount(p -> 'every', 1)
+      or (p ->> 'every')::numeric > 1000
       or not coalesce(p ->> 'start' ~ '^\d{4}-\d\d-\d\d$', false)
     then return 'invalid_schedule'; end if;
     return sg_private.problem(p_group_id, 'expense', p_id, p -> 'template', false);
   end if;
 
   if not sg_private.is_money(p) then return 'invalid_amount'; end if;
+  if not sg_private.is_rate(p_group_id, p) then return 'invalid_rate'; end if;
   if not coalesce(p ->> 'date' ~ '^\d{4}-\d\d-\d\d$', false) then
     return 'invalid_date';
   end if;
@@ -354,7 +386,7 @@ as $$
 declare
   v_uid uuid := sg_private.uid();
 begin
-  if (select count(*) from public.sg_memberships where user_id = v_uid) >= 500 then
+  if (select count(*) from public.sg_memberships where user_id = v_uid) >= 100 then
     raise exception 'sg_too_many_groups' using errcode = '54000';
   end if;
   insert into public.sg_groups (id, created_by) values (p_group_id, v_uid)
@@ -378,6 +410,7 @@ as $$
 declare
   v_me public.sg_memberships := sg_private.enter(p_group_id);
   v_seq bigint;
+  v_bytes bigint;
   v_op jsonb;
   v_op_id uuid;
   v_type text;
@@ -392,7 +425,8 @@ begin
     or jsonb_array_length(p_ops) > 200 then
     raise exception 'sg_invalid_request' using errcode = '22023';
   end if;
-  select seq into v_seq from public.sg_groups where id = p_group_id;
+  select seq, bytes into v_seq, v_bytes
+    from public.sg_groups where id = p_group_id;
 
   for v_op in select value from jsonb_array_elements(p_ops) loop
     v_op_id := (v_op ->> 'op_id')::uuid;
@@ -428,7 +462,10 @@ begin
 
     v_problem := sg_private.problem(
       p_group_id, v_type, v_id, v_op -> 'payload', v_deleted);
-    if v_problem is null and v_seq >= 100000 then v_problem := 'group_full'; end if;
+    -- 20 MB are roughly 30,000 changes.
+    if v_problem is null and (v_seq >= 100000 or v_bytes >= 20000000) then
+      v_problem := 'group_full';
+    end if;
     if v_problem is not null then
       v_results := v_results || jsonb_build_object(
         'op_id', v_op_id, 'status', 'rejected', 'reason', v_problem);
@@ -436,6 +473,7 @@ begin
     end if;
 
     v_seq := v_seq + 1;
+    v_bytes := v_bytes + octet_length((v_op -> 'payload')::text);
     v_version := v_version + 1;
     insert into public.sg_changes (
       group_id, seq, op_id, type, entry_id, version, deleted, payload, user_id,
@@ -453,7 +491,8 @@ begin
       'op_id', v_op_id, 'status', 'accepted', 'version', v_version);
   end loop;
 
-  update public.sg_groups set seq = v_seq where id = p_group_id and seq <> v_seq;
+  update public.sg_groups set seq = v_seq, bytes = v_bytes
+    where id = p_group_id and seq <> v_seq;
   return v_results;
 end
 $$;
@@ -503,8 +542,9 @@ create function public.sg_set_my_member(p_group_id uuid, p_member_id text)
 returns void
 language plpgsql security definer set search_path = ''
 as $$
+declare
+  v_me public.sg_memberships := sg_private.enter(p_group_id);
 begin
-  perform sg_private.enter(p_group_id);
   if not exists (
     select 1 from public.sg_entries
     where group_id = p_group_id and type = 'member' and id = p_member_id
@@ -512,15 +552,16 @@ begin
     raise exception 'sg_unknown_member' using errcode = '22023';
   end if;
   update public.sg_memberships set member_id = p_member_id
-    where group_id = p_group_id and user_id = sg_private.uid();
+    where group_id = p_group_id and person = v_me.person;
 end
 $$;
 
--- Who has access. The id is only good for sg_remove_access; user ids stay
--- private.
+-- Who has access and by whose invitation. The ids are only good for this group;
+-- user ids stay private.
 create function public.sg_list_access(p_group_id uuid)
 returns table (
-  id uuid, member_id text, role text, joined_at timestamptz, is_me boolean
+  id uuid, member_id text, role text, joined_at timestamptz, is_me boolean,
+  person uuid, invited_by uuid
 )
 language plpgsql stable security definer set search_path = ''
 as $$
@@ -529,34 +570,46 @@ begin
     raise exception 'sg_denied' using errcode = '42501';
   end if;
   return query
-    select m.id, m.member_id, m.role, m.joined_at, m.user_id = sg_private.uid()
+    select m.id, m.member_id, m.role, m.joined_at,
+      m.user_id = sg_private.uid(), m.person, m.invited_by
     from public.sg_memberships m where m.group_id = p_group_id
     order by m.joined_at;
 end
 $$;
 
--- Takes access away at once. Open invitations end too, otherwise the person
--- could come straight back.
-create function public.sg_remove_access(p_group_id uuid, p_access_id uuid)
-returns void
+-- Takes access away at once, from all devices of the person. Open invitations
+-- end too, otherwise the person could come straight back. With p_with_invited
+-- everybody goes who came by an invitation of this person, directly or not.
+create function public.sg_remove_access(
+  p_group_id uuid, p_access_id uuid, p_with_invited boolean default false
+) returns void
 language plpgsql security definer set search_path = ''
 as $$
 declare
   v_me public.sg_memberships := sg_private.enter(p_group_id);
-  v_member_id text;
+  v_person uuid;
 begin
   if v_me.role <> 'owner' or v_me.id = p_access_id then
     raise exception 'sg_denied' using errcode = '42501';
   end if;
-  select member_id into v_member_id from public.sg_memberships
+  select person into v_person from public.sg_memberships
     where group_id = p_group_id and id = p_access_id;
-  -- A person can have several devices, and all of them have to go. For
-  -- themselves the owner picks single devices, such as a lost phone.
-  delete from public.sg_memberships
-    where group_id = p_group_id and id <> v_me.id and (
-      id = p_access_id
-      or (member_id = v_member_id and member_id is distinct from v_me.member_id)
-    );
+  if v_person = v_me.person then
+    -- For themselves the owner picks single devices, such as a lost phone.
+    delete from public.sg_memberships
+      where group_id = p_group_id and id = p_access_id;
+  else
+    with recursive gone (person) as (
+      select v_person
+      union
+      select m.person from public.sg_memberships m
+        join gone g on m.invited_by = g.person
+        where p_with_invited and m.group_id = p_group_id
+          and m.person <> v_me.person
+    )
+    delete from public.sg_memberships m
+      using gone g where m.group_id = p_group_id and m.person = g.person;
+  end if;
   update public.sg_invites set revoked_at = now()
     where group_id = p_group_id and revoked_at is null;
 end
@@ -569,21 +622,34 @@ declare
   v_me public.sg_memberships := sg_private.enter(p_group_id);
 begin
   delete from public.sg_memberships where id = v_me.id;
-  if not exists (
-    select 1 from public.sg_memberships where group_id = p_group_id
-  ) then
-    delete from public.sg_groups where id = p_group_id;
-  elsif v_me.role = 'owner' and not exists (
-    select 1 from public.sg_memberships
-    where group_id = p_group_id and role = 'owner'
-  ) then
-    update public.sg_memberships set role = 'owner' where id = (
-      select id from public.sg_memberships where group_id = p_group_id
-      order by joined_at, id limit 1
-    );
-  end if;
 end
 $$;
+
+-- Whatever the reason access ends, also when a user is deleted by hand: a group
+-- without anybody goes, and a group without an owner gets one.
+create function sg_private.access_ended() returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  perform 1 from public.sg_groups where id = old.group_id for update;
+  if not exists (
+    select 1 from public.sg_memberships where group_id = old.group_id
+  ) then
+    delete from public.sg_groups where id = old.group_id;
+  elsif not exists (
+    select 1 from public.sg_memberships
+    where group_id = old.group_id and role = 'owner'
+  ) then
+    update public.sg_memberships set role = 'owner' where id = (
+      select id from public.sg_memberships where group_id = old.group_id
+      order by person = old.person desc, joined_at, id limit 1
+    );
+  end if;
+  return null;
+end
+$$;
+create trigger sg_access_ended after delete on public.sg_memberships
+  for each row execute function sg_private.access_ended();
 
 create function public.sg_delete_group(p_group_id uuid) returns void
 language plpgsql security definer set search_path = ''
@@ -604,10 +670,10 @@ create function public.sg_create_invite(
 language plpgsql security definer set search_path = ''
 as $$
 declare
+  v_me public.sg_memberships := sg_private.enter(p_group_id);
   v_code text := sg_private.random_code(12);
   v_invite public.sg_invites;
 begin
-  perform sg_private.enter(p_group_id);
   if (
     select count(*) from public.sg_invites
     where group_id = p_group_id and revoked_at is null and expires_at > now()
@@ -615,9 +681,9 @@ begin
     raise exception 'sg_too_many_invites' using errcode = '54000';
   end if;
   insert into public.sg_invites (
-    group_id, token_hash, created_by, expires_at, max_uses
+    group_id, token_hash, created_by, person, expires_at, max_uses
   ) values (
-    p_group_id, sg_private.code_hash(v_code), sg_private.uid(),
+    p_group_id, sg_private.code_hash(v_code), v_me.user_id, v_me.person,
     now() + make_interval(days => least(greatest(p_days, 1), 30)),
     least(greatest(p_max_uses, 1), 100)
   ) returning * into v_invite;
@@ -729,8 +795,8 @@ begin
   ) >= 200 then
     return jsonb_build_object('status', 'full');
   end if;
-  insert into public.sg_memberships (group_id, user_id)
-    values (v_invite.group_id, v_uid);
+  insert into public.sg_memberships (group_id, user_id, invited_by)
+    values (v_invite.group_id, v_uid, v_invite.person);
   update public.sg_invites set uses = uses + 1 where id = v_invite.id;
   return jsonb_build_object('status', 'ok', 'group_id', v_invite.group_id);
 end
@@ -774,8 +840,10 @@ begin
   select user_id into v_owner from public.sg_recovery_codes
     where code_hash = sg_private.code_hash(p_code);
   if not found then return jsonb_build_object('status', 'invalid'); end if;
-  insert into public.sg_memberships (group_id, user_id, member_id, role)
-    select group_id, v_uid, member_id, role
+  insert into public.sg_memberships (
+    group_id, user_id, member_id, role, person, invited_by
+  )
+    select group_id, v_uid, member_id, role, person, invited_by
     from public.sg_memberships where user_id = v_owner
     on conflict (group_id, user_id) do nothing;
   return jsonb_build_object('status', 'ok');
