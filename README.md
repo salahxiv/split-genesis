@@ -64,6 +64,8 @@ supabase/tests/run_plain.sh       # access rules, against a plain PostgreSQL
 
 The tests in `test/server` talk to a real server and are skipped unless `SG_TEST_URL` and `SG_TEST_KEY` are set. The CI starts one and runs them on every pull request.
 
+On every pull request the real app is also operated on an Android emulator and an iOS simulator, see `tool/e2e/run.sh`. The pictures of every step are attached to the run.
+
 ## Privacy
 
 No ads, no tracking, no analytics. A group stays on the device until somebody shares it. The long version: [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md).

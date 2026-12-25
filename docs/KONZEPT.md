@@ -102,6 +102,8 @@ Betrag, Währung, Kurs, Zahler und Aufteilung zählen dabei als eine Angabe. Ein
 
 **In dieser Fassung:** alles aus den Abschnitten 3 bis 6, dazu Suche und „nur meine“, Verlauf mit Zurückholen, wiederkehrende Ausgaben, Pfand und Gutschrift, CSV und PDF, GiroCode mit „IBAN kopieren“, Statistik, Deutsch und Englisch.
 
+**Vor der ersten Veröffentlichung:** Einladungen als Web-Adresse. Den heutigen Link `splitgenesis://` machen viele Messenger nicht antippbar, Code und QR gehen immer. Nötig sind eine Domain und eine kleine Seite, die auch erklärt, was zu tun ist, wenn die App fehlt.
+
 **Später, nach Rückmeldungen echter Nutzer:** Belegfotos, Import aus Splitwise und Tricount, Widgets, Browser-Ansicht für Leute ohne App.
 
 **Bewusst nicht:** Bankanbindung, Chat, Freundesliste, Texterkennung über bezahlte Dienste, automatische Mahnungen an andere.

@@ -13,6 +13,7 @@ Guidance for working with this repository. The concept is in `docs/KONZEPT.md`, 
 | Pictures of all screens | `flutter test --dart-define=PICTURES=<directory> test/app/screens_test.dart` |
 | Access rules | `supabase/tests/run_plain.sh` (PostgreSQL via `PGHOST`, `PGPORT`, `PGUSER`) |
 | Tests against a server | set `SG_TEST_URL` and `SG_TEST_KEY`, then `flutter test test/server` |
+| Whole journeys on an emulator or simulator | start a server, then `SERVER_URL=... ANON_KEY=... tool/e2e/run.sh android` or `ios` |
 | Texts | edit `lib/l10n/app_en.arb` and `app_de.arb`, then `flutter gen-l10n` |
 | iOS simulator, Xcode 27 | `FLUTTER_XCODE_ARCHS=arm64 flutter build ios --simulator --debug` |
 
@@ -26,5 +27,6 @@ Guidance for working with this repository. The concept is in `docs/KONZEPT.md`, 
 - **Never change a migration that is live.** Add a new one.
 - **Every text exists in German and English.** No text in widgets, no currency symbol or number format by hand.
 - **Colour never carries meaning alone.** There is always a word, a side or a sign.
+- **Writing goes through `context.save`**, and a finished screen closes itself with `navigator.close(route)`. See "Screens" in the architecture.
 - New screens go into `test/app/screens_test.dart`; it checks size of touch targets, labels, contrast and large text.
 - No service that sees names or amounts besides our own server.
