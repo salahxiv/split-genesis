@@ -32,6 +32,22 @@ platform :ios do
       api_key:        api_key
     )
 
+    # Writes the address of the server into ios/Flutter/Generated.xcconfig, which
+    # the build below reads. Without it groups could not be shared, so a missing
+    # value stops the release.
+    server = %w[SUPABASE_URL SUPABASE_ANON_KEY].map do |name|
+      value = ENV[name].to_s
+      UI.user_error!("#{name} is missing") if value.empty?
+      "--dart-define=#{name}=#{value}"
+    end
+    # Outside of Bundler, because Flutter calls CocoaPods and the Gemfile has none.
+    Dir.chdir("..") do
+      Bundler.with_unbundled_env do
+        system("flutter", "build", "ios", "--config-only", "--release", "--no-codesign", *server) ||
+          UI.user_error!("flutter could not prepare the build")
+      end
+    end
+
     build_app(
       workspace:      WORKSPACE,
       scheme:         SCHEME,
