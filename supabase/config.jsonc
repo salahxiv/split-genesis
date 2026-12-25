@@ -1,0 +1,35 @@
+{
+  // Local Supabase for development and tests: `npx supabase start`.
+  // Only what the app needs is switched on. Never contains production values.
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "split-genesis",
+  "api": {
+    "enabled": true,
+    "port": 55321,
+    "schemas": ["public"],
+    "extra_search_path": ["public"],
+    "max_rows": 1000
+  },
+  "db": {
+    "port": 55322,
+    "shadow_port": 55320,
+    "major_version": 17,
+    "seed": { "enabled": false }
+  },
+  "realtime": { "enabled": true },
+  "studio": { "enabled": false },
+  "local_smtp": { "enabled": false },
+  "storage": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:3000",
+    "jwt_expiry": 3600,
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": true,
+    // The tests create many users. The real server keeps the low default.
+    "rate_limit": { "anonymous_users": 10000, "token_refresh": 10000 },
+    "email": { "enable_signup": false }
+  }
+}

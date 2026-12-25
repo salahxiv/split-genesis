@@ -6,7 +6,7 @@ void main() {
     late String sql;
 
     setUpAll(() {
-      final file = File('supabase/migrations/002_api_first_migration.sql');
+      final file = File('supabase/legacy/002_api_first_migration.sql');
       sql = file.readAsStringSync();
     });
 
@@ -122,7 +122,7 @@ void main() {
     late String sql;
 
     setUpAll(() {
-      final file = File('supabase/migrations/002_api_first_migration.sql');
+      final file = File('supabase/legacy/002_api_first_migration.sql');
       sql = file.readAsStringSync();
     });
 
