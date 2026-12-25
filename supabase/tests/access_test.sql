@@ -234,11 +234,13 @@ select t.ok(t.run('c', format('select public.sg_redeem_invite(%L)', t.code()))::
 select t.denied('b', format('select public.sg_remove_access(%L, id) from public.sg_list_access(%L) where not is_me', :g1, :g1), 'a member cannot throw out the owner');
 select t.denied('b', format('select public.sg_delete_group(%L)', :g1), 'a member cannot delete the group');
 insert into t.vars select 'inv2', t.run('b', format('select public.sg_create_invite(%L)', :g1));
+insert into t.vars select 'inv_of_a', t.run('a', format('select public.sg_create_invite(%L)', :g1));
 select t.run('a', format('select public.sg_remove_access(%L, id) from public.sg_list_access(%L) where not is_me', :g1, :g1));
 select t.denied('b', format('select public.sg_pull(%L, 0)', :g1), 'a removed member cannot read');
 select t.denied('b', format('select public.sg_push(%L, ''[]'')', :g1), 'a removed member cannot write');
 select t.ok(t.run('b', 'select count(id) from public.sg_groups') = '0', 'a removed member gets no more signals');
 select t.ok(t.run('b', format('select public.sg_redeem_invite(%L)', (select value::jsonb ->> 'code' from t.vars where name = 'inv2')))::jsonb ->> 'status' = 'revoked', 'and cannot come back with an old invitation');
+select t.ok(t.run('b', format('select public.sg_redeem_invite(%L)', (select value::jsonb ->> 'code' from t.vars where name = 'inv_of_a')))::jsonb ->> 'status' = 'revoked', 'nor with one of somebody else');
 
 -- ------------------------------------------------- recovery, second device
 insert into t.vars values ('rec', t.run('a', 'select public.sg_create_recovery_code()'));
