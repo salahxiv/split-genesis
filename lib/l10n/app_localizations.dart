@@ -1535,7 +1535,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyShared.
   ///
   /// In en, this message translates to:
-  /// **'In a shared group the name of the group, the names of the people, expenses, payments and notes are stored on the server. Everybody with access to the group can read them, and so can the operator of the server. Instead of an account there is a random identifier without name or email address.'**
+  /// **'In a shared group the name of the group, the names of the people, expenses, payments and notes are stored on the server. Everybody with access to the group can read them, and so can the operator of the server. Instead of an account there is a random identifier without name or email address. When signing in, the server stores your IP address and the identifier of the app.'**
   String get privacyShared;
 
   /// No description provided for @privacySharedTitle.

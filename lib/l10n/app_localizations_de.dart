@@ -886,7 +886,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyShared =>
-      'Bei einer geteilten Gruppe liegen Gruppenname, Namen der Personen, Ausgaben, Zahlungen und Notizen auf dem Server. Lesen können das alle mit Zugriff auf die Gruppe und wer den Server betreibt. Statt eines Kontos gibt es eine zufällige Kennung ohne Namen und E-Mail-Adresse.';
+      'Bei einer geteilten Gruppe liegen Gruppenname, Namen der Personen, Ausgaben, Zahlungen und Notizen auf dem Server. Lesen können das alle mit Zugriff auf die Gruppe und wer den Server betreibt. Statt eines Kontos gibt es eine zufällige Kennung ohne Namen und E-Mail-Adresse. Beim Anmelden speichert der Server deine IP-Adresse und die Kennung der App.';
 
   @override
   String get privacySharedTitle => 'In geteilten Gruppen';

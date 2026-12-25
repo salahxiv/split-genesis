@@ -560,7 +560,7 @@
   "privacyNoneTitle": "What the app does not do",
   "privacyRates": "For expenses in another currency the app asks frankfurter.dev for the rates of that day. Only the date is sent, and your IP address as with every connection. No amounts, no names.",
   "privacyRatesTitle": "Exchange rates",
-  "privacyShared": "In a shared group the name of the group, the names of the people, expenses, payments and notes are stored on the server. Everybody with access to the group can read them, and so can the operator of the server. Instead of an account there is a random identifier without name or email address.",
+  "privacyShared": "In a shared group the name of the group, the names of the people, expenses, payments and notes are stored on the server. Everybody with access to the group can read them, and so can the operator of the server. Instead of an account there is a random identifier without name or email address. When signing in, the server stores your IP address and the identifier of the app.",
   "privacySharedTitle": "In shared groups",
   "qrCode": "QR code of the invitation",
   "quoted": "“{text}”",

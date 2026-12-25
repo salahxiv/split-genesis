@@ -1,112 +1,89 @@
-# Privacy Policy — Split Genesis
+# Datenschutz
 
-**Letzte Aktualisierung:** 14. März 2026
-**Gültig ab:** 14. März 2026
+Stand: 25.12.2026. English version below.
 
----
+> **Vor der Veröffentlichung zu ergänzen:** Name und Anschrift der verantwortlichen Person oder Firma, eine Kontaktadresse, der Standort des Servers und die Aufbewahrungsdauer von Protokollen und Sicherungen. Bis dahin ist dieser Text ein Entwurf und keine rechtlich geprüfte Datenschutzerklärung.
 
-## 1. Überblick
+**Kurz:** kein Konto, keine Werbung, kein Tracking. Eine Gruppe bleibt auf deinem Gerät, bis du jemanden einlädst oder die Sicherung einschaltest.
 
-Split Genesis ist eine Open-Source-App zur Verwaltung von geteilten Ausgaben. Datenschutz ist kein Afterthought — er ist Teil des Designs.
+## Auf deinem Gerät
 
-**Kurzfassung:**
-- Kein Account erforderlich
-- Deine Daten bleiben auf deinem Gerät
-- Kein Tracking, keine Werbung
-- Optionaler Cloud-Sync nur über deine eigene Infrastruktur
-- Wir verkaufen keine Daten. Wir sammeln keine Daten.
+Gruppen, Personen, Ausgaben, Zahlungen und Einstellungen liegen in einer Datenbank auf dem Gerät. Deine IBAN und der Zugang zum Server liegen im geschützten Speicher des Betriebssystems. Die IBAN verlässt das Gerät nur in dem GiroCode, den du selbst zeigst.
 
----
+Die Kamera wird nur zum Scannen von Einladungen benutzt, Bilder werden nicht gespeichert.
 
-## 2. Verantwortliche Stelle
+## In geteilten Gruppen
 
-Da Split Genesis Open Source ist und keine zentralen Server betreibt, gibt es keinen klassischen "Verantwortlichen" im DSGVO-Sinne für deine Daten — du bist selbst Verantwortlicher für deine Daten.
+Sobald du jemanden einlädst, einer Gruppe beitrittst oder die Sicherung einschaltest, überträgt die App an den Server:
 
-Für Fragen zum Open-Source-Projekt:
-- GitHub: https://github.com/salahxiv/split-genesis
-- Kontakt via GitHub Issues
+| Daten | Wozu |
+|---|---|
+| Gruppenname, Namen der Personen, Ausgaben, Zahlungen, Wiederholungen, Notizen | damit alle in der Gruppe denselben Stand sehen |
+| frühere Fassungen und gelöschte Einträge samt Zeitpunkt und Gerät | für den Verlauf und zum Zurückholen |
+| eine zufällige Kennung ohne Namen und E-Mail-Adresse | statt eines Kontos |
+| IP-Adresse und Kennung der App je Anmeldung | speichert der Anmeldedienst (Supabase Auth) zum Schutz vor Missbrauch |
 
----
+Lesen können die Einträge alle Personen mit Zugriff auf die Gruppe und wer den Server betreibt. Sie sind auf dem Weg verschlüsselt (HTTPS), auf dem Server aber nicht Ende zu Ende.
 
-## 3. Welche Daten werden verarbeitet?
+Bitte trage bei anderen Personen nur ein, was für die Abrechnung nötig ist. Ein Spitzname genügt.
 
-### 3.1 Lokale Daten (Offline-First)
-Alle Daten, die du in Split Genesis eingibst — Gruppen, Ausgaben, Personen, Beträge — werden **ausschließlich lokal auf deinem Gerät** gespeichert.
+## Wechselkurse
 
-**Kein Server empfängt diese Daten.** Kein Dritter hat Zugriff.
+Für Ausgaben in anderer Währung fragt die App `api.frankfurter.dev` nach den Kursen eines Tages. Übertragen werden das Datum und, wie bei jeder Verbindung, deine IP-Adresse. Keine Beträge, keine Namen.
 
-Gespeicherte Daten umfassen:
-- Gruppennamen und Mitglieder
-- Ausgaben und Beträge
-- Abrechnungshistorie
+## Löschen
 
-### 3.2 Optionaler Cloud-Sync (Selbst gehostet)
-Split Genesis bietet eine optionale Sync-Funktion. Diese funktioniert **ausschließlich mit einer eigenen Supabase-Instanz**, die du selbst kontrollierst.
+- **Eine Ausgabe löschen:** Sie verschwindet aus der Rechnung und bleibt im Verlauf, damit sie sich zurückholen lässt.
+- **Gruppe verlassen:** Dein Gerät verliert den Zugriff. Deine Einträge bleiben für die anderen erhalten. Verlässt die letzte Person eine Gruppe, wird die Gruppe samt Verlauf auf dem Server gelöscht.
+- **Alle Daten auf dem Server löschen** (Einstellungen): entfernt deine Kennung, deine Anmeldungen und alle Gruppen, die niemand sonst benutzt. In geteilten Gruppen bleiben die Einträge ohne Bezug zu deiner Kennung stehen.
+- **App löschen:** entfernt die Daten auf dem Gerät, nicht die auf dem Server.
 
-Wenn du Cloud-Sync aktivierst:
-- Gibst du deine eigene Supabase-URL und deinen eigenen API-Key ein
-- Deine Daten werden **nur an deine eigene Supabase-Instanz** übertragen
-- Wir (die Split Genesis Entwickler) haben zu keinem Zeitpunkt Zugriff auf diese Daten
-- Du bist für den Datenschutz deiner Supabase-Instanz verantwortlich
+## Deine Rechte
 
-**Cloud-Sync ist standardmäßig deaktiviert.**
-
-### 3.3 Daten, die wir NICHT sammeln
-- ❌ Keine Analytics
-- ❌ Kein Tracking (kein Firebase, kein Mixpanel, kein ähnliches)
-- ❌ Keine Crash-Reports an externe Server
-- ❌ Keine Werbung
-- ❌ Keine E-Mail-Adresse
-- ❌ Kein Account / keine Registrierung
-- ❌ Keine IP-Adressen
-- ❌ Keine Gerätekennungen
+Du kannst Auskunft, Berichtigung, Löschung, Einschränkung und Herausgabe deiner Daten verlangen, der Verarbeitung widersprechen und dich bei einer Datenschutzbehörde beschweren. Ausgaben lassen sich in der App als CSV und PDF ausgeben.
 
 ---
 
-## 4. Rechtsgrundlage (DSGVO)
+# Privacy
 
-Da Split Genesis keine personenbezogenen Daten erhebt oder verarbeitet, entfällt eine Rechtsgrundlage nach Art. 6 DSGVO für eine zentrale Verarbeitung.
+As of 25 December 2026.
 
-Die lokale Verarbeitung auf deinem Gerät unterliegt deiner eigenen Kontrolle.
+> **To be added before publication:** name and address of the person or company responsible, a contact address, the location of the server, and how long logs and backups are kept. Until then this text is a draft and has not been checked by a lawyer.
 
----
+**In short:** no account, no ads, no tracking. A group stays on your device until you invite somebody or switch on the backup.
 
-## 5. Deine Rechte
+## On your device
 
-Da wir keine deiner Daten besitzen, gibt es nichts, was wir löschen, korrigieren oder herausgeben könnten. Du hast vollständige Kontrolle:
+Groups, people, expenses, payments and settings are kept in a database on the device. Your IBAN and the access to the server are kept in the protected storage of the operating system. The IBAN only leaves the device in a GiroCode you show yourself.
 
-- **Auskunft**: Alle Daten befinden sich auf deinem Gerät
-- **Löschung**: Lösche die App — alle Daten sind weg
-- **Export**: Backup über dein Betriebssystem
+The camera is only used to scan invitations. No pictures are stored.
 
----
+## In shared groups
 
-## 6. Drittanbieter und Open Source
+As soon as you invite somebody, join a group or switch on the backup, the app sends to the server:
 
-Split Genesis ist Open Source (Lizenz: MIT). Der vollständige Quellcode ist einsehbar unter:
-https://github.com/salahxiv/split-genesis
+| Data | Purpose |
+|---|---|
+| Name of the group, names of the people, expenses, payments, recurring expenses, notes | so that everybody in the group sees the same |
+| earlier versions and deleted entries with time and device | for the history and for bringing them back |
+| a random identifier without name or email address | instead of an account |
+| IP address and identifier of the app for each sign-in | stored by the sign-in service (Supabase Auth) to prevent abuse |
 
-Open-Source-Bibliotheken, die verwendet werden, können eigene Lizenzen haben. Diese verarbeiten keine personenbezogenen Daten für externe Zwecke.
+The entries can be read by everybody with access to the group and by whoever runs the server. They are encrypted on the way (HTTPS), but not end to end.
 
----
+Please enter only what is needed for the calculation about other people. A nickname is enough.
 
-## 7. Kinder
+## Exchange rates
 
-Split Genesis richtet sich an Nutzer ab 13 Jahren. Wir sammeln keine Daten von Kindern oder anderen Nutzern.
+For expenses in another currency the app asks `api.frankfurter.dev` for the rates of a day. It sends the date and, as with every connection, your IP address. No amounts, no names.
 
----
+## Deleting
 
-## 8. Änderungen dieser Datenschutzerklärung
+- **Delete an expense:** it no longer counts and stays in the history so that it can be brought back.
+- **Leave a group:** your device loses access. Your entries stay for the others. When the last person leaves, the group and its history are deleted from the server.
+- **Delete all data on the server** (settings): removes your identifier, your sign-ins and all groups nobody else uses. In shared groups the entries stay, without a link to your identifier.
+- **Delete the app:** removes the data on the device, not the data on the server.
 
-Änderungen werden im GitHub-Repository veröffentlicht (CHANGELOG / Releases). Das Datum der letzten Änderung steht oben.
+## Your rights
 
----
-
-## 9. Kontakt
-
-Fragen, Feedback, Verbesserungsvorschläge:
-- GitHub Issues: https://github.com/salahxiv/split-genesis/issues
-
----
-
-*Split Genesis — Your data. Your device. Your choice.*
+You can ask for access, correction, deletion, restriction and a copy of your data, object to the processing, and complain to a data protection authority. Expenses can be exported in the app as CSV and PDF.

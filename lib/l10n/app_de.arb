@@ -239,7 +239,7 @@
   "privacyNoneTitle": "Was die App nicht tut",
   "privacyRates": "Für Ausgaben in anderer Währung fragt die App bei frankfurter.dev die Kurse des Tages ab. Übertragen werden nur das Datum und wie bei jeder Verbindung deine IP-Adresse. Keine Beträge, keine Namen.",
   "privacyRatesTitle": "Wechselkurse",
-  "privacyShared": "Bei einer geteilten Gruppe liegen Gruppenname, Namen der Personen, Ausgaben, Zahlungen und Notizen auf dem Server. Lesen können das alle mit Zugriff auf die Gruppe und wer den Server betreibt. Statt eines Kontos gibt es eine zufällige Kennung ohne Namen und E-Mail-Adresse.",
+  "privacyShared": "Bei einer geteilten Gruppe liegen Gruppenname, Namen der Personen, Ausgaben, Zahlungen und Notizen auf dem Server. Lesen können das alle mit Zugriff auf die Gruppe und wer den Server betreibt. Statt eines Kontos gibt es eine zufällige Kennung ohne Namen und E-Mail-Adresse. Beim Anmelden speichert der Server deine IP-Adresse und die Kennung der App.",
   "privacySharedTitle": "In geteilten Gruppen",
   "qrCode": "QR-Code der Einladung",
   "quoted": "„{text}“",
