@@ -57,16 +57,19 @@ class Rates {
   }) async {
     final rows = await db.rawQuery(
       '''
-      SELECT a.day, ${_quote('a', from)} AS a, ${_quote('b', to)} AS b
+      SELECT ${_quote('a', from)} AS a, ${_quote('b', to)} AS b,
+             min(a.quoted_on, b.quoted_on) AS quoted_on
       FROM rates a JOIN rates b ON b.day = a.day
-      WHERE a.currency = ? AND b.currency = ? AND a.day BETWEEN ? AND ?
+      WHERE a.currency = ? AND b.currency = ? AND a.day <= ?
+        AND (a.day = ? OR min(a.quoted_on, b.quoted_on) >= ?)
       ORDER BY a.day DESC LIMIT 1
       ''',
       [
         from == 'EUR' ? to : from,
         to == 'EUR' ? from : to,
-        dayToString(DateTime(day.year, day.month, day.day - maxAge.inDays)),
         dayToString(day),
+        dayToString(day),
+        dayToString(DateTime(day.year, day.month, day.day - maxAge.inDays)),
       ],
     );
     if (rows.isEmpty) return null;
@@ -77,11 +80,13 @@ class Rates {
       to: to,
       toQuote: r['b']! as String,
       source: 'frankfurter',
-      date: dayFromString(r['day']! as String),
+      date: dayFromString(r['quoted_on']! as String),
     );
   }
 
   /// The euro itself has no row, one euro is one euro.
+  static final _day = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
   static String _quote(String table, String currency) =>
       currency == 'EUR' ? "'1'" : '$table.per_euro';
 
@@ -100,11 +105,12 @@ class Rates {
     for (final q in quotes) {
       batch.insert('rates', {
         // Weekends and holidays are answered with the last trading day. The
-        // rate is stored for the day that was asked for, too, so the question
-        // is not repeated.
+        // rate is stored for the day that was asked for, so the question is
+        // not repeated, together with the day it is really from.
         'day': dayToString(day),
         'currency': q.currency,
         'per_euro': q.perEuro,
+        'quoted_on': q.date ?? dayToString(day),
       }, conflictAlgorithm: ConflictAlgorithm.replace);
     }
     await batch.commit(noResult: true);
@@ -112,10 +118,12 @@ class Rates {
 
   /// Reads the answer of the service and skips everything that is not a plain
   /// positive rate.
-  static List<({String currency, String perEuro})> parse(String body) {
+  static List<({String currency, String perEuro, String? date})> parse(
+    String body,
+  ) {
     final json = jsonDecode(body);
     if (json is! List) return const [];
-    final result = <({String currency, String perEuro})>[];
+    final result = <({String currency, String perEuro, String? date})>[];
     for (final row in json) {
       if (row is! Map || row['base'] != 'EUR') continue;
       final currency = row['quote'];
@@ -124,7 +132,12 @@ class Rates {
       var text = '$rate';
       if (text.contains('e')) text = rate.toStringAsFixed(20);
       if (ExchangeRate.isValid(text)) {
-        result.add((currency: currency, perEuro: text));
+        final date = row['date'];
+        result.add((
+          currency: currency,
+          perEuro: text,
+          date: date is String && _day.hasMatch(date) ? date : null,
+        ));
       }
     }
     return result;

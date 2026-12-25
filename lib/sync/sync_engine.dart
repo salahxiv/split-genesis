@@ -36,8 +36,8 @@ class SyncEngine {
   }
 
   Future<void> _once(String groupId) async {
-    final group = await store.group(groupId);
-    if (group == null || group.syncState != GroupSyncState.on) return;
+    final group = await _shared(groupId);
+    if (group == null) return;
     try {
       // The cursor is 0 until the first pull succeeded.
       if (group.cursor == 0) {
@@ -51,22 +51,45 @@ class SyncEngine {
         final fetched = await _pull(groupId);
         if (!sent && !fetched) break;
       }
-      await store.setSyncState(groupId, GroupSyncState.on, synced: true);
+      await _finish(groupId, GroupSyncState.on, synced: true);
     } on SyncAccessDenied {
-      await store.setSyncState(groupId, GroupSyncState.removed);
+      await _finish(groupId, GroupSyncState.removed);
     } on SyncUnavailable catch (e) {
-      await store.setSyncState(groupId, GroupSyncState.on, error: e.message);
+      await _finish(groupId, GroupSyncState.on, error: e.message);
       rethrow;
     }
+  }
+
+  /// The person may have switched the group off while the answer was on its
+  /// way. That decision stays.
+  Future<void> _finish(
+    String groupId,
+    GroupSyncState state, {
+    String? error,
+    bool synced = false,
+  }) => store.setSyncState(
+    groupId,
+    state,
+    onlyFrom: GroupSyncState.on,
+    error: error,
+    synced: synced,
+  );
+
+  Future<GroupRow?> _shared(String groupId) async {
+    final group = await store.group(groupId);
+    return group?.syncState == GroupSyncState.on ? group : null;
   }
 
   Future<bool> _push(String groupId) async {
     var sent = false;
     while (true) {
+      if (await _shared(groupId) == null) return false;
       final ops = await store.takeOutbox(groupId);
       if (ops.isEmpty) return sent;
       final results = await server.push(groupId, ops);
-      if (results.length != ops.length) {
+      final asked = {for (final o in ops) o.opId};
+      final answered = {for (final r in results) r.opId};
+      if (results.length != ops.length || !answered.containsAll(asked)) {
         throw const SyncUnavailable('incomplete answer from the server');
       }
       await store.applyPushResults(groupId, ops, results);
@@ -77,7 +100,7 @@ class SyncEngine {
   Future<bool> _pull(String groupId) async {
     var fetched = false;
     while (true) {
-      final group = await store.group(groupId);
+      final group = await _shared(groupId);
       if (group == null) return false;
       final page = await server.pull(groupId, group.cursor);
       await store.applyPull(groupId, page);

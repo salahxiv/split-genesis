@@ -41,14 +41,20 @@ class MoneyFormat {
         '$decimalSeparator${text.substring(cut)}';
   }
 
-  static final _spaces = RegExp("[\\s\u00a0\u202f'’]");
+  /// `12 345`, `12’345`: only complete groups of three, so that two numbers
+  /// next to each other are not read as one.
+  static final _grouped = RegExp(
+    "^\\d{1,3}([ \u00a0\u202f'’])\\d{3}(\\1\\d{3})*([.,]\\d*)?\$",
+  );
+  static final _spaces = RegExp("[ \u00a0\u202f'’]");
   static final _separator = RegExp('[.,]');
 
   /// Reads what a person typed or pasted. Accepts comma and point as decimal
   /// sign and grouped thousands. Returns null for anything unclear rather than
   /// guessing: a wrong guess would be off by a factor of a thousand.
   int? parse(String text, String currency) {
-    final t = text.replaceAll(_spaces, '');
+    var t = text.trim();
+    if (_grouped.hasMatch(t)) t = t.replaceAll(_spaces, '');
     if (!RegExp(r'^\d*([.,]\d*)*$').hasMatch(t) || !t.contains(RegExp(r'\d'))) {
       return null;
     }
@@ -150,15 +156,12 @@ class AmountInput {
   }
 
   /// Keeps the number when the currency changes, cutting digits that the new
-  /// one does not have.
+  /// one does not have. A number that is too large in the new one is cleared.
   AmountInput withDigits(int newDigits) {
-    final f = _fraction;
-    if (f == null) return AmountInput._(newDigits, _whole, null);
-    if (newDigits == 0) return AmountInput._(0, _whole, null);
-    return AmountInput._(
-      newDigits,
-      _whole,
-      f.length > newDigits ? f.substring(0, newDigits) : f,
-    );
+    var f = _fraction;
+    if (newDigits == 0) f = null;
+    if (f != null && f.length > newDigits) f = f.substring(0, newDigits);
+    final next = AmountInput._(newDigits, _whole, f);
+    return next.minor > maxAmountMinor ? AmountInput.empty(newDigits) : next;
   }
 }

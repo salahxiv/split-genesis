@@ -61,9 +61,15 @@ void main() {
       '1,2,3',
       '12,345,6',
       '1..2',
+      '12\n34',
+      '1 2',
+      '1 2345',
+      '12 345 6',
     ]) {
       expect(de.parse(t, 'EUR'), isNull, reason: t);
     }
+    expect(de.parse(' 12 345,50 ', 'EUR'), 1234550);
+    expect(de.parse('1’234', 'EUR'), 123400);
     expect(de.parse('12,5', 'JPY'), isNull);
     expect(de.parse('99999999999999', 'EUR'), isNull);
   });
@@ -123,6 +129,8 @@ void main() {
       expect(AmountInput.of(1500, 0).minor, 1500);
       expect(AmountInput.of(1250, 2).withDigits(0).minor, 12);
       expect(AmountInput.of(1250, 2).withDigits(3).minor, 12500);
+      // More than the largest amount in the new currency.
+      expect(AmountInput.of(10000000000, 0).withDigits(2).isEmpty, isTrue);
     });
   });
 }

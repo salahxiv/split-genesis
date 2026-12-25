@@ -11,11 +11,13 @@ void main() {
   sqfliteFfiInit();
   final asked = <Uri>[];
   var online = true;
+  var now = DateTime(2026, 12, 25, 12);
   late Rates rates;
 
   setUp(() async {
     asked.clear();
     online = true;
+    now = DateTime(2026, 12, 25, 12);
     final db = await LocalDb.open(
       factory: databaseFactoryFfi,
       path: inMemoryDatabasePath,
@@ -23,7 +25,7 @@ void main() {
     addTearDown(db.close);
     rates = Rates(
       db,
-      now: () => DateTime(2026, 12, 25, 12),
+      now: () => now,
       client: MockClient((request) async {
         if (!online) throw const SocketException('offline');
         asked.add(request.url);
@@ -59,12 +61,29 @@ void main() {
     final later = await rates.find('USD', 'EUR', DateTime(2026, 12, 25));
     expect(later!.date, day, reason: 'shows which day it is from');
     expect(await rates.find('USD', 'EUR', DateTime(2026, 12, 1)), isNull);
+    now = DateTime(2027, 1, 2);
+    expect(
+      (await rates.find('USD', 'EUR', DateTime(2026, 12, 31)))!.date,
+      day,
+      reason: 'seven days are fine',
+    );
+    expect(await rates.find('USD', 'EUR', DateTime(2027, 1, 1)), isNull);
     expect(await rates.find('XXX', 'EUR', day), isNull);
   });
 
-  test('a day in the future uses the rate of today', () async {
+  test('a holiday shows and ages by the day the rate is from', () async {
+    // Asked for a day in the future, that is today, a holiday.
     final r = await rates.find('USD', 'EUR', DateTime(2027, 3, 1));
-    expect(r!.date, DateTime(2026, 12, 25));
+    expect(asked.single.queryParameters['date'], '2026-12-25');
+    expect(r!.date, day);
+    online = false;
+    now = DateTime(2027, 1, 1);
+    expect(await rates.find('USD', 'EUR', now), isNull);
+    // The day itself is answered without asking again.
+    online = true;
+    asked.clear();
+    expect(await rates.find('USD', 'EUR', DateTime(2026, 12, 25)), isNotNull);
+    expect(asked, isEmpty);
   });
 
   test('odd rows are skipped, tiny rates are read exactly', () {

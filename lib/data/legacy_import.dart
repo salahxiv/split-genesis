@@ -264,27 +264,27 @@ class _Importer {
 
     // Old versions rounded each part on its own. A difference of up to one
     // unit per person is that rounding; more means the numbers were wrong.
-    Map<String, int> repaired(Map<String, int> parts, String seed) {
+    // The same seed for payers and shares keeps equal parts equal: who paid
+    // exactly their own share must not end up with a debt.
+    Map<String, int> repaired(Map<String, int> parts) {
       final sum = parts.values.fold<int>(0, (a, b) => a + b);
       if (sum == amount) return parts;
       if ((sum - amount).abs() > parts.length) review = true;
-      return allocate(total: amount, weights: parts, seed: seed);
+      return allocate(total: amount, weights: parts, seed: id);
     }
 
     bool empty(Map<String, int> m) => m.values.every((v) => v == 0);
 
     var payers = parts(payerRows);
     payers =
-        empty(payers)
-            ? {person(e['paid_by_id']): amount}
-            : repaired(payers, '$id:paid');
+        empty(payers) ? {person(e['paid_by_id']): amount} : repaired(payers);
     var shares = parts(shareRows);
     if (empty(shares)) {
       // Nobody is known to owe anything, so the balances stay untouched.
       shares = Map.of(payers);
       review = true;
     } else {
-      shares = repaired(shares, id);
+      shares = repaired(shares);
     }
 
     final values = shares.values.toList()..sort();
@@ -311,8 +311,9 @@ class _Importer {
     );
   }
 
-  /// Repeating expenses never ran in old versions. The rule is kept and starts
-  /// with the next due date, so no balance changes because of the update.
+  /// Repeating expenses never ran in old versions. The rule keeps its rhythm
+  /// and continues with the next due date after today and after the expense it
+  /// comes from, so no balance changes because of the update.
   Recurring? _recurring(_Row e, Expense expense) {
     if (e['is_recurring'] != 1 || e['recurring_parent_id'] != null) return null;
     final (unit, every) = switch (e['recurrence_interval']) {
@@ -320,16 +321,15 @@ class _Importer {
       'biweekly' => (RecurrenceUnit.week, 2),
       _ => (RecurrenceUnit.month, 1),
     };
-    Recurring rule(DateTime start) => Recurring(
+    final last = expense.date.isAfter(now) ? expense.date : now;
+    return Recurring(
       id: '${expense.id}-r',
       template: expense,
       unit: unit,
       every: every,
-      start: start,
+      start: DateTime(expense.date.year, expense.date.month, expense.date.day),
+      from: DateTime(last.year, last.month, last.day + 1),
     );
-    final first = rule(expense.date);
-    final today = DateTime(now.year, now.month, now.day);
-    return rule(first.dueDate(first.dueUntil(today).length));
   }
 
   static String _text(Object? value, String fallback) {
@@ -345,11 +345,16 @@ class _Importer {
   DateTime _date(Object? value) =>
       DateTime.tryParse(value is String ? value : '') ?? now;
 
-  /// Old versions stored hundredths for every currency, even for yen.
+  /// Old versions stored hundredths for every currency, even for yen, and the
+  /// decimal amount next to it. The decimal amount is more precise for
+  /// currencies with three digits, so it counts as long as both agree.
   static int _minor(Object? hundredths, Object? amount, String currency) {
-    var value = (hundredths as num?)?.toInt() ?? 0;
-    if (value == 0) value = (((amount as num?) ?? 0) * 100).round();
+    final value = (hundredths as num?)?.toInt() ?? 0;
+    final decimal = (amount as num?) ?? 0;
     final units = Currency.of(currency).unitsPerMajor;
+    if (value == 0 || (decimal * 100).round() == value) {
+      return (decimal * units).round();
+    }
     final scaled = value * units;
     return scaled % 100 == 0 ? scaled ~/ 100 : (scaled / 100).round();
   }

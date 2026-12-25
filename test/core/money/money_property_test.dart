@@ -142,6 +142,31 @@ void main() {
         payments: p,
       );
 
+      // Whoever paid exactly their own share is not touched by rounding.
+      for (final e in expenses) {
+        final single = compute([e], const [], members);
+        for (final m in members) {
+          if ((e.payers[m] ?? 0) == (e.shares[m] ?? 0)) {
+            expect(single.balances[m], 0, reason: 'seed $seed');
+          }
+        }
+        final even = compute(
+          [
+            LedgerExpense(
+              id: e.id,
+              amount: e.amount,
+              currency: e.currency,
+              rate: e.rate,
+              payers: e.payers,
+              shares: e.payers,
+            ),
+          ],
+          const [],
+          members,
+        );
+        expect(even.isSettled, isTrue, reason: 'seed $seed');
+      }
+
       final ledger = compute(expenses, payments, members);
       final why = 'seed $seed';
       expect(sum(ledger.balances.values), 0, reason: why);

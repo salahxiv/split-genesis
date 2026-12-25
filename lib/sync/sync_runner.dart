@@ -60,11 +60,14 @@ class SyncRunner {
   }
 
   Future<void> _onLocalChange(String groupId) async {
-    // The sync itself changes the store, too. Only unsent entries count.
+    // The sync itself changes the store, too. Only unsent entries count, and
+    // groups that were just joined and are still empty.
     if (_active.contains(groupId) || _timers.containsKey(groupId)) return;
     final group = await store.group(groupId);
     if (group?.syncState != GroupSyncState.on) return;
-    if (await store.pendingCount(groupId) == 0) return;
+    if (group!.lastSyncedAt != null && await store.pendingCount(groupId) == 0) {
+      return;
+    }
     _schedule(groupId, delay);
   }
 

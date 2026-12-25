@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'allocation.dart';
 import 'exchange_rate.dart';
 
@@ -92,7 +94,8 @@ class Ledger {
   /// member's balance.
   final Map<String, List<LedgerLine>> lines;
 
-  /// Ids that are not part of the balances because their rate is unknown.
+  /// Ids that are not part of the balances because their rate is unknown or
+  /// unusable.
   final List<String> missingRates;
 
   /// Ids that are not part of the balances because nobody paid or takes part.
@@ -126,8 +129,7 @@ class Ledger {
         missing.add(e.id);
         continue;
       }
-      final paid = _scale(total, e.payers, '${e.id}:paid');
-      final owed = _scale(total, e.shares, e.id);
+      final (paid, owed) = _convert(e, total);
       final sign = e.isRefund ? -1 : 1;
       for (final member in {...paid.keys, ...owed.keys}) {
         book(
@@ -211,7 +213,53 @@ class Ledger {
   static bool _isEmpty(Map<String, int> parts) =>
       parts.values.every((v) => v == 0);
 
-  static Map<String, int> _scale(int total, Map<String, int> parts, String id) {
+  /// Payers and shares of [e] in group currency, both adding up to [total].
+  ///
+  /// What somebody paid for themselves is converted only once. Rounding can
+  /// therefore never create a debt for a person who is even.
+  static (Map<String, int>, Map<String, int>) _convert(
+    LedgerExpense e,
+    int total,
+  ) {
+    final payers = _fit(e.amount, e.payers, e.id);
+    final shares = _fit(e.amount, e.shares, e.id);
+    if (total == e.amount) return (payers, shares);
+
+    final own = {
+      for (final MapEntry(:key, :value) in payers.entries)
+        key: min(value, shares[key] ?? 0),
+    };
+    final paid = allocate(
+      total: total,
+      weights: {
+        for (final MapEntry(:key, :value) in own.entries) ...{
+          'own:$key': value,
+          'lent:$key': payers[key]! - value,
+        },
+      },
+      seed: e.id,
+    );
+    final lent = own.keys.fold<int>(0, (a, m) => a + paid['lent:$m']!);
+    final borrowed = {
+      for (final MapEntry(:key, :value) in shares.entries)
+        key: value - (own[key] ?? 0),
+    };
+    final owed =
+        lent == 0
+            ? const <String, int>{}
+            : allocate(total: lent, weights: borrowed, seed: e.id);
+    return (
+      {for (final m in own.keys) m: paid['own:$m']! + paid['lent:$m']!},
+      {
+        for (final m in {...own.keys, ...shares.keys})
+          m: (paid['own:$m'] ?? 0) + (owed[m] ?? 0),
+      },
+    );
+  }
+
+  /// Repairs parts that do not add up. Payers and shares use the same seed, so
+  /// equal parts stay equal.
+  static Map<String, int> _fit(int total, Map<String, int> parts, String id) {
     if (parts.values.fold<int>(0, (a, b) => a + b) == total) return parts;
     return allocate(total: total, weights: parts, seed: id);
   }

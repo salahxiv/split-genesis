@@ -1,5 +1,9 @@
 import 'currency.dart';
 
+/// Largest converted amount, in minor units. Thousands of them still fit into
+/// a 64-bit integer, so a balance cannot overflow and change its sign.
+const int maxConvertedMinor = 1000000000000000;
+
 /// An exchange rate that is stored with an expense and never changes again.
 ///
 /// [value] is a decimal string: 1 [from] = [value] [to]. All arithmetic uses
@@ -21,7 +25,10 @@ class ExchangeRate {
   final String to;
   final String value;
 
-  /// Where the rate came from, for example `ecb` or `manual`.
+  /// The [source] of a rate that a person entered.
+  static const manual = 'manual';
+
+  /// Where the rate came from, [manual] or the name of the service.
   final String source;
   final DateTime date;
   final _Decimal _parsed;
@@ -59,8 +66,9 @@ class ExchangeRate {
   }
 
   /// Converts minor units of [from] into minor units of [to], half away from
-  /// zero.
-  int convert(int minor) {
+  /// zero. Null if the result is larger than [maxConvertedMinor], which only
+  /// happens with a mistyped rate.
+  int? convert(int minor) {
     final numerator =
         BigInt.from(minor.abs()) *
         _parsed.unscaled *
@@ -68,7 +76,7 @@ class ExchangeRate {
     final denominator = _pow10(Currency.of(from).digits + _parsed.scale);
     final rounded =
         (numerator * BigInt.two + denominator) ~/ (denominator * BigInt.two);
-    if (!rounded.isValidInt) throw RangeError('converted amount is too large');
+    if (rounded > BigInt.from(maxConvertedMinor)) return null;
     return minor < 0 ? -rounded.toInt() : rounded.toInt();
   }
 

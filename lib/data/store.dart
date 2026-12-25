@@ -109,6 +109,7 @@ class Write {
     this.basedOn,
     this.createdAt,
     this.onlyIfNew = false,
+    this.requires,
   }) : deleted = false;
 
   const Write.delete(this.type, this.id)
@@ -116,6 +117,7 @@ class Write {
       basedOn = null,
       deleted = true,
       createdAt = null,
+      requires = null,
       onlyIfNew = false;
 
   const Write.restore(this.type, this.id)
@@ -123,6 +125,7 @@ class Write {
       basedOn = null,
       deleted = false,
       createdAt = null,
+      requires = null,
       onlyIfNew = false;
 
   final EntryType type;
@@ -140,6 +143,9 @@ class Write {
 
   /// Skip if the entry exists, even as a deleted one.
   final bool onlyIfNew;
+
+  /// Skip if this other entry was deleted in the meantime.
+  final (EntryType, String)? requires;
 }
 
 enum ChangeKind { created, updated, deleted, restored }
@@ -335,9 +341,10 @@ class Store {
     _notify(id);
   }
 
-  Future<void> write(String groupId, List<Write> writes) async {
-    if (writes.isEmpty) return;
-    await db.transaction((txn) async {
+  /// Returns how many entries were really changed.
+  Future<int> write(String groupId, List<Write> writes) async {
+    if (writes.isEmpty) return 0;
+    final changed = await db.transaction((txn) async {
       final group = await txn.query(
         'groups',
         columns: ['my_member_id'],
@@ -345,36 +352,43 @@ class Store {
         whereArgs: [groupId],
       );
       if (group.isEmpty) throw StateError('group $groupId does not exist');
-      await _writeAll(
+      return _writeAll(
         txn,
         groupId,
         writes,
         group.single['my_member_id'] as String?,
       );
     });
-    _notify(groupId);
+    if (changed > 0) _notify(groupId);
+    return changed;
   }
 
-  Future<void> _writeAll(
+  Future<int> _writeAll(
     Transaction txn,
     String groupId,
     List<Write> writes,
     String? memberId,
   ) async {
+    var changed = 0;
     for (final w in writes) {
-      await _write(txn, groupId, w, memberId);
+      if (await _write(txn, groupId, w, memberId)) changed++;
     }
+    return changed;
   }
 
-  Future<void> _write(
+  Future<bool> _write(
     Transaction txn,
     String groupId,
     Write w,
     String? memberId,
   ) async {
     final row = await _row(txn, groupId, w.type.name, w.id);
-    if (row != null && w.onlyIfNew) return;
-    if (row == null && w.payload == null) return;
+    if (row != null && w.onlyIfNew) return false;
+    if (row == null && w.payload == null) return false;
+    if (w.requires case (final type, final id)) {
+      final other = await _row(txn, groupId, type.name, id);
+      if (other == null || other['deleted'] == 1) return false;
+    }
 
     final changeId = _newId();
     final at = w.createdAt?.toUtc().toIso8601String() ?? _timestamp();
@@ -425,7 +439,7 @@ class Store {
         payload = merged.payload;
         deleted = merged.deleted;
       }
-      if (jsonEquals(payload, old) && wasDeleted == deleted) return;
+      if (jsonEquals(payload, old) && wasDeleted == deleted) return false;
       kind = switch ((wasDeleted, deleted)) {
         (_, true) => ChangeKind.deleted,
         (true, false) => ChangeKind.restored,
@@ -453,6 +467,7 @@ class Store {
       'member_id': memberId,
       'at': at,
     });
+    return true;
   }
 
   Future<void> setMyMember(String groupId, String? memberId) async {
@@ -508,9 +523,11 @@ class Store {
 
   // ------------------------------------------------------------------- sync
 
+  /// With [onlyFrom] nothing happens if the state is a different one by now.
   Future<void> setSyncState(
     String groupId,
     GroupSyncState state, {
+    GroupSyncState? onlyFrom,
     String? error,
     bool synced = false,
   }) async {
@@ -521,8 +538,8 @@ class Store {
         'sync_error': error,
         if (synced) 'last_synced_at': _timestamp(),
       },
-      where: 'id = ?',
-      whereArgs: [groupId],
+      where: onlyFrom == null ? 'id = ?' : 'id = ? AND sync_state = ?',
+      whereArgs: [groupId, if (onlyFrom != null) onlyFrom.name],
     );
     _notify(groupId);
   }
@@ -631,8 +648,16 @@ class Store {
     _notify(groupId);
   }
 
+  /// An answer for a group that was left in the meantime is dropped.
   Future<void> applyPull(String groupId, PullPage page) async {
     await db.transaction((txn) async {
+      final group = await txn.query(
+        'groups',
+        columns: ['id'],
+        where: 'id = ? AND sync_state = ?',
+        whereArgs: [groupId, GroupSyncState.on.name],
+      );
+      if (group.isEmpty) return;
       for (final change in page.changes) {
         await _recordRemoteHistory(txn, groupId, change);
         await _applyRemote(txn, groupId, change);

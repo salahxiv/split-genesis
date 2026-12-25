@@ -18,6 +18,9 @@ class RecurringService {
   final Rates? rates;
   final DateTime Function() _now;
 
+  /// Expenses per rule and run. The rest follows with the next start.
+  static const _atOnce = 200;
+
   static String expenseId(String recurringId, DateTime day) =>
       const Uuid().v5(Namespace.url.value, '$recurringId/${dayToString(day)}');
 
@@ -86,25 +89,33 @@ class RecurringService {
         continue; // Written by an app version this one does not know.
       }
       if (r.paused) continue;
-      for (final day in r.dueUntil(today)) {
+      final due = r
+          .dueUntil(today)
+          .where((day) => !known.contains(expenseId(r.id, day)))
+          .take(_atOnce);
+      for (final day in due) {
         final id = expenseId(r.id, day);
-        if (known.contains(id)) continue;
         final from = r.template.currency;
+        final own = r.template.rate;
+        // A rate the person entered stays. A daily rate of the past does not:
+        // without a current one the expense waits for its rate.
         final rate =
             from == currency
                 ? null
-                : await rates?.find(from, currency, day) ?? r.template.rate;
+                : own?.source == ExchangeRate.manual
+                ? own
+                : await rates?.find(from, currency, day);
         writes.add(
           Write(
             EntryType.expense,
             id,
             _on(r, day, rate).toJson(),
             onlyIfNew: true,
+            requires: (EntryType.recurring, r.id),
           ),
         );
       }
     }
-    await store.write(groupId, writes);
-    return writes.length;
+    return store.write(groupId, writes);
   }
 }

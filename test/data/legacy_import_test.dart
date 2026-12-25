@@ -98,6 +98,13 @@ void main() {
       expect(l.missingRates, isEmpty);
       expect(l.balances.values.fold<int>(0, (a, b) => a + b), 0);
       expect(l.balances['cem'], inInclusiveRange(-334, -333));
+      // Anna paid 10.00 for three, Ben gave 3.33 back (from version 2 on).
+      final paidBack = version >= 2 ? 333 : 0;
+      expect(
+        l.balances['ben'],
+        inInclusiveRange(-334 + paidBack, -333 + paidBack),
+      );
+      expect(l.balances['anna'], greaterThan(300));
       expect((await store.group('g1'))!.myMemberId, 'anna');
       expect((await store.group('g1'))!.syncState, GroupSyncState.local);
 
@@ -115,11 +122,56 @@ void main() {
       'currency': 'EUR',
     });
     await old.close();
+    await import();
+    final before = await store.entries('g1');
+    expect(before.length, greaterThan(4));
     // As if the app had been closed after the first group.
-    await store.createGroup(id: 'g1', writes: const []);
+    await store.forgetGroup('g2');
+    await store.db.delete('meta');
+    await store.write('g1', [
+      Write(EntryType.member, 'anna', {'name': 'Anna Maria'}),
+    ]);
+
     expect((await import())!.groups, 2);
-    expect((await store.groups()).map((g) => g.id).toSet(), {'g1', 'g2'});
+    expect((await store.entries('g2')).single.payload['name'], 'Flat');
+    final after = await store.entries('g1');
+    expect(after.map((e) => e.id), before.map((e) => e.id));
+    expect(
+      (await store.entry('g1', EntryType.member, 'anna'))!.payload['name'],
+      'Anna Maria',
+      reason: 'what was changed since then stays',
+    );
   });
+
+  test('repairing rounded parts does not create a debt', () async {
+    final old = await createLegacyDatabase(oldPath, 15);
+    const third = {'anna': 3.33, 'ben': 3.33, 'cem': 3.33};
+    await addLegacyExpense(old, 15, 'even', 10, third, payers: third);
+    await old.close();
+    await import();
+    final e = await expense('even');
+    expect(e.payers, e.shares);
+    expect(e.payers.values.fold<int>(0, (a, b) => a + b), 1000);
+    expect(e.needsReview, isFalse);
+  });
+
+  for (final version in [8, 15]) {
+    test('three decimal digits survive from schema $version', () async {
+      final old = await createLegacyDatabase(oldPath, version);
+      await addLegacyExpense(old, version, 'dinar', 1.234, {
+        'anna': 0.617,
+        'ben': 0.617,
+      }, currency: 'KWD');
+      await addLegacyExpense(old, version, 'tiny', 0.001, {
+        'anna': 0.001,
+      }, currency: 'KWD');
+      await old.close();
+      await import();
+      expect((await expense('dinar')).amount, 1234);
+      expect((await expense('dinar')).shares, {'anna': 617, 'ben': 617});
+      expect((await expense('tiny')).amount, 1);
+    });
+  }
 
   test('odd old data is repaired and marked, never dropped', () async {
     final old = await createLegacyDatabase(oldPath, 15);
@@ -196,9 +248,47 @@ void main() {
     expect((await expense('rent')).note, 'Ben: thanks');
     final rule = await store.entry('g1', EntryType.recurring, 'rent-r');
     expect(
-      Recurring.fromJson('rent-r', rule!.payload, 'EUR').start,
-      DateTime(2027, 1, 2),
+      Recurring.fromJson(
+        'rent-r',
+        rule!.payload,
+        'EUR',
+      ).dueUntil(DateTime(2027, 3)).toList(),
+      [DateTime(2027, 1, 2), DateTime(2027, 2, 2)],
     );
+  });
+
+  test('an imported repetition keeps the 31st and doubles nothing', () async {
+    final old = await createLegacyDatabase(oldPath, 15);
+    const monthly = {'is_recurring': 1, 'recurrence_interval': 'monthly'};
+    for (final (id, day) in [('old', '2026-10-31'), ('new', '2026-12-31')]) {
+      await addLegacyExpense(
+        old,
+        15,
+        id,
+        100,
+        {'anna': 100},
+        extra: {...monthly, 'expense_date': '${day}T10:00:00.000'},
+      );
+    }
+    await old.close();
+    await import();
+    Future<List<DateTime>> due(String id) async {
+      final rule = await store.entry('g1', EntryType.recurring, '$id-r');
+      return Recurring.fromJson(
+        id,
+        rule!.payload,
+        'EUR',
+      ).dueUntil(DateTime(2027, 3, 31)).toList();
+    }
+
+    final later = [
+      DateTime(2027, 1, 31),
+      DateTime(2027, 2, 28),
+      DateTime(2027, 3, 31),
+    ];
+    expect(await due('old'), [DateTime(2026, 12, 31), ...later]);
+    // Already entered for the 31st of December.
+    expect(await due('new'), later);
   });
 
   test('a damaged file does not take the app down', () async {

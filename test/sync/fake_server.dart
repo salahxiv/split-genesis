@@ -133,9 +133,16 @@ class FlakyServer implements SyncServer {
   /// The next pull fails after the push went through.
   bool failNextPull = false;
   int pushCalls = 0;
+  int pullCalls = 0;
+
+  /// Answers the next push with the id of another operation.
+  bool mixUpNextPush = false;
 
   /// Runs while a push is on its way.
   Future<void> Function()? duringPush;
+
+  /// Runs while a pull is on its way.
+  Future<void> Function()? duringPull;
 
   void _check() {
     if (offline) throw const SyncUnavailable('offline');
@@ -155,6 +162,10 @@ class FlakyServer implements SyncServer {
     final hook = duringPush;
     duringPush = null;
     await hook?.call();
+    if (mixUpNextPush) {
+      mixUpNextPush = false;
+      return [for (final _ in results) const PushAccepted('unknown', 2)];
+    }
     if (loseNextPushAnswer) {
       loseNextPushAnswer = false;
       throw const SyncUnavailable('connection lost');
@@ -165,10 +176,15 @@ class FlakyServer implements SyncServer {
   @override
   Future<PullPage> pull(String groupId, int cursor) async {
     _check();
+    pullCalls++;
     if (failNextPull) {
       failNextPull = false;
       throw const SyncUnavailable('500');
     }
-    return inner.pull(groupId, cursor);
+    final page = await inner.pull(groupId, cursor);
+    final hook = duringPull;
+    duringPull = null;
+    await hook?.call();
+    return page;
   }
 }

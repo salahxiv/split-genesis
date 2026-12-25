@@ -233,6 +233,68 @@ void main() {
       expect(l.suggestTransfers(), isEmpty);
     });
 
+    ExchangeRate usd(String value) => ExchangeRate(
+      from: 'USD',
+      to: 'EUR',
+      value: value,
+      source: 'test',
+      date: DateTime(2026),
+    );
+
+    test('who paid their own share owes nothing after converting', () {
+      final l = ledger([
+        expense(
+          'e',
+          2,
+          {'a': 1, 'b': 1},
+          {'a': 1, 'b': 1},
+          currency: 'USD',
+          r: usd('0.5'),
+        ),
+        expense(
+          'f',
+          500,
+          {'a': 101, 'b': 399},
+          {'a': 101, 'c': 399},
+          currency: 'USD',
+          r: usd('0.777'),
+        ),
+      ]);
+      expect(l.balances['a'], 0);
+      expect(l.balances['b'], -l.balances['c']!);
+    });
+
+    test('a mistyped rate neither crashes nor turns the balance around', () {
+      final huge = [
+        for (var i = 0; i < 1000; i++)
+          expense(
+            'e$i',
+            100000000000,
+            {'a': 100000000000},
+            {'b': 100000000000},
+            currency: 'USD',
+            r: usd('999999999999999999'),
+          ),
+      ];
+      final l = ledger(huge);
+      expect(l.missingRates, hasLength(1000));
+      expect(l.balances.values, everyElement(0));
+
+      final large = ledger([
+        for (var i = 0; i < 1000; i++)
+          expense(
+            'e$i',
+            100000000000,
+            {'a': 100000000000},
+            {'b': 100000000000},
+            currency: 'USD',
+            r: usd('10000'),
+          ),
+      ]);
+      expect(large.balances['a'], 1000000000000000000);
+      expect(large.suggestTransfers().single.from, 'b');
+    });
+
     test('a refund reverses an expense', () {
       final l = ledger([
         expense('e', 900, {'a': 900}, {'a': 300, 'b': 300, 'c': 300}),

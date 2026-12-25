@@ -93,6 +93,28 @@ void main() {
     expect(ExpenseDraft.edit(group(), e).build().toJson(), e.toJson());
   });
 
+  test('an untouched split keeps the extra cent where it is', () {
+    for (final shares in [
+      {'anna': 51, 'ben': 50},
+      {'anna': 50, 'ben': 51},
+    ]) {
+      final e = Expense(
+        id: 'from-a-repetition',
+        amount: 101,
+        currency: 'EUR',
+        date: DateTime(2026, 12, 20),
+        payers: const {'anna': 101},
+        mode: SplitMode.equal,
+        inputs: const {'anna': 1, 'ben': 1},
+        shares: shares,
+      );
+      final d = ExpenseDraft.edit(group(), e)..note = 'corrected';
+      expect(d.build().shares, shares);
+      type(d, '3,00');
+      expect(d.build().shares, {'anna': 150, 'ben': 150});
+    }
+  });
+
   test('changing the mode keeps the amounts', () {
     final d = ExpenseDraft.create(group());
     type(d, '100,00');
@@ -162,9 +184,27 @@ void main() {
   test('another currency needs a rate and drops the old one', () {
     final d = ExpenseDraft.create(group());
     type(d, '12,50');
+    ExchangeRate rate(String from, String value) => ExchangeRate(
+      from: from,
+      to: 'EUR',
+      value: value,
+      source: 'test',
+      date: DateTime(2026),
+    );
+    d
+      ..setCurrency('USD')
+      ..rate = rate('USD', '0.8');
+    expect(d.converted, 1000);
     d.setCurrency('JPY');
     expect(d.amount, 12);
     expect(d.converted, isNull);
+    // The answer for dollars arrives after yen were chosen.
+    d.rate = rate('USD', '0.8');
+    expect(d.rate, isNull);
+    d.rate = rate('JPY', '999999999999999999');
+    expect(d.canSave, isFalse, reason: 'mistyped');
+    d.rate = null;
+    expect(d.canSave, isTrue, reason: 'the rate can follow later');
     d.setCurrency('EUR');
     expect(d.converted, 1200);
   });

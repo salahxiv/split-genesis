@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' show max;
 
 import '../core/money/exchange_rate.dart';
 import '../core/money/ledger.dart';
@@ -42,10 +43,19 @@ Map<String, int> _sorted(Map<String, int> m) => {
 Json? rateToJson(ExchangeRate? r) =>
     r == null
         ? null
-        : {'value': r.value, 'source': r.source, 'date': dayToString(r.date)};
+        : {
+          'from': r.from,
+          'to': r.to,
+          'value': r.value,
+          'source': r.source,
+          'date': dayToString(r.date),
+        };
 
+/// Null if the stored rate belongs to other currencies: using it anyway would
+/// silently produce a wrong balance.
 ExchangeRate? rateFromJson(Object? json, String from, String to) {
   if (json is! Map || from == to) return null;
+  if (json['from'] != from || json['to'] != to) return null;
   final value = json['value'];
   if (value is! String || !ExchangeRate.isValid(value)) return null;
   return ExchangeRate(
@@ -266,6 +276,7 @@ class Recurring {
     required this.unit,
     required this.every,
     required this.start,
+    this.from,
     this.paused = false,
   });
 
@@ -276,6 +287,10 @@ class Recurring {
   final RecurrenceUnit unit;
   final int every;
   final DateTime start;
+
+  /// Due dates before this day are skipped. Rules from old data keep their
+  /// rhythm this way without creating expenses for the past.
+  final DateTime? from;
   final bool paused;
 
   Json toJson() => {
@@ -283,24 +298,28 @@ class Recurring {
     'unit': unit.name,
     'every': every,
     'start': dayToString(start),
+    'from': from == null ? null : dayToString(from!),
     'paused': paused,
   };
 
-  factory Recurring.fromJson(String id, Json json, String groupCurrency) =>
-      Recurring(
-        id: id,
-        template: Expense.fromJson(
-          id,
-          (json['template'] as Map).cast<String, Object?>(),
-          groupCurrency,
-        ),
-        unit:
-            RecurrenceUnit.values.asNameMap()[json['unit']] ??
-            RecurrenceUnit.month,
-        every: (json['every'] as num? ?? 1).toInt(),
-        start: dayFromString(json['start'] as String),
-        paused: json['paused'] == true,
-      );
+  factory Recurring.fromJson(
+    String id,
+    Json json,
+    String groupCurrency,
+  ) => Recurring(
+    id: id,
+    template: Expense.fromJson(
+      id,
+      (json['template'] as Map).cast<String, Object?>(),
+      groupCurrency,
+    ),
+    unit:
+        RecurrenceUnit.values.asNameMap()[json['unit']] ?? RecurrenceUnit.month,
+    every: max(1, (json['every'] as num? ?? 1).toInt()),
+    start: dayFromString(json['start'] as String),
+    from: json['from'] == null ? null : dayFromString(json['from'] as String),
+    paused: json['paused'] == true,
+  );
 
   /// Due date number [index]. Always counted from [start], so the 31st stays
   /// the 31st after a short month.
@@ -325,14 +344,12 @@ class Recurring {
   }
 
   /// All due dates up to and including [today].
-  List<DateTime> dueUntil(DateTime today) {
-    final result = <DateTime>[];
-    for (var i = 0; i < 1000; i++) {
+  Iterable<DateTime> dueUntil(DateTime today) sync* {
+    for (var i = 0; ; i++) {
       final due = dueDate(i);
-      if (due.isAfter(today)) break;
-      result.add(due);
+      if (due.isAfter(today)) return;
+      if (from == null || !due.isBefore(from!)) yield due;
     }
-    return result;
   }
 }
 

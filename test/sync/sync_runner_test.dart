@@ -75,8 +75,35 @@ void main() {
     await _pause();
     final bad = dinner(id: 'bad').toJson()..['shares'] = {'anna': 1};
     await anna.store.write(g, [Write(EntryType.expense, 'bad', bad)]);
-    await _pause(200);
-    expect(anna.net.pushCalls, lessThan(4));
+    await _pause();
+    expect(
+      (await anna.store.entry(g, EntryType.expense, 'bad'))!.rejected,
+      'invalid_shares',
+    );
+    final calls = anna.net.pushCalls;
+    await _pause(150);
+    expect(anna.net.pushCalls, calls);
+  });
+
+  test('a group that was just joined fills itself', () async {
+    await anna.store.setSyncState(g, GroupSyncState.on);
+    await anna.save(dinner());
+    await anna.sync();
+    await server.addAccess(g, 'ben');
+    final ben = await Device.create('ben', server);
+    final his = SyncRunner(
+      ben.store,
+      ben.net,
+      delay: const Duration(milliseconds: 5),
+    );
+    addTearDown(his.stop);
+    his.start();
+    await ben.store.addJoinedGroup(g, myMemberId: 'ben');
+    await _pause();
+    expect(await ben.titles(), ['Dinner']);
+    final calls = ben.net.pullCalls;
+    await _pause(100);
+    expect(ben.net.pullCalls, calls, reason: 'quiet afterwards');
   });
 
   test('tries again after a failure until it works', () async {

@@ -16,6 +16,7 @@ class ExpenseDraft extends ChangeNotifier {
     this.group,
     this.id,
     this.opened,
+    this._before,
     this._input,
     this._currency,
     this._date,
@@ -32,6 +33,7 @@ class ExpenseDraft extends ChangeNotifier {
       group,
       const Uuid().v4(),
       null,
+      null,
       AmountInput.empty(Currency.of(group.currency).digits),
       group.currency,
       DateTime(day.year, day.month, day.day),
@@ -47,6 +49,7 @@ class ExpenseDraft extends ChangeNotifier {
             group,
             e.id,
             opened ?? e.toJson(),
+            e,
             AmountInput.of(e.amount, Currency.of(e.currency).digits),
             e.currency,
             e.date,
@@ -81,6 +84,7 @@ class ExpenseDraft extends ChangeNotifier {
 
   /// The stored state when editing began, null for a new expense.
   final Json? opened;
+  final Expense? _before;
 
   String title = '';
   String category = 'general';
@@ -126,7 +130,13 @@ class ExpenseDraft extends ChangeNotifier {
   set input(AmountInput v) => _set(() => _input = v);
   set date(DateTime v) => _set(() => _date = v);
   set isRefund(bool v) => _set(() => _isRefund = v);
-  set rate(ExchangeRate? v) => _set(() => _rate = v);
+
+  /// Ignores a rate for other currencies. It can arrive late, after the person
+  /// has already chosen another currency.
+  set rate(ExchangeRate? v) {
+    if (v != null && (v.from != _currency || v.to != group.currency)) return;
+    _set(() => _rate = v);
+  }
 
   void touch() => notifyListeners();
 
@@ -161,8 +171,18 @@ class ExpenseDraft extends ChangeNotifier {
   int get payersMissing =>
       payer != null ? 0 : amount - payers.values.fold<int>(0, (a, b) => a + b);
 
-  SplitResult get split =>
-      computeSplit(mode: mode, total: amount, inputs: inputs, seed: id);
+  /// As long as nobody touches amount or split, the stored shares stay. They
+  /// can carry the extra cent elsewhere, for example after a repetition.
+  SplitResult get split {
+    final b = _before;
+    if (b != null &&
+        b.amount == amount &&
+        b.mode == mode &&
+        mapEquals(b.inputs, inputs)) {
+      return SplitOk(b.shares);
+    }
+    return computeSplit(mode: mode, total: amount, inputs: inputs, seed: id);
+  }
 
   /// Amount per person, for as long as the split adds up.
   Map<String, int> get shares => switch (split) {
@@ -206,7 +226,15 @@ class ExpenseDraft extends ChangeNotifier {
       _set(() => inputs[memberId] = value);
 
   bool get canSave =>
-      amount > 0 && (payer != null || payersMissing == 0) && split is SplitOk;
+      amount > 0 &&
+      amount <= maxAmountMinor &&
+      (payer != null || payersMissing == 0) &&
+      split is SplitOk &&
+      !rateTooLarge;
+
+  /// The rate must be mistyped: the result is beyond every sensible amount.
+  bool get rateTooLarge =>
+      isForeign && _rate != null && _rate!.convert(amount) == null;
 
   /// The amount in the currency of the group, null while the rate is unknown.
   int? get converted => isForeign ? _rate?.convert(amount) : amount;

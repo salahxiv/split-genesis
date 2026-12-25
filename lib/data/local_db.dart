@@ -115,6 +115,7 @@ class LocalDb {
       day TEXT NOT NULL,
       currency TEXT NOT NULL,
       per_euro TEXT NOT NULL,
+      quoted_on TEXT NOT NULL,
       PRIMARY KEY (day, currency)
     )
     ''',

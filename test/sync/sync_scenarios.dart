@@ -327,6 +327,40 @@ void syncScenarios(TestServer Function() newServer, {int randomRuns = 25}) {
     await expectSame();
   });
 
+  test('switched off during a push: nothing more is sent', () async {
+    await anna.save(dinner(amount: 6000));
+    anna.net.duringPush = () async {
+      await anna.store.setSyncState(g, GroupSyncState.local);
+      await anna.save(dinner(amount: 7000));
+    };
+    await anna.sync();
+    expect((await anna.store.group(g))!.syncState, GroupSyncState.local);
+    await ben.sync();
+    expect((await ben.expense('e1'))!.amount, 6000);
+    expect((await anna.expense('e1'))!.amount, 7000);
+  });
+
+  test('left during a pull: the late answer is dropped', () async {
+    await anna.save(dinner(id: 'e2', title: 'Taxi'));
+    await anna.sync();
+    ben.net.duringPull = () => ben.store.forgetGroup(g);
+    await ben.sync();
+    expect(await ben.store.group(g), isNull);
+    expect(await ben.store.entries(g), isEmpty);
+  });
+
+  test('an answer to another question counts as no answer', () async {
+    await anna.save(dinner(title: 'Pizza'));
+    anna.net.mixUpNextPush = true;
+    final calls = anna.net.pushCalls;
+    await anna.trySync();
+    expect(anna.net.pushCalls, calls + 1);
+    expect(await anna.store.pendingCount(g), 1);
+    await settle();
+    expect(await ben.titles(), ['Pizza']);
+    await expectSame();
+  });
+
   test('a change that arrives while the editor is open is not lost', () async {
     final opened = dinner().toJson();
     await ben.save(dinner(title: 'Pizza'));

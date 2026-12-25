@@ -106,6 +106,8 @@ class GroupData {
     return isShared && e.dirty ? Delivery.waiting : Delivery.done;
   }
 
+  /// [entries] includes deleted ones: they are not shown, but a deletion that
+  /// was not sent yet counts as waiting.
   factory GroupData.build(
     GroupRow row,
     List<Entry> entries,
@@ -145,6 +147,7 @@ class GroupData {
 
     for (final e in entries) {
       if (e.dirty) e.rejected == null ? pending++ : refused++;
+      if (e.deleted) continue;
       try {
         read(e);
       } on FormatException {

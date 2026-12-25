@@ -10,12 +10,13 @@ Entry _entry(
   Json payload, {
   int hour = 0,
   bool dirty = false,
+  bool deleted = false,
   String? rejected,
 }) => Entry(
   type: type,
   id: id,
   payload: payload,
-  deleted: false,
+  deleted: deleted,
   version: 1,
   changeId: 'c-$id',
   dirty: dirty,
@@ -119,6 +120,19 @@ void main() {
       ],
       [Delivery.done, Delivery.waiting, Delivery.refused],
     );
+    // A deletion waits as well, but the expense is gone at once.
+    final deleting = _build([
+      _entry(
+        EntryType.expense,
+        'a',
+        _expense(1, day),
+        dirty: true,
+        deleted: true,
+      ),
+    ]);
+    expect(deleting.pending, 1);
+    expect(deleting.timeline, isEmpty);
+    expect(deleting.ledger.isSettled, isTrue);
     // A group that never leaves the device has nothing to transfer.
     final local = _build(entries, state: GroupSyncState.local);
     expect(local.pending, 0);

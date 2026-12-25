@@ -168,35 +168,48 @@ class Cloud implements SyncServer {
 
   /// Emits a group id whenever something changed in one of the groups of this
   /// user. Only a hint to pull; a missed event does no harm.
+  ///
+  /// Listening alone never creates a user: as long as nothing is shared, this
+  /// device stays unknown to the server.
   Stream<String> groupChanges() {
     late final StreamController<String> controller;
+    StreamSubscription<AuthState>? sessions;
     RealtimeChannel? channel;
+
+    RealtimeChannel subscribe() =>
+        _client
+            .channel('sg_groups')
+            .onPostgresChanges(
+              event: PostgresChangeEvent.update,
+              schema: 'public',
+              table: 'sg_groups',
+              callback: (change) {
+                final id = change.newRecord['id'];
+                if (id is String && !controller.isClosed) controller.add(id);
+              },
+            )
+            .subscribe();
+
+    Future<void> unsubscribe() async {
+      final c = channel;
+      channel = null;
+      if (c != null) await _client.removeChannel(c);
+    }
+
     controller = StreamController(
-      onListen: () async {
-        try {
-          await _signIn();
-        } catch (_) {
-          return; // No network. The regular sync takes over.
-        }
-        channel =
-            _client
-                .channel('sg_groups')
-                .onPostgresChanges(
-                  event: PostgresChangeEvent.update,
-                  schema: 'public',
-                  table: 'sg_groups',
-                  callback: (change) {
-                    final id = change.newRecord['id'];
-                    if (id is String && !controller.isClosed) {
-                      controller.add(id);
-                    }
-                  },
-                )
-                .subscribe();
+      onListen: () {
+        if (isSignedIn) channel = subscribe();
+        sessions = _client.auth.onAuthStateChange.listen((state) {
+          if (state.session == null) {
+            unawaited(unsubscribe());
+          } else {
+            channel ??= subscribe();
+          }
+        }, onError: (_) {}); // No network. The regular sync takes over.
       },
       onCancel: () async {
-        final c = channel;
-        if (c != null) await _client.removeChannel(c);
+        await sessions?.cancel();
+        await unsubscribe();
       },
     );
     return controller.stream;
