@@ -322,6 +322,20 @@ class Store {
       ) ??
       0;
 
+  /// Own changes that only this phone has: waiting, refused, or displaced by
+  /// a change of somebody else.
+  Future<int> unsentCount(String groupId) => _unsent(db, groupId);
+
+  Future<int> _unsent(DatabaseExecutor on, String groupId) async =>
+      Sqflite.firstIntValue(
+        await on.rawQuery(
+          'SELECT (SELECT COUNT(*) FROM entries WHERE group_id = ? AND dirty = 1)'
+          ' + (SELECT COUNT(*) FROM conflicts WHERE group_id = ?)',
+          [groupId, groupId],
+        ),
+      ) ??
+      0;
+
   // ---------------------------------------------------------------- writing
 
   Future<void> createGroup({
@@ -480,10 +494,81 @@ class Store {
     _notify(groupId);
   }
 
-  /// Removes the group from this device only.
-  Future<void> forgetGroup(String groupId) async {
-    await db.delete('groups', where: 'id = ?', whereArgs: [groupId]);
+  /// Removes the group from this device only. With [lose], nothing is removed
+  /// if more changes than that never got to the others; returns their number.
+  Future<int> forgetGroup(String groupId, {int? lose}) async {
+    final unsent = await db.transaction((txn) async {
+      final unsent = lose == null ? 0 : await _unsent(txn, groupId);
+      if (unsent > (lose ?? 0)) return unsent;
+      await txn.delete('groups', where: 'id = ?', whereArgs: [groupId]);
+      return 0;
+    });
+    if (unsent == 0) _notify(groupId);
+    return unsent;
+  }
+
+  /// Turns a group that can no longer be shared into an own one that can be
+  /// edited again. Everything comes along: deleted entries, the history, and
+  /// decisions that are still open. Returns the new id.
+  Future<String> continueAsCopy(String groupId) async {
+    final id = _newId();
+    await db.transaction((txn) async {
+      final group = await txn.query(
+        'groups',
+        where: 'id = ?',
+        whereArgs: [groupId],
+      );
+      await txn.insert('groups', {
+        'id': id,
+        'my_member_id': group.single['my_member_id'],
+        'created_at': group.single['created_at'],
+      });
+      for (final (table, column) in [
+        ('entries', 'id'),
+        ('history', 'entry_id'),
+        ('conflicts', 'entry_id'),
+      ]) {
+        // Name and currency are an entry with the id of the group.
+        await txn.update(
+          table,
+          {column: id},
+          where: "group_id = ? AND type = 'group'",
+          whereArgs: [groupId],
+        );
+        await txn.update(
+          table,
+          {'group_id': id},
+          where: 'group_id = ?',
+          whereArgs: [groupId],
+        );
+      }
+      // Should the copy be shared one day, all of it is new to the server. It
+      // would take changes with known numbers for repeated ones.
+      await txn.update(
+        'entries',
+        {
+          'version': 0,
+          'dirty': 1,
+          'base': null,
+          'base_deleted': 0,
+          'rejected': null,
+        },
+        where: 'group_id = ?',
+        whereArgs: [id],
+      );
+      // Who did what and when stays as it was, before everything that a new
+      // server will count.
+      await txn.update(
+        'history',
+        {'seq': 0},
+        where: 'group_id = ?',
+        whereArgs: [id],
+      );
+      await txn.delete('groups', where: 'id = ?', whereArgs: [groupId]);
+    });
     _notify(groupId);
+    _notify(id);
+    return id;
   }
 
   /// Closes a conflict. With [useMine] the own version is written again as a
@@ -566,14 +651,21 @@ class Store {
     _notify(groupId);
   }
 
-  /// Whether there are groups on the server that this device has read.
+  /// Whether the server has something from this device or for it. Operations
+  /// wait in the outbox only after the server has accepted the group, and an
+  /// answer to them can be lost. A group without any entry was joined and not
+  /// fetched yet.
   Future<bool> hasSharedGroups() async {
-    final rows = await db.query(
-      'groups',
-      columns: ['id'],
-      where: 'sync_state = ? AND cursor > 0',
-      whereArgs: [GroupSyncState.on.name],
-      limit: 1,
+    final rows = await db.rawQuery(
+      '''
+      SELECT 1 FROM groups g WHERE sync_state = ? AND (
+        cursor > 0 OR EXISTS (
+          SELECT 1 FROM entries e WHERE e.group_id = g.id AND e.version > 0
+        ) OR EXISTS (SELECT 1 FROM outbox o WHERE o.group_id = g.id)
+        OR NOT EXISTS (SELECT 1 FROM entries e WHERE e.group_id = g.id)
+      ) LIMIT 1
+      ''',
+      [GroupSyncState.on.name],
     );
     return rows.isNotEmpty;
   }
@@ -776,23 +868,31 @@ class Store {
   ) async {
     final at = change.at.toUtc().toIso8601String();
     // The clock of the server puts the changes of all devices in one order.
-    final known = await txn.update(
+    final known = await txn.query(
       'history',
-      {
-        'seq': change.seq,
-        'at': at,
-        if (change.memberId != null) 'member_id': change.memberId,
-      },
+      columns: ['seq'],
       where: 'group_id = ? AND change_id = ?',
       whereArgs: [groupId, change.opId],
     );
-    if (known > 0) return;
+    if (known.isNotEmpty) {
+      await txn.update(
+        'history',
+        {
+          'seq': change.seq,
+          'at': at,
+          if (change.memberId != null) 'member_id': change.memberId,
+        },
+        where: 'group_id = ? AND change_id = ? AND seq IS NULL',
+        whereArgs: [groupId, change.opId],
+      );
+      return;
+    }
     final previous = await txn.query(
       'history',
       columns: ['kind'],
       where: 'group_id = ? AND type = ? AND entry_id = ? AND seq IS NOT NULL',
       whereArgs: [groupId, change.type, change.id],
-      orderBy: 'seq DESC',
+      orderBy: 'seq DESC, at DESC, rowid DESC',
       limit: 1,
     );
     final wasDeleted =

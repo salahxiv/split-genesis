@@ -8,6 +8,7 @@ import '../../core/money/money_format.dart';
 import '../../core/money/split.dart';
 import '../../domain/group_data.dart';
 import '../../domain/models.dart';
+import '../../sync/merge.dart' show jsonEquals;
 
 /// An expense while it is being entered or edited. Holds no widgets, so every
 /// rule can be tested on its own.
@@ -29,7 +30,7 @@ class ExpenseDraft extends ChangeNotifier {
   factory ExpenseDraft.create(GroupData group, {DateTime? today}) {
     final people = group.active;
     final day = today ?? DateTime.now();
-    return ExpenseDraft._(
+    final draft = ExpenseDraft._(
       group,
       const Uuid().v4(),
       null,
@@ -41,6 +42,7 @@ class ExpenseDraft extends ChangeNotifier {
       SplitMode.equal,
       {for (final m in people) m.id: 1},
     );
+    return draft.._atStart = draft._entered;
   }
 
   factory ExpenseDraft.edit(GroupData group, Expense e, {Json? opened}) {
@@ -76,7 +78,7 @@ class ExpenseDraft extends ChangeNotifier {
         ..mode = SplitMode.exact
         ..inputs = Map.of(e.shares);
     }
-    return draft;
+    return draft.._atStart = draft._entered;
   }
 
   final GroupData group;
@@ -108,6 +110,34 @@ class ExpenseDraft extends ChangeNotifier {
   /// Per participant: 1, a weight, basis points or minor units.
   Map<String, int> inputs;
 
+  /// Everything a person can enter. A daily rate comes on its own.
+  Json get _entered => {
+    'amount': amount,
+    'currency': _currency,
+    'rate': _rate?.source == ExchangeRate.manual ? _rate!.value : null,
+    'date': dayToString(_date),
+    'payer': payer,
+    'payers': Map.of(payers),
+    'mode': mode.name,
+    'inputs': Map.of(inputs),
+    'title': title.trim(),
+    'category': category,
+    'note': note.trim(),
+    'repeat': '$repeat',
+    'refund': _isRefund,
+  };
+  late final Json _atStart;
+
+  /// Whether something would be lost by closing the editor.
+  bool get isChanged => !jsonEquals(_entered, _atStart);
+
+  /// Fields whose text is not a number.
+  final _unreadable = <String>{};
+  bool get isReadable => _unreadable.isEmpty;
+
+  /// The person decided who takes part and how.
+  var _splitChosen = false;
+
   bool get isNew => opened == null;
   AmountInput get input => _input;
   int get amount => _input.minor;
@@ -117,13 +147,14 @@ class ExpenseDraft extends ChangeNotifier {
   bool get isRefund => _isRefund;
   bool get isForeign => _currency != group.currency;
 
-  /// Members to choose from: active ones, and former ones already in here.
+  /// Members to choose from: active ones, and former ones that were already in
+  /// here. They stay on the screen while their amount is typed again.
   List<Member> get people => [
     for (final m in group.members.values)
       if (!m.removed ||
-          inputs.containsKey(m.id) ||
-          payers.containsKey(m.id) ||
-          payer == m.id)
+          (_before?.payers.containsKey(m.id) ?? false) ||
+          (_before?.inputs.containsKey(m.id) ?? false) ||
+          (_before?.shares.containsKey(m.id) ?? false))
         m,
   ];
 
@@ -153,6 +184,7 @@ class ExpenseDraft extends ChangeNotifier {
   });
 
   void setPayer(String memberId) => _set(() {
+    _unreadable.clear();
     payer = memberId;
     payers = {};
   });
@@ -163,9 +195,17 @@ class ExpenseDraft extends ChangeNotifier {
     payer = null;
   });
 
-  void setPayerAmount(String memberId, int value) => _set(() {
-    value > 0 ? payers[memberId] = value : payers.remove(memberId);
+  /// Null means that the text in the field is not a number. The last amount
+  /// stays until there is a new one.
+  void setPayerAmount(String memberId, int? value) => _set(() {
+    if (!_isNumber(memberId, value)) return;
+    value! > 0 ? payers[memberId] = value : payers.remove(memberId);
   });
+
+  bool _isNumber(String memberId, int? value) {
+    value == null ? _unreadable.add(memberId) : _unreadable.remove(memberId);
+    return value != null;
+  }
 
   /// What is still missing from the payers; negative if it is too much.
   int get payersMissing =>
@@ -193,11 +233,15 @@ class ExpenseDraft extends ChangeNotifier {
   /// Changes the mode and keeps the result as close as possible to before.
   void setMode(SplitMode next) => _set(() {
     if (next == mode) return;
+    _splitChosen = true;
+    _unreadable.clear();
     final before = shares;
     final people = [
       for (final e in inputs.entries)
         if (e.value > 0 || mode == SplitMode.equal) e.key,
     ];
+    // Without an amount everybody is at zero. They take part all the same.
+    if (people.isEmpty) people.addAll(inputs.keys);
     if (people.isEmpty) people.addAll(group.active.map((m) => m.id));
     final even = {for (final p in people) p: 1};
     final weights = before.values.any((v) => v > 0) ? before : even;
@@ -214,6 +258,8 @@ class ExpenseDraft extends ChangeNotifier {
   });
 
   void setParticipant(String memberId, bool takesPart) => _set(() {
+    _splitChosen = true;
+    _unreadable.remove(memberId);
     if (!takesPart) {
       inputs.remove(memberId);
     } else {
@@ -222,10 +268,37 @@ class ExpenseDraft extends ChangeNotifier {
     }
   });
 
-  void setInput(String memberId, int value) =>
-      _set(() => inputs[memberId] = value);
+  /// See [setPayerAmount].
+  void setInput(String memberId, int? value) => _set(() {
+    _splitChosen = true;
+    if (_isNumber(memberId, value)) inputs[memberId] = value!;
+  });
+
+  /// Takes over what an earlier expense was for, and also how it was split,
+  /// unless the person has already decided that.
+  void repeatFrom(ExpenseItem earlier) => _set(() {
+    final e = earlier.expense;
+    title = e.title;
+    category = e.category;
+    if (_splitChosen) return;
+    final active = {for (final m in group.active) m.id};
+    mode = SplitMode.equal;
+    inputs = {for (final id in active) id: 1};
+    if (e.mode == SplitMode.exact || !active.containsAll(e.inputs.keys)) return;
+    // Whoever came later was not left out on purpose.
+    final newcomers = active.where(
+      (id) => group.memberSince[id]!.isAfter(earlier.entry.createdAt),
+    );
+    if (e.mode == SplitMode.equal) {
+      inputs = {for (final id in e.inputs.keys.followedBy(newcomers)) id: 1};
+    } else if (newcomers.isEmpty) {
+      mode = e.mode;
+      inputs = Map.of(e.inputs);
+    }
+  });
 
   bool get canSave =>
+      isReadable &&
       amount > 0 &&
       amount <= maxAmountMinor &&
       (payer != null || payersMissing == 0) &&

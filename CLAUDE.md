@@ -1,78 +1,32 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for working with this repository. The concept is in `docs/KONZEPT.md`, the architecture in `docs/ARCHITECTURE.md`. Read the latter before touching money, storage or sync.
 
-## Project Overview
-
-Split Genesis is a Flutter mobile expense-splitting app (iOS/Android). It uses an offline-first architecture with SQLite as the local source of truth and Supabase for cloud sync and real-time collaboration.
-
-## Common Commands
+## Commands
 
 | Task | Command |
 |---|---|
-| Get dependencies | `flutter pub get` |
-| Run the app | `flutter run` |
-| Run tests | `flutter test` |
-| Run a single test | `flutter test test/widget_test.dart` |
-| Analyze/lint | `flutter analyze` |
-| Build APK | `flutter build apk` |
-| Build iOS | `flutter build ios` |
+| Dependencies | `flutter pub get` |
+| Format | `dart format .` |
+| Lint | `flutter analyze` |
+| Tests | `flutter test`, single file: `flutter test test/app/flows_test.dart` |
+| Pictures of all screens | `flutter test --dart-define=PICTURES=<directory> test/app/screens_test.dart` |
+| Access rules | `supabase/tests/run_plain.sh` (PostgreSQL via `PGHOST`, `PGPORT`, `PGUSER`) |
+| Tests against a server | set `SG_TEST_URL` and `SG_TEST_KEY`, then `flutter test test/server` |
+| Whole journeys on an emulator or simulator | start a server, then `SERVER_URL=... ANON_KEY=... tool/e2e/run.sh android` or `ios` |
+| Texts | edit `lib/l10n/app_en.arb` and `app_de.arb`, then `flutter gen-l10n` |
+| iOS simulator, Xcode 27 | `FLUTTER_XCODE_ARCHS=arm64 flutter build ios --simulator --debug` |
 
-Linting extends `package:flutter_lints/flutter.yaml` (configured in `analysis_options.yaml`).
+## Rules
 
-## Architecture
-
-### Structure
-
-Single Flutter app (not a monorepo). All application code lives under `lib/` with a feature-based organization:
-
-- `lib/core/` — Shared infrastructure (database, sync, auth, theme, navigation, notifications)
-- `lib/features/` — Feature modules: `groups/`, `members/`, `expenses/`, `balances/`, `settlements/`, `activity/`
-
-Each feature follows: **models → repositories → providers → screens** (sometimes `widgets/` or `services/`).
-
-### State Management
-
-**Riverpod** (`flutter_riverpod`) with `AsyncNotifierProvider` and `FutureProvider.family`. Data flow:
-
-`Screen (ConsumerWidget)` → watches `Provider` → `AsyncNotifier` calls `Repository` → `Repository` queries `DatabaseHelper`
-
-### Data Layer
-
-- **SQLite** (`sqflite`) is the local source of truth — schema version 7 with 7 tables
-- **Supabase** for cloud backend (Postgres + Realtime + anonymous auth)
-- **Repository pattern** — each feature has a `*Repository` wrapping `DatabaseHelper`; no direct DB access from providers
-- **UUIDs** (v4 strings) for all entity IDs
-- **Timestamps** stored as ISO 8601 strings in SQLite
-
-### Sync Architecture
-
-- Offline-first: UI reads from SQLite, sync happens in background
-- All tables have `sync_status` column (`'pending'` or `'synced'`)
-- `SyncService` handles push (local→cloud) and pull (cloud→local)
-- Supabase Realtime subscriptions on all tables, debounced 500ms per group
-- On connectivity restore, `pushPendingChanges()` flushes all pending rows
-- Group sharing via 8-char alphanumeric codes + deep links (`splitgenesis://join/CODE`)
-
-### Key Patterns
-
-- **Singleton services** use `static final instance = Cls._()` pattern: `DatabaseHelper`, `SyncService`, `AuthService`, `NotificationService`, `DeepLinkService`, `ActivityLogger`
-- **Performance logging** via `debugPrint('[PERF] ...')` with `Stopwatch`
-- **Navigation** uses imperative `Navigator.push` with `slideRoute()` helper (no named routes)
-- **Theme** is Material 3, iOS-inspired palette, with light + dark modes in `core/theme/app_theme.dart`
-
-### Expense System
-
-- Split types: Equal, Exact, Percent, Shares
-- Multi-payer support (`expense_payers` table, added in schema v7)
-- Add expense UI is a 3-step `PageView` bottom sheet wizard (Essentials → Split → Review)
-- Debt simplification uses a greedy algorithm in `features/balances/services/debt_calculator.dart`
-
-### Cloud Config
-
-Supabase instance is self-hosted at `api.devsalah.com` (config in `core/config/supabase_config.dart`). Supabase SQL schema with RLS policies is in `supabase/migrations/001_initial_schema.sql`.
-
-## Reference Documents
-
-- `architecture_and_models.md` — Design doc with data models and algorithm details
-- `market_analysis.md` — UX research and competitive analysis
+- **Money is never a `double`.** Amounts are integers in the smallest unit of the currency, rates are exact decimals. Use `lib/core/money/`; do not calculate anywhere else.
+- **The interface reads and writes only the local database**, through `Store`. It never waits for the network and never talks to the server itself, except on the screens for sharing.
+- **An entry is written as a whole**, in one transaction with its operation in the outbox. Nothing is ever deleted locally or on the server, only marked.
+- **Members are never removed**, only marked, so that old expenses stay correct.
+- **Access is decided by the server**, in the functions of `supabase/migrations`. Tables are closed. Every new function needs an attack in `supabase/tests/access_test.sql`.
+- **Never change a migration that is live.** Add a new one.
+- **Every text exists in German and English.** No text in widgets, no currency symbol or number format by hand.
+- **Colour never carries meaning alone.** There is always a word, a side or a sign.
+- **Writing goes through `context.save`**, and a finished screen closes itself with `navigator.close(route)`. See "Screens" in the architecture.
+- New screens go into `test/app/screens_test.dart`; it checks size of touch targets, labels, contrast and large text.
+- No service that sees names or amounts besides our own server.

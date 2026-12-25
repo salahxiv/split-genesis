@@ -39,6 +39,7 @@ class GroupData {
     required this.row,
     required this.info,
     required this.members,
+    required this.memberSince,
     required this.timeline,
     required this.recurring,
     required this.conflicts,
@@ -53,6 +54,7 @@ class GroupData {
 
   /// Everybody who was ever in the group, by id.
   final Map<String, Member> members;
+  final Map<String, DateTime> memberSince;
 
   /// Expenses and payments, newest first.
   final List<TimelineItem> timeline;
@@ -99,6 +101,12 @@ class GroupData {
 
   int balance(String memberId) => ledger.balances[memberId] ?? 0;
 
+  /// Whether every entry counts. Otherwise a balance of zero says nothing.
+  bool get isComplete =>
+      ledger.missingRates.isEmpty &&
+      ledger.incomplete.isEmpty &&
+      unreadable == 0;
+
   String name(String? memberId) => members[memberId]?.name ?? '?';
 
   Delivery delivery(Entry e) {
@@ -120,6 +128,7 @@ class GroupData {
       }
     }
     final members = <String, Member>{};
+    final memberSince = <String, DateTime>{};
     final timeline = <TimelineItem>[];
     final recurring = <Recurring>[];
     var pending = 0;
@@ -132,6 +141,7 @@ class GroupData {
           break;
         case EntryType.member:
           members[e.id] = Member.fromJson(e.id, e.payload);
+          memberSince[e.id] = e.createdAt;
         case EntryType.expense:
           timeline.add(
             ExpenseItem(e, Expense.fromJson(e.id, e.payload, info.currency)),
@@ -166,6 +176,7 @@ class GroupData {
       row: row,
       info: info,
       members: members,
+      memberSince: memberSince,
       timeline: timeline,
       recurring: recurring,
       conflicts: conflicts,

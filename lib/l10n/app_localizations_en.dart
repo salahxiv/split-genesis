@@ -9,176 +9,849 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String syncChanges(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count changes synced',
-      one: '1 change synced',
-    );
-    return '$_temp0';
-  }
+  String get about => 'About';
 
   @override
-  String get recurringWeekly => 'Weekly';
+  String get accountDeleted =>
+      'Deleted on the server. Your groups are still on this device.';
 
   @override
-  String get recurringBiweekly => 'Every 2 weeks';
+  String get addExpense => 'Add expense';
 
   @override
-  String get recurringMonthly => 'Monthly';
+  String get addLaterHint =>
+      'You can also add people later or let them join with an invitation.';
 
   @override
-  String recurringNextExecution(String date) {
-    return 'Next execution: $date';
-  }
+  String get addPerson => 'Add person';
+
+  @override
+  String get allSettled => 'Everybody is settled';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get backedUp => 'The group is backed up now.';
+
+  @override
+  String get balances => 'Balances';
+
+  @override
+  String get bringBack => 'Add to the group again';
+
+  @override
+  String get byAmounts => 'by amounts';
+
+  @override
+  String get byCategory => 'By category';
+
+  @override
+  String get byMonth => 'By month';
+
+  @override
+  String get byPercent => 'by percent';
+
+  @override
+  String get byPerson => 'By person';
+
+  @override
+  String get byShares => 'by shares';
+
+  @override
+  String get cameraDenied =>
+      'The app may not use the camera. You can allow it in the settings of your phone, or type the code.';
+
+  @override
+  String get cameraProblem =>
+      'The camera cannot be used right now. You can type the code instead.';
 
   @override
   String get cancel => 'Cancel';
 
   @override
-  String get goBack => 'Go Back';
+  String get catAccommodation => 'Accommodation';
 
   @override
-  String get joinGroupTitle => 'Join Group';
+  String get catDrinks => 'Drinks';
 
   @override
-  String get joinGroupScanHint => 'Point at a Splitty group QR code';
+  String get category => 'Category';
 
   @override
-  String get joinGroupTryScanner => 'Try QR Scanner';
+  String get catEntertainment => 'Entertainment';
 
   @override
-  String get joinGroupDefaultName => 'Group';
+  String get catFood => 'Food';
 
   @override
-  String joinGroupMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count members',
-      one: '1 member',
-    );
-    return '$_temp0';
+  String get catGeneral => 'General';
+
+  @override
+  String get catGifts => 'Gifts';
+
+  @override
+  String get catGroceries => 'Groceries';
+
+  @override
+  String get catHealth => 'Health';
+
+  @override
+  String get catShopping => 'Shopping';
+
+  @override
+  String get catSports => 'Sports';
+
+  @override
+  String get catSubscriptions => 'Subscriptions';
+
+  @override
+  String get catTransport => 'Transport';
+
+  @override
+  String get catTravel => 'Travel';
+
+  @override
+  String get catUtilities => 'Rent and utilities';
+
+  @override
+  String get choose => 'Choose';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get closeSearch => 'Close search';
+
+  @override
+  String get code => 'Code';
+
+  @override
+  String get codeExpired => 'This invitation has expired. Ask for a new one.';
+
+  @override
+  String get codeInvalid => 'This code does not exist. Check it for typos.';
+
+  @override
+  String get codeRevoked => 'This invitation was withdrawn. Ask for a new one.';
+
+  @override
+  String get codeThrottled => 'Too many attempts. Try again in 15 minutes.';
+
+  @override
+  String get codeUsedUp =>
+      'This invitation was used too often. Ask for a new one.';
+
+  @override
+  String conflictChanged(String who, String what) {
+    return '$who changed $what at the same time. That version counts now.';
   }
 
   @override
-  String joinGroupNotFoundWithCode(String code) {
-    return 'No group found with code \"$code\"';
+  String conflictDeleted(String who, String what) {
+    return '$who deleted $what while you were changing it.';
   }
 
   @override
-  String get joinGroupConnectionError =>
-      'Could not connect. Check your internet connection.';
+  String get continueAsCopy => 'Continue as my own copy';
 
   @override
-  String get joinGroupNotFoundQr => 'No group found with this QR code.';
+  String converted(String amount, String rate) {
+    return 'about $amount, $rate';
+  }
 
   @override
-  String get joinGroupJoinFailed => 'Failed to join group. Please try again.';
+  String get copied => 'Copied';
 
   @override
-  String get joinGroupInvalidQr =>
-      'Invalid QR code. Please scan a Split Genesis group QR.';
+  String get copiesBody =>
+      'All shared groups go on as copies that only exist on this phone. Changes of the others no longer arrive here.';
 
   @override
-  String get joinGroupInvalidQrFormat => 'Invalid QR code format.';
+  String get copy => 'Copy';
 
   @override
-  String get onboardingWelcomeTitle => 'Welcome to\nSplitty';
+  String get copyIban => 'Copy IBAN';
 
   @override
-  String get onboardingWelcomeSubtitle =>
-      'Split expenses with friends,\nsimply and fairly.';
+  String get createFirstGroup => 'Create first group';
 
   @override
-  String get onboardingGetStarted => 'Get Started';
+  String get createGroup => 'Create group';
 
   @override
-  String get onboardingWelcomeFootnote =>
-      'Free · No account needed · Works offline';
+  String get createInvite => 'Create invitation';
 
   @override
-  String get onboardingSettleTitle => 'Fair settlements,\nalways';
+  String get createRecovery => 'Create recovery code';
 
   @override
-  String get onboardingSettleSubtitle =>
-      'We track exactly who owes what — so when\nit\'s time to settle, everyone pays fairly.';
+  String get createRecoveryHint => 'Brings your shared groups to a new phone';
 
   @override
-  String get onboardingFeatureSimplify => 'Automatic debt simplification';
+  String get csvHint => 'For spreadsheets, with one column per person';
 
   @override
-  String get onboardingFeatureOffline => 'Works offline, syncs automatically';
+  String get currency => 'Currency';
 
   @override
-  String get onboardingFeaturePrivate => 'Your data stays private';
+  String currencyButton(String code) {
+    return 'Currency $code, change';
+  }
 
   @override
-  String get onboardingNext => 'Next';
+  String currencyFixed(String code) {
+    return '$code, fixed since the first expense';
+  }
 
   @override
-  String get onboardingDiagramOtherApps => 'OTHER APPS';
+  String get date => 'Date';
 
   @override
-  String get onboardingDiagramBeforeCaption =>
-      'A owes B, B owes C — confusing!';
+  String get decimalKey => 'Decimal point';
 
   @override
-  String get onboardingDiagramAfterCaption => 'A pays C directly. Done. ✓';
-
-  @override
-  String get onboardingNameTitle => 'What\'s your name?';
-
-  @override
-  String get onboardingNameSubtitle => 'So your friends know who you are.';
-
-  @override
-  String get onboardingNamePlaceholder => 'Your name';
+  String get defaultCurrency => 'Currency for new groups';
 
   @override
   String get delete => 'Delete';
 
   @override
-  String get balanceSettled => 'Settled up';
+  String get deleteAccount => 'Delete my data on the server';
 
   @override
-  String get homeJoinCodePlaceholder => 'e.g., A1B2C3D4';
+  String get deleteAccountBody =>
+      'You leave all shared groups. Groups without anybody else are deleted on the server. In groups with others your entries stay, because their balances depend on them. On this device everything is kept as your own copy.';
 
   @override
-  String get homeJoinAction => 'Join';
+  String get deleteAccountHint => 'Ends your access to all shared groups';
 
   @override
-  String get homeGroupNotFoundByCode => 'No group found with this code';
+  String get deleted => 'Deleted';
 
   @override
-  String get homeJoinTooltip => 'Join group';
+  String get deleteDigit => 'Delete last digit';
 
   @override
-  String get homeNewGroupTooltip => 'New group';
+  String get deleteForAll => 'Delete group for everybody';
 
   @override
-  String get homeEmptyTitle => 'No groups yet';
+  String get deleteForAllHint =>
+      'The group is deleted on the server and nobody can edit it together any more. Every device keeps its last state.';
 
   @override
-  String get homeEmptySubtitle => 'Create a group to start splitting expenses';
+  String get deleteGroup => 'Delete group';
 
   @override
-  String get homeCreateFirstGroup => 'Create your first group';
+  String get deleteHint =>
+      'The group exists only on this device. It cannot be brought back. Export it first if you still need the numbers.';
 
   @override
-  String get homeCreateNewGroup => 'Create New Group';
+  String get discard => 'Discard';
 
   @override
-  String get homeDeleteGroupTitle => 'Delete group';
+  String get discardBody => 'What you entered has not been saved.';
 
   @override
-  String homeDeleteGroupMessage(String name) {
-    return 'Delete \"$name\" and all its expenses? This cannot be undone.';
+  String get discardTitle => 'Discard changes?';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get editExpense => 'Edit expense';
+
+  @override
+  String get endAccess => 'End access?';
+
+  @override
+  String get endAccessHint =>
+      'All devices of this person lose access at once, and open invitations become invalid. The entries stay.';
+
+  @override
+  String get endAccessInvited =>
+      'Also remove everybody who came through this person’s invitations';
+
+  @override
+  String get endAccessOwn =>
+      'This is another device of yours. It loses access at once, and open invitations become invalid.';
+
+  @override
+  String get enterRate => 'Enter rate';
+
+  @override
+  String get entries => 'All entries';
+
+  @override
+  String get equalForAll => 'equally for everybody';
+
+  @override
+  String equalForSome(int count) {
+    return 'equally for $count people';
   }
 
   @override
-  String homePersonCount(int count) {
+  String everyMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'every $count months',
+      one: 'every month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String everyWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'every $count weeks',
+      one: 'every week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String everyYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'every $count years',
+      one: 'every year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exchangeRate => 'Exchange rate';
+
+  @override
+  String get expense => 'Expense';
+
+  @override
+  String get expenseGone =>
+      'This expense was deleted. You can find it in the group settings under “Deleted entries”.';
+
+  @override
+  String get exportHint => 'All entries as CSV or PDF';
+
+  @override
+  String get exportTitle => 'Export';
+
+  @override
+  String get fetchRates => 'Get rates';
+
+  @override
+  String get formerMember =>
+      'No longer in the group, but something is still open';
+
+  @override
+  String get formerSettled => 'No longer in the group';
+
+  @override
+  String get fromRepetition => 'Created automatically from a repeating expense';
+
+  @override
+  String giroHint(String name) {
+    return 'Let $name scan this with a banking app. Receiver, amount and purpose are filled in.';
+  }
+
+  @override
+  String get giroNeedsIban =>
+      'The QR code needs your name and IBAN. Both stay on this device.';
+
+  @override
+  String get gotMany => 'got money back';
+
+  @override
+  String get gotOne => 'got money back';
+
+  @override
+  String get gotYou => 'got money back';
+
+  @override
+  String get groupCurrencyHint =>
+      'All balances are calculated in this currency. Fixed after the first expense.';
+
+  @override
+  String get groupFull => 'This group is full.';
+
+  @override
+  String get groupGone => 'This group is no longer on this device.';
+
+  @override
+  String get groupName => 'Name of the group';
+
+  @override
+  String get groupSettings => 'Group settings';
+
+  @override
+  String get hasPaidTo => 'paid';
+
+  @override
+  String get haveInvite => 'I have an invitation';
+
+  @override
+  String get havePaidTo => 'paid';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String historyCreated(String who, String what) {
+    return '$who added $what';
+  }
+
+  @override
+  String historyDeleted(String who, String what) {
+    return '$who deleted $what';
+  }
+
+  @override
+  String get historyEmpty => 'Nothing yet';
+
+  @override
+  String historyRestored(String who, String what) {
+    return '$who brought back $what';
+  }
+
+  @override
+  String historyUpdated(String who, String what) {
+    return '$who changed $what';
+  }
+
+  @override
+  String get ibanHint => 'For the transfer QR code. Stays on this device.';
+
+  @override
+  String get ibanInvalid => 'This is not a valid IBAN. Check it for typos.';
+
+  @override
+  String get ibanOutside =>
+      'The QR code only works with an account in the European Economic Area.';
+
+  @override
+  String get importFailed =>
+      'The data from the previous app version could not be taken over yet. It is still stored on this device.';
+
+  @override
+  String incomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count expenses have nobody who paid or takes part. They do not count yet.',
+      one:
+          'One expense has nobody who paid or takes part. It does not count yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get invite => 'Invite';
+
+  @override
+  String invitedBy(String name) {
+    return 'invited by $name';
+  }
+
+  @override
+  String get inviteHint =>
+      'Whoever has the invitation can see and edit everything in this group.';
+
+  @override
+  String get inviteHintFirst =>
+      'So far this group exists only on this device. With the first invitation it is also stored on the server, so that everybody sees the same. Whoever has the invitation can see and edit everything in it.';
+
+  @override
+  String inviteMessage(String group, String link, String code) {
+    return 'Join “$group” in Split Genesis: $link\n\nOr open the app, tap “Join” and enter this code: $code';
+  }
+
+  @override
+  String get inviteReady => 'The invitation is ready';
+
+  @override
+  String get inviteScanHint =>
+      'Let the others scan the code or send it to them.';
+
+  @override
+  String inviteTitle(String group) {
+    return 'Invite others to “$group”';
+  }
+
+  @override
+  String inviteValid(String date, int count) {
+    return 'Valid until $date for up to $count devices';
+  }
+
+  @override
+  String get isShared => 'Stored on the server and up to date on all devices';
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String get joinHint =>
+      'Scan the QR code of the invitation or enter the code.';
+
+  @override
+  String get joinPrivacyHint =>
+      'After joining you see everything in this group, and everybody in it sees what you enter there.';
+
+  @override
+  String joinQuestion(String group) {
+    return 'Join “$group”?';
+  }
+
+  @override
+  String get joinTitle => 'Join a group';
+
+  @override
+  String get keepDeleted => 'Leave it deleted';
+
+  @override
+  String get keepTheirs => 'Leave as it is';
+
+  @override
+  String get kind => 'Kind';
+
+  @override
+  String get kindCouple => 'Couple';
+
+  @override
+  String get kindEvent => 'Event';
+
+  @override
+  String get kindHousehold => 'Household';
+
+  @override
+  String get kindOfGroup => 'Symbol';
+
+  @override
+  String get kindOther => 'Other';
+
+  @override
+  String get kindTrip => 'Trip';
+
+  @override
+  String lastSynced(String time) {
+    return 'Last updated $time';
+  }
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String get leaveGroup => 'Leave group';
+
+  @override
+  String get leaveHint =>
+      'The group disappears from this device. Your entries stay for the others.';
+
+  @override
+  String get leaveOpenBalance => 'You are not settled yet.';
+
+  @override
+  String leaveUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count of your changes have not reached the others. They are lost when you leave.',
+      one:
+          'One of your changes has not reached the others. It is lost when you leave.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lessFor(String name) {
+    return 'Less for $name';
+  }
+
+  @override
+  String get licenses => 'Licenses';
+
+  @override
+  String linePaid(String amount) {
+    return 'paid $amount';
+  }
+
+  @override
+  String lineShare(String amount) {
+    return 'share $amount';
+  }
+
+  @override
+  String get loadError => 'This could not be loaded.';
+
+  @override
+  String get loading => 'Loading …';
+
+  @override
+  String get markPaid => 'Mark as paid';
+
+  @override
+  String memberGets(String name, String amount) {
+    return '$name gets $amount';
+  }
+
+  @override
+  String memberOwes(String name, String amount) {
+    return '$name still pays $amount';
+  }
+
+  @override
+  String memberSettled(String name) {
+    return '$name is settled';
+  }
+
+  @override
+  String memberUnsure(String name) {
+    return '$name: not everything counts yet';
+  }
+
+  @override
+  String get membersTitle => 'People';
+
+  @override
+  String get meObject => 'me';
+
+  @override
+  String get missing => 'Missing';
+
+  @override
+  String missingRates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries have no exchange rate and do not count yet.',
+      one: 'One entry has no exchange rate and does not count yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get modeAmounts => 'Amounts';
+
+  @override
+  String get modeEqual => 'Equally';
+
+  @override
+  String get modePercent => 'Percent';
+
+  @override
+  String get modeShares => 'Shares';
+
+  @override
+  String moreFor(String name) {
+    return 'More for $name';
+  }
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String nameAndYou(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String get nameHint => 'Suggested as your name in new groups';
+
+  @override
+  String get nameNeeded => 'Enter a name.';
+
+  @override
+  String get nameTaken => 'Somebody in the group already has this name.';
+
+  @override
+  String get needsYou => 'Please look at this';
+
+  @override
+  String get newDevice => 'New phone';
+
+  @override
+  String get newExpense => 'New expense';
+
+  @override
+  String get newGroup => 'New group';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get noAccess => 'You no longer have access to this group.';
+
+  @override
+  String get nobodyPaid => 'Nobody paid';
+
+  @override
+  String get nobodyTakesPart => 'At least one person has to take part.';
+
+  @override
+  String get noConnection => 'No connection to the server. Try again later.';
+
+  @override
+  String get noEntriesYet => 'There are no entries yet.';
+
+  @override
+  String get noExpenses => 'Nothing entered yet. Start with the first expense.';
+
+  @override
+  String get noGroups => 'No groups yet';
+
+  @override
+  String get noGroupsHint =>
+      'Create a group for a trip or your home, or join one with an invitation.';
+
+  @override
+  String get noLongerShared =>
+      'You no longer have access to this group. The last state stays readable here.';
+
+  @override
+  String get notAnInvite => 'This is not an invitation to Split Genesis.';
+
+  @override
+  String get notANumber => 'Not a number';
+
+  @override
+  String get notChosenYet => 'Has not chosen a name yet';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get noteGet => 'you get';
+
+  @override
+  String get noteOwe => 'you still pay';
+
+  @override
+  String get noteSettled => 'settled';
+
+  @override
+  String get nothingFound => 'Nothing found';
+
+  @override
+  String get notInTheList => 'I am not in the list';
+
+  @override
+  String get notSaved =>
+      'This could not be saved. Check the free space of the phone and try again.';
+
+  @override
+  String get notSentYet => 'Not transferred yet';
+
+  @override
+  String get offlineNever => 'Not connected. This group has never been synced.';
+
+  @override
+  String offlineSince(String time) {
+    return 'Not connected. State of $time';
+  }
+
+  @override
+  String get onlyBackUp => 'Only back up, without inviting anybody';
+
+  @override
+  String onlyFor(String name) {
+    return 'only for $name';
+  }
+
+  @override
+  String get onlyMine => 'Only mine';
+
+  @override
+  String get onlyOnePaid => 'Only one person paid';
+
+  @override
+  String get onlyOnThisDevice => 'Only on this device';
+
+  @override
+  String get onlyOnThisDeviceHint =>
+      'Nothing of it is on a server. Tap to share it or back it up.';
+
+  @override
+  String get openInvites => 'Open invitations';
+
+  @override
+  String get otherDetails => 'other details';
+
+  @override
+  String get otherPayment => 'Enter another payment';
+
+  @override
+  String get otherPeople => 'other people take part';
+
+  @override
+  String get otherSplit => 'split differently';
+
+  @override
+  String get owner => 'manages the group';
+
+  @override
+  String get ownShare => 'own share';
+
+  @override
+  String paidBy(String names) {
+    return 'paid by $names';
+  }
+
+  @override
+  String get paidMany => 'paid';
+
+  @override
+  String get paidOne => 'paid';
+
+  @override
+  String get paidYou => 'paid';
+
+  @override
+  String get partOfIt => 'Other amount';
+
+  @override
+  String get paused => 'Paused';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String paymentOf(String amount) {
+    return 'the payment of $amount';
+  }
+
+  @override
+  String get paymentSaved => 'Payment entered';
+
+  @override
+  String paymentTitle(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String pays(String from, String to, String amount) {
+    return '$from pays $to $amount';
+  }
+
+  @override
+  String paysYou(String from, String amount) {
+    return '$from pays you $amount';
+  }
+
+  @override
+  String get pdfHint => 'To read and print, with balances';
+
+  @override
+  String people(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -189,1116 +862,550 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get addGroupTitle => 'New Group';
-
-  @override
-  String get addGroupCreate => 'Create';
-
-  @override
-  String get addGroupErrorMinMembers => 'Add at least 2 members';
-
-  @override
-  String addGroupErrorCreate(String error) {
-    return 'Error creating group: $error';
+  String personNumber(int number) {
+    return 'Person $number';
   }
 
   @override
-  String get addGroupSelectCurrency => 'Select Currency';
+  String get pleaseCheck => 'Please check';
 
   @override
-  String get addGroupSectionName => 'GROUP NAME';
+  String get privacy => 'Privacy';
 
   @override
-  String get addGroupNamePlaceholder => 'Weekend Trip, Rent, …';
+  String get privacyDelete =>
+      'When you leave a group, this device loses access to it. When the last person leaves, the group is deleted on the server. In the settings you can delete all your data on the server.';
 
   @override
-  String get addGroupSectionType => 'TYPE';
+  String get privacyDeleteTitle => 'Deleting';
 
   @override
-  String get addGroupSectionCurrency => 'CURRENCY';
+  String get privacyLead => 'No account, no ads, no tracking';
 
   @override
-  String get addGroupCurrency => 'Currency';
+  String get privacyLocal =>
+      'A group is stored only on this device at first. Nothing of it is transferred until you invite somebody or switch on the backup.';
 
   @override
-  String get addGroupSectionMembers => 'MEMBERS';
+  String get privacyLocalTitle => 'On your device';
 
   @override
-  String addGroupMembersAdded(int count) {
-    return '$count added';
+  String get privacyNone =>
+      'Your IBAN stays on this device. The camera is only used to scan invitations. The app does not read contacts, does not know your location and contains no analytics.';
+
+  @override
+  String get privacyNoneTitle => 'What the app does not do';
+
+  @override
+  String get privacyRates =>
+      'For expenses in another currency the app asks frankfurter.dev for the rates of that day. Only the date is sent, and your IP address as with every connection. No amounts, no names.';
+
+  @override
+  String get privacyRatesTitle => 'Exchange rates';
+
+  @override
+  String get privacyShared =>
+      'In a shared group the name of the group, the names of the people, expenses, payments and notes are stored on the server. Everybody with access to the group can read them, and so can the operator of the server. Instead of an account there is a random identifier without name or email address. When signing in, the server stores your IP address and the identifier of the app.';
+
+  @override
+  String get privacySharedTitle => 'In shared groups';
+
+  @override
+  String get qrCode => 'QR code of the invitation';
+
+  @override
+  String quoted(String text) {
+    return '“$text”';
   }
 
   @override
-  String get addGroupMemberPlaceholder => 'Add member name…';
-
-  @override
-  String get addGroupHintMinMembers =>
-      'Add at least 2 members to create a group.';
-
-  @override
-  String get addGroupHintOneMore => 'Add one more member.';
-
-  @override
-  String get addGroupCreatedTitle => 'Group Created';
-
-  @override
-  String get addGroupOpen => 'Open';
-
-  @override
-  String get addGroupInviteHint =>
-      'Invite others by sharing the QR code or share code below.';
-
-  @override
-  String get addGroupCodeCopied => 'Code copied!';
-
-  @override
-  String get addGroupOpenGroup => 'Open Group';
-
-  @override
-  String get groupDetailRenameGroupTitle => 'Rename Group';
-
-  @override
-  String get groupDetailGroupNamePlaceholder => 'Group Name';
-
-  @override
-  String get groupDetailSave => 'Save';
-
-  @override
-  String groupDetailCsvExportSubject(String name) {
-    return '$name – Expenses Export';
+  String rateFrom(String date) {
+    return 'rate of $date';
   }
 
   @override
-  String groupDetailCsvExportFailed(String error) {
-    return 'CSV export failed: $error';
-  }
+  String get rateHint => 'For example the rate from your card statement';
 
   @override
-  String groupDetailPdfExportSubject(String name) {
-    return '$name – Export';
-  }
+  String get rateInvalid => 'Enter a number above zero.';
 
   @override
-  String groupDetailPdfExportFailed(String error) {
-    return 'PDF export failed: $error';
-  }
+  String get rateManual => 'own rate';
 
   @override
-  String groupDetailShareText(String name, String code) {
-    return 'Join my group \"$name\" on Split Genesis!\nTap: splitgenesis://join/$code\nOr enter code: $code';
-  }
+  String get rateMissing => 'Rate is missing';
 
   @override
-  String groupDetailInviteTo(String name) {
-    return 'Invite to \"$name\"';
-  }
+  String get rateMissingLong =>
+      'The exchange rate is missing. Until then this does not count.';
 
   @override
-  String get groupDetailInviteCode => 'Invite Code';
+  String get rateNotFound =>
+      'No exchange rate found. You can enter it yourself or save without it and add it later.';
 
   @override
-  String get groupDetailCodeCopied => 'Code copied to clipboard';
+  String get rateTooLarge =>
+      'With this rate the amount becomes impossibly large. Check the rate.';
 
   @override
-  String get groupDetailCopyCode => 'Copy Code';
-
-  @override
-  String get groupDetailShareInvite => 'Share Invite';
-
-  @override
-  String get groupDetailNeedTwoMembers =>
-      'Need at least 2 members to record a payment';
-
-  @override
-  String get groupDetailRecordPayment => 'Record Payment';
-
-  @override
-  String get groupDetailFrom => 'From';
-
-  @override
-  String get groupDetailTo => 'To';
-
-  @override
-  String get groupDetailAmount => 'Amount';
-
-  @override
-  String get groupDetailRecord => 'Record';
-
-  @override
-  String get groupDetailUnknownMember => 'Unknown';
-
-  @override
-  String get groupDetailPaymentRecorded => 'Payment recorded';
-
-  @override
-  String groupDetailPaymentError(String error) {
-    return 'Error recording payment: $error';
-  }
-
-  @override
-  String get groupDetailAddMember => 'Add Member';
-
-  @override
-  String get groupDetailName => 'Name';
-
-  @override
-  String get groupDetailAdd => 'Add';
-
-  @override
-  String groupDetailMemberAdded(String name) {
-    return '$name added to group';
-  }
-
-  @override
-  String get groupDetailAddExpense => 'Add Expense';
-
-  @override
-  String get groupDetailMembers => 'Members';
-
-  @override
-  String get groupDetailStatistics => 'Statistics';
-
-  @override
-  String get groupDetailRename => 'Rename';
-
-  @override
-  String get groupDetailExportCsv => 'Export CSV';
-
-  @override
-  String get groupDetailExportPdf => 'Export PDF';
-
-  @override
-  String get groupDetailExpensesTab => 'Expenses';
-
-  @override
-  String get groupDetailBalancesTab => 'Balances';
-
-  @override
-  String get groupDetailActivityTab => 'Activity';
-
-  @override
-  String get groupDetailTotalYouAreOwed => 'You are owed in total';
-
-  @override
-  String get groupDetailTotalYouOwe => 'You owe in total';
-
-  @override
-  String get groupDetailAllSettled => 'All settled up';
-
-  @override
-  String get groupDetailToday => 'Today';
-
-  @override
-  String get groupDetailYesterday => 'Yesterday';
-
-  @override
-  String get groupDetailYouAreOwed => 'You are owed';
-
-  @override
-  String get groupDetailYouOwe => 'You owe';
-
-  @override
-  String get groupDetailFilterExpenses => 'Filter Expenses';
-
-  @override
-  String get groupDetailCategory => 'Category';
-
-  @override
-  String get groupDetailAll => 'All';
-
-  @override
-  String get groupDetailPaidBy => 'Paid by';
-
-  @override
-  String get groupDetailDateRange => 'Date range';
-
-  @override
-  String get groupDetailAllTime => 'All time';
-
-  @override
-  String groupDetailDateRangeValue(String start, String end) {
-    return '$start — $end';
-  }
-
-  @override
-  String get groupDetailClearDateFilter => 'Clear date filter';
-
-  @override
-  String get groupDetailResetAllFilters => 'Reset all filters';
-
-  @override
-  String get groupDetailNoExpenses => 'No expenses yet';
-
-  @override
-  String get groupDetailFirstExpense => 'Add first expense';
-
-  @override
-  String get groupDetailSearchExpenses => 'Search expenses…';
-
-  @override
-  String get groupDetailFilter => 'Filter';
-
-  @override
-  String groupDetailFilteredCount(int count, int total) {
-    return '$count of $total expenses';
-  }
-
-  @override
-  String get groupDetailClear => 'Clear';
-
-  @override
-  String get groupDetailSwipeHint => 'Swipe left on an expense to delete it';
-
-  @override
-  String get groupDetailGotIt => 'Got it';
-
-  @override
-  String get groupDetailNoMatchingExpenses => 'No matching expenses';
-
-  @override
-  String get groupDetailDeleteExpenseTitle => 'Delete Expense';
-
-  @override
-  String groupDetailDeleteExpenseMessage(String description, String amount) {
-    return '\"$description\" ($amount) will be permanently deleted.';
-  }
-
-  @override
-  String groupDetailPaidByName(String name) {
-    return 'Paid by $name';
-  }
-
-  @override
-  String get groupDetailWhoOwesWhom => 'WHO OWES WHOM';
-
-  @override
-  String get groupDetailNoBalances => 'No balances to show';
-
-  @override
-  String get groupDetailDebtsSimplified =>
-      'Debts simplified — automatic netting active.';
-
-  @override
-  String get groupDetailSettleUp => 'Settle up';
-
-  @override
-  String get legalTitle => 'Legal';
-
-  @override
-  String get legalTabPrivacy => 'Privacy Policy';
-
-  @override
-  String get legalTabTerms => 'Terms of Service';
-
-  @override
-  String get legalPrivacyHeaderTitle => 'Privacy Policy';
-
-  @override
-  String get legalPrivacyHeaderSubtitle => 'Last updated: March 2026';
-
-  @override
-  String get legalPrivacySection1Title => '1. Data Controller';
-
-  @override
-  String get legalPrivacySection1Body =>
-      'Split Genesis is operated by Salah AI Company (\"we\", \"us\", \"our\"). You can reach us at: legal@split-genesis.app\n\nAs the responsible party within the meaning of the DSGVO (GDPR), we are committed to protecting your personal data.';
-
-  @override
-  String get legalPrivacySection2Title => '2. What Data We Collect';
-
-  @override
-  String get legalPrivacySection2Body =>
-      'We collect the minimum data necessary to operate Split Genesis:\n\n• Account data: email address and display name (provided by you at sign-up)\n• Group data: group names, member lists, expense descriptions and amounts\n• Device data: device type and app version (for crash reporting only)\n• Usage data: anonymous feature usage statistics (no personal identifiers)\n\nWe do NOT collect: location, contacts, microphone, camera, or advertising IDs.';
-
-  @override
-  String get legalPrivacySection3Title =>
-      '3. Purpose and Legal Basis (Art. 6 DSGVO)';
-
-  @override
-  String get legalPrivacySection3Body =>
-      'Your data is processed for the following purposes:\n\n• To provide the expense-splitting service (Art. 6(1)(b) DSGVO — contract performance)\n• To sync data across your devices via Supabase (Art. 6(1)(b) DSGVO)\n• To detect and fix technical errors (Art. 6(1)(f) DSGVO — legitimate interest)\n\nWe do not process your data for advertising or sell it to third parties.';
-
-  @override
-  String get legalPrivacySection4Title => '4. Data Storage and Processors';
-
-  @override
-  String get legalPrivacySection4Body =>
-      'Your data is stored on Supabase infrastructure (PostgreSQL database) hosted in the EU (Frankfurt, Germany). Supabase B.V. acts as our data processor under a Data Processing Agreement (DPA) compliant with Art. 28 DSGVO.\n\nCrash reports are processed by our self-hosted Bugsink instance on Hetzner (Germany). No data is sent to third-party crash analytics providers.';
-
-  @override
-  String get legalPrivacySection5Title => '5. Retention Period';
-
-  @override
-  String get legalPrivacySection5Body =>
-      'Account and expense data is retained for as long as your account is active. If you delete your account, all associated data (groups, expenses, members) is permanently deleted within 30 days.\n\nAnonymous usage statistics are retained for up to 12 months then auto-deleted.';
-
-  @override
-  String get legalPrivacySection6Title => '6. Your Rights (Art. 15–22 DSGVO)';
-
-  @override
-  String get legalPrivacySection6Body =>
-      'You have the right to:\n\n• Access: request a copy of all data we hold about you (Art. 15)\n• Rectification: correct inaccurate data (Art. 16)\n• Erasure: delete your account and all data (\"right to be forgotten\", Art. 17)\n• Portability: export your data in machine-readable format (Art. 20)\n• Objection: object to processing based on legitimate interests (Art. 21)\n\nTo exercise your rights, contact us at: legal@split-genesis.app\n\nYou also have the right to lodge a complaint with your local supervisory authority (in Germany: the Datenschutzbeauftragter of your federal state).';
-
-  @override
-  String get legalPrivacySection7Title => '7. How to Delete Your Account';
-
-  @override
-  String get legalPrivacySection7Body =>
-      'You can delete your account and all data at any time:\n\n1. Open Settings in Split Genesis\n2. Scroll to the bottom → \"Delete Account\"\n3. Confirm deletion — all data is queued for removal\n4. Complete deletion occurs within 30 days\n\nAlternatively, email us at legal@split-genesis.app with subject \"Account Deletion Request\".';
-
-  @override
-  String get legalPrivacySection8Title => '8. Children’s Privacy';
-
-  @override
-  String get legalPrivacySection8Body =>
-      'Split Genesis is not directed at children under 13 (EU: under 16). We do not knowingly collect data from children. If you believe a child has provided us data, contact us immediately.';
-
-  @override
-  String get legalPrivacySection9Title => '9. Contact';
-
-  @override
-  String get legalPrivacySection9Body =>
-      'Data protection questions: legal@split-genesis.app\nResponse time: within 30 days as required by Art. 12 DSGVO.';
-
-  @override
-  String get legalLinkPrivacyWeb => 'Full Privacy Policy (Web)';
-
-  @override
-  String get legalTermsHeaderTitle => 'Terms of Service';
-
-  @override
-  String get legalTermsHeaderSubtitle => 'Effective: March 2026';
-
-  @override
-  String get legalTermsSection1Title => '1. Acceptance';
-
-  @override
-  String get legalTermsSection1Body =>
-      'By using Split Genesis, you agree to these Terms of Service. If you do not agree, do not use the app. These terms are governed by German law.';
-
-  @override
-  String get legalTermsSection2Title => '2. Service Description';
-
-  @override
-  String get legalTermsSection2Body =>
-      'Split Genesis is an expense-splitting app that allows groups of people to track shared expenses and calculate who owes whom. The app is provided \"as is\" for personal, non-commercial use.';
-
-  @override
-  String get legalTermsSection3Title => '3. Account Responsibilities';
-
-  @override
-  String get legalTermsSection3Body =>
-      '• You are responsible for maintaining the confidentiality of your account\n• You must provide accurate information during sign-up\n• You must not use the app for unlawful purposes\n• You must not attempt to reverse-engineer or disrupt the service\n• You are responsible for all activity under your account';
-
-  @override
-  String get legalTermsSection4Title => '4. User Content';
-
-  @override
-  String get legalTermsSection4Body =>
-      'You retain ownership of all content you enter into Split Genesis (expense names, amounts, notes). By using the service, you grant us a limited license to store and process this content solely to provide the service to you and your group members.';
-
-  @override
-  String get legalTermsSection5Title => '5. Accuracy of Calculations';
-
-  @override
-  String get legalTermsSection5Body =>
-      'Split Genesis performs expense calculations in good faith, but we cannot guarantee the accuracy of all calculations in all edge cases. Always verify important financial settlements independently. We are not liable for financial losses arising from incorrect calculations.';
-
-  @override
-  String get legalTermsSection6Title => '6. Service Availability';
-
-  @override
-  String get legalTermsSection6Body =>
-      'We aim for high availability but do not guarantee 100% uptime. We may perform maintenance that causes temporary interruptions. We will notify users of planned downtime where possible.';
-
-  @override
-  String get legalTermsSection7Title => '7. Termination';
-
-  @override
-  String get legalTermsSection7Body =>
-      'You may terminate your account at any time via Settings → Delete Account. We reserve the right to suspend or terminate accounts that violate these terms. Upon termination, your data is deleted per our Privacy Policy (30 days).';
-
-  @override
-  String get legalTermsSection8Title => '8. Limitation of Liability';
-
-  @override
-  String get legalTermsSection8Body =>
-      'To the maximum extent permitted by applicable law, Split Genesis and Salah AI Company are not liable for indirect, incidental, or consequential damages. Our total liability is limited to amounts you paid to us in the past 12 months (or €50 if no payment was made).';
-
-  @override
-  String get legalTermsSection9Title => '9. Changes to Terms';
-
-  @override
-  String get legalTermsSection9Body =>
-      'We may update these terms. Material changes will be notified in-app. Continued use after changes constitutes acceptance of the new terms.';
-
-  @override
-  String get legalTermsSection10Title => '10. Contact and Disputes';
-
-  @override
-  String get legalTermsSection10Body =>
-      'For questions or disputes: legal@split-genesis.app\n\nApplicable law: Federal Republic of Germany\nJurisdiction: Courts of Hamburg, Germany\n\nEU Online Dispute Resolution: https://ec.europa.eu/consumers/odr';
-
-  @override
-  String get legalLinkTermsWeb => 'Full Terms of Service (Web)';
-
-  @override
-  String get settleUpTitle => 'Settle Up';
-
-  @override
-  String get settleUpOutstandingDebts => 'Outstanding debts';
-
-  @override
-  String settleUpLoadError(String error) {
-    return 'Error loading: $error';
-  }
-
-  @override
-  String get settleUpTryAgain => 'Try Again';
-
-  @override
-  String get settleUpAllSettledTitle => 'All settled up!';
-
-  @override
-  String settleUpNoDebtsIn(String groupName) {
-    return 'No outstanding debts in \"$groupName\"';
-  }
-
-  @override
-  String get settleUpBackToGroup => 'Back to Group';
-
-  @override
-  String settleUpOpenCount(int count) {
-    return 'Open: $count';
-  }
-
-  @override
-  String settleUpTotal(String amount) {
-    return 'Total: $amount';
-  }
-
-  @override
-  String get settleUpSettleAllTitle => 'Settle all';
-
-  @override
-  String settleUpSettleAllMessage(int count) {
-    return 'Mark all $count debts as settled? This updates the group balances.';
-  }
-
-  @override
-  String settleUpSettleAllAction(int count) {
+  String recovered(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Settle $count debts',
-      one: 'Settle 1 debt',
+      other: '$count groups are back',
+      one: 'One group is back',
+      zero: 'No further groups found',
     );
     return '$_temp0';
   }
 
   @override
-  String settleUpPartialPaidSnack(String from, String amount, String to) {
-    return '$from paid $amount (partial) to $to';
-  }
+  String get recoveryCode => 'Recovery code';
 
   @override
-  String settleUpSettledSnack(String from, String amount, String to) {
-    return '$from settled $amount with $to';
-  }
+  String get recoveryKeep =>
+      'Keep it like a password: whoever has it can open your shared groups. It works until you create a new one. Groups that are only on this device are not included.';
 
   @override
-  String get settleUpOwes => 'owes';
+  String get recoveryNothing =>
+      'So far all groups are only on this device. Back one up first: open the group, then “Invite”.';
 
   @override
-  String get settleUpAmount => 'Amount';
+  String get refund => 'Money back';
 
   @override
-  String get settleUpAmountMustBePositive => 'Amount must be greater than 0';
-
-  @override
-  String settleUpCannotExceed(String amount) {
-    return 'Cannot exceed $amount';
-  }
-
-  @override
-  String settleUpOwesTo(String from, String to) {
-    return '$from owes $to';
-  }
-
-  @override
-  String settleUpOfTotal(String amount) {
-    return 'of $amount total';
-  }
-
-  @override
-  String get settleUpSettleFull => 'Settle full';
-
-  @override
-  String get settleUpPaymentMethod => 'Payment method';
-
-  @override
-  String get settleUpBankTransfer => 'Bank transfer';
-
-  @override
-  String get settleUpBankTransferComingSoon => 'Bank transfer: coming soon';
-
-  @override
-  String get settleUpChange => 'Change';
-
-  @override
-  String settleUpConfirmPaymentAmount(String amount) {
-    return 'Confirm payment ($amount)';
-  }
-
-  @override
-  String get settleUpConfirmPayment => 'Confirm payment';
-
-  @override
-  String get settleUpMarkedImmediately =>
-      'The amount will be marked as settled immediately.';
-
-  @override
-  String get expenseDetailYou => 'You';
-
-  @override
-  String get expenseDetailUnknown => 'Unknown';
-
-  @override
-  String get expenseDetailTitle => 'Expense Details';
-
-  @override
-  String get expenseDetailPaidBy => 'Paid by';
-
-  @override
-  String get expenseDetailDate => 'Date';
-
-  @override
-  String get expenseDetailCategory => 'Category';
-
-  @override
-  String get expenseDetailSplitDetails => 'Split Details';
-
-  @override
-  String get expenseDetailReceipt => 'Receipt';
-
-  @override
-  String get expenseDetailReceiptLoadError => 'Could not load receipt';
-
-  @override
-  String get expenseDetailComments => 'Comments';
-
-  @override
-  String get expenseDetailBeFirstComment => 'Be the first to comment';
-
-  @override
-  String get expenseDetailAddCommentHint => 'Add a comment…';
-
-  @override
-  String get activityTitle => 'Activity';
-
-  @override
-  String get activityEmpty => 'No activity yet';
-
-  @override
-  String get activityEmptyCreateGroup => 'Create a group to get started';
-
-  @override
-  String get activityEmptyHint => 'Actions will appear here';
-
-  @override
-  String get activityJustNow => 'Just now';
-
-  @override
-  String activityMinutesAgo(int count) {
-    return '$count min ago';
-  }
-
-  @override
-  String activityHoursAgo(int count) {
-    return '${count}h ago';
-  }
-
-  @override
-  String activityDaysAgo(int count) {
-    return '${count}d ago';
-  }
-
-  @override
-  String get activityYesterday => 'Yesterday';
-
-  @override
-  String get activityToday => 'Today';
-
-  @override
-  String get settingsTitle => 'Settings';
-
-  @override
-  String get settingsProfile => 'Profile';
-
-  @override
-  String get settingsYourNameHint => 'Your name';
-
-  @override
-  String get settingsTapToSetName => 'Tap to set your name';
-
-  @override
-  String get settingsDisplayName => 'Display name';
-
-  @override
-  String get settingsAppearance => 'Appearance';
-
-  @override
-  String get settingsTheme => 'Theme';
-
-  @override
-  String get settingsThemeLight => 'Light';
-
-  @override
-  String get settingsThemeSystem => 'System';
-
-  @override
-  String get settingsThemeDark => 'Dark';
-
-  @override
-  String get settingsDefaultCurrency => 'Default Currency';
-
-  @override
-  String get settingsCurrency => 'Currency';
-
-  @override
-  String get settingsCurrencyHelp =>
-      'Used as the default when creating new expenses.';
-
-  @override
-  String get settingsAboutHeader => 'About';
-
-  @override
-  String get settingsAppVersion => 'App Version';
-
-  @override
-  String get settingsAboutRow => 'About';
-
-  @override
-  String get settingsPrivacyTerms => 'Privacy & Terms';
-
-  @override
-  String get settingsBuiltWithFlutter => 'Built with Flutter';
-
-  @override
-  String get settingsMadeWithLove => 'Made with love';
-
-  @override
-  String settingsAboutVersion(String version) {
-    return 'Version $version';
-  }
-
-  @override
-  String get settingsAboutCopyright =>
-      '© 2026 Split Genesis. All rights reserved.';
-
-  @override
-  String get settingsAboutClose => 'Close';
-
-  @override
-  String get groupSettingsTitle => 'Group settings';
-
-  @override
-  String get groupSettingsRenameTitle => 'Change name';
-
-  @override
-  String get groupSettingsNameHint => 'Group name';
-
-  @override
-  String get groupSettingsSave => 'Save';
-
-  @override
-  String get groupSettingsChooseSymbol => 'Choose symbol';
-
-  @override
-  String get groupSettingsSymbolComingSoon => 'Saving symbol: coming soon';
-
-  @override
-  String get groupSettingsCurrencyComingSoon =>
-      'Changing currency: coming soon';
-
-  @override
-  String get groupSettingsLeaveTitle => 'Leave group?';
-
-  @override
-  String get groupSettingsLeaveMessage =>
-      'You’ll be removed from the member list. This action can’t be undone.';
-
-  @override
-  String get groupSettingsLeave => 'Leave';
-
-  @override
-  String get groupSettingsNotMember => 'You’re not a member of this group.';
-
-  @override
-  String get groupSettingsDeleteTitle => 'Delete group?';
-
-  @override
-  String get groupSettingsDeleteMessage =>
-      'All expenses, members and activities of this group will be deleted. This can’t be undone.';
-
-  @override
-  String get groupSettingsName => 'Name';
-
-  @override
-  String get groupSettingsSymbol => 'Symbol';
-
-  @override
-  String get groupSettingsCurrency => 'Currency';
-
-  @override
-  String get groupSettingsManageMembers => 'Manage members';
-
-  @override
-  String get groupSettingsLeaveGroup => 'Leave group';
-
-  @override
-  String get groupSettingsDeleteGroup => 'Delete group';
-
-  @override
-  String get accountYou => 'You';
-
-  @override
-  String get accountTitle => 'Account';
-
-  @override
-  String accountDefaultCurrency(String currency) {
-    return 'Default currency: $currency';
-  }
-
-  @override
-  String get accountMyStats => 'MY STATISTICS';
-
-  @override
-  String get accountTotalSpent => 'Total spent';
-
-  @override
-  String get accountTotalSettled => 'Total settled';
-
-  @override
-  String get accountSettings => 'Settings';
-
-  @override
-  String get accountPersonalData => 'Personal details';
-
-  @override
-  String get accountNotifications => 'Notifications';
-
-  @override
-  String get accountBankDetails => 'Bank details';
-
-  @override
-  String get accountSignOut => 'Sign out';
-
-  @override
-  String accountComingSoon(String feature) {
-    return '$feature: coming soon';
-  }
-
-  @override
-  String get friendsTitle => 'Friends';
-
-  @override
-  String get friendsComingSoon => 'Coming soon';
-
-  @override
-  String get friendsComingSoonBody =>
-      'Soon you’ll be able to add friends and settle up even without a group.';
-
-  @override
-  String get addExpenseTitle => 'New expense';
-
-  @override
-  String get addExpenseEditTitle => 'Edit expense';
-
-  @override
-  String get addExpenseWhatFor => 'What for?';
-
-  @override
-  String get addExpensePaidBy => 'Paid by';
-
-  @override
-  String get addExpenseSave => 'Save';
-
-  @override
-  String get addExpenseMoreDetails => 'More details';
-
-  @override
-  String get addExpenseCategoryLabel => 'Category';
-
-  @override
-  String get addExpenseCategorySection => 'CATEGORY';
-
-  @override
-  String get addExpenseSplitTypeLabel => 'Split type';
-
-  @override
-  String get addExpenseSplitEqual => 'Equal';
-
-  @override
-  String get addExpenseSplitExact => 'Exact';
-
-  @override
-  String get addExpenseSplitShares => 'Shares';
-
-  @override
-  String get addExpenseSplitAmong => 'Split among';
-
-  @override
-  String get addExpenseSplitLabel => 'Split';
-
-  @override
-  String get addExpenseSelectAll => 'Select All';
-
-  @override
-  String get addExpenseDeselectAll => 'Deselect All';
-
-  @override
-  String get addExpenseCategorySelectedHint => 'Selected category';
-
-  @override
-  String get addExpenseCategorySelectHint => 'Tap to select category';
-
-  @override
-  String get addExpenseDescriptionRequired => 'Please enter a description';
-
-  @override
-  String get addExpenseAmountRequired => 'Please enter an amount';
-
-  @override
-  String get addExpensePayerRequired => 'Please choose who paid';
-
-  @override
-  String get addExpenseSplitMembersRequired =>
-      'Please select members to split with';
-
-  @override
-  String get addExpenseSelectPersonRequired =>
-      'Please select at least one person';
-
-  @override
-  String addExpenseExactSumError(String amount) {
-    return 'Amounts must add up to $amount';
-  }
-
-  @override
-  String get addExpensePercentSumError => 'Percentages must add up to 100%';
-
-  @override
-  String get addExpenseSharesError => 'Please enter valid shares';
-
-  @override
-  String addExpenseSaveError(String error) {
-    return 'Error saving expense: $error';
-  }
-
-  @override
-  String addExpenseError(String error) {
-    return 'Error: $error';
-  }
-
-  @override
-  String addExpenseLoadError(String error) {
-    return 'Error loading: $error';
-  }
-
-  @override
-  String get addExpenseRetry => 'Try again';
-
-  @override
-  String get addExpenseApply => 'Apply';
-
-  @override
-  String addExpensePerPerson(String amount, int count) {
+  String refused(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other:
+          '$count changes were not accepted by the server. Open them and save them again.',
+      one:
+          'One change was not accepted by the server. Open it and save it again.',
     );
-    return '$amount per person ($_temp0)';
+    return '$_temp0';
   }
 
   @override
-  String addExpenseAmountRemaining(String amount) {
-    return '$amount remaining';
+  String get refusedThis =>
+      'The server did not accept this version. The others do not see it yet. Edit it and save it again.';
+
+  @override
+  String get remind => 'Send reminder';
+
+  @override
+  String reminder(String from, String amount, String to, String group) {
+    return 'Hi $from, $amount for “$group” is still open, to be paid to $to.';
   }
 
   @override
-  String addExpenseAmountOver(String amount) {
-    return '$amount over';
+  String get remove => 'Remove';
+
+  @override
+  String removed(String name) {
+    return '$name was removed';
   }
 
   @override
-  String get addExpenseAmountsMatch => 'Amounts match';
-
-  @override
-  String get addExpensePercentagesMatch => 'Percentages match (100%)';
-
-  @override
-  String addExpenseTotalShares(String shares) {
-    return 'Total shares: $shares';
+  String removedStillAccess(String name) {
+    return '$name was removed. Whoever manages the group can end the access under “Invite”.';
   }
 
   @override
-  String get addExpenseRecurring => 'Recurring';
+  String get removeFromGroup => 'Remove from the group';
 
   @override
-  String get addExpenseCustomizeSplit => 'Customize split →';
+  String get removeHint => 'Entries and balance stay';
 
   @override
-  String get addExpenseCustomizeSplitSoon => 'Customize split: coming soon';
+  String get rename => 'Change name';
 
   @override
-  String get addExpenseDateToday => 'Today';
+  String get repeat => 'Repeat';
 
   @override
-  String get addExpenseDateYesterday => 'Yesterday';
+  String get repeatHint =>
+      'The expense is entered again on every due date. You can pause it in the group settings.';
 
   @override
-  String get addExpenseCategoryMore => 'More';
+  String get repeatNever => 'Does not repeat';
 
   @override
-  String get addExpenseCategoryFood => 'Food';
+  String get repetitions => 'Repeating expenses';
 
   @override
-  String get addExpenseCategoryGroceries => 'Groceries';
+  String get restore => 'Bring back';
 
   @override
-  String get addExpenseCategoryTravel => 'Travel';
+  String get restored => 'Brought back';
 
   @override
-  String get memberDetailLoadError => 'Failed to load member details';
-
-  @override
-  String get memberDetailTransactionHistory => 'Transaction History';
-
-  @override
-  String get memberDetailNoTransactions => 'No transactions yet';
-
-  @override
-  String get memberDetailGetsBack => 'gets back';
-
-  @override
-  String get memberDetailOwes => 'owes';
-
-  @override
-  String get memberDetailStatPaidFor => 'Paid for';
-
-  @override
-  String get memberDetailStatInvolvedIn => 'Involved in';
-
-  @override
-  String get memberDetailStatSettlements => 'Settlements';
-
-  @override
-  String memberDetailYouPaid(String amount) {
-    return 'You paid $amount';
+  String reviewImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count expenses from the previous app version did not add up. Please check them.',
+      one:
+          'One expense from the previous app version did not add up. Please check it.',
+    );
+    return '$_temp0';
   }
 
   @override
-  String memberDetailYourShare(String amount) {
+  String get reviewThis =>
+      'In the previous app version the parts of this expense did not add up to the amount. Check the split and save.';
+
+  @override
+  String get revoke => 'Withdraw';
+
+  @override
+  String get sameNameTwice => 'several people use this name';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String saveAmount(String amount) {
+    return 'Save $amount';
+  }
+
+  @override
+  String scaleRow(String text) {
+    return '$text. Shows why.';
+  }
+
+  @override
+  String get scan => 'Scan QR code';
+
+  @override
+  String get scanHint => 'Point the camera at the QR code of the invitation.';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get searchCurrency => 'Search currency';
+
+  @override
+  String get searchHint => 'Title, person, amount';
+
+  @override
+  String get sendInvite => 'Send invitation';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get settleUp => 'Settle up';
+
+  @override
+  String get severalPaid => 'Several people paid';
+
+  @override
+  String get sharedElsewhere =>
+      'This group was already shared from another device, and this one has no access to it. Ask for an invitation, or continue with your own copy.';
+
+  @override
+  String get sharingUnavailable => 'Sharing is not set up in this version';
+
+  @override
+  String get sharingUnavailableHint =>
+      'Everything else works. The group stays on this device.';
+
+  @override
+  String get show => 'Show';
+
+  @override
+  String get showGiroCode => 'QR code for the transfer';
+
+  @override
+  String get signedOut =>
+      'This phone has lost its access to your shared groups. Nothing on it is gone. Enter your recovery code. Without one, go on with your own copies, and then let somebody invite you again.';
+
+  @override
+  String get signedOutShort =>
+      'This phone has lost its access. Enter your recovery code first.';
+
+  @override
+  String since(String date) {
+    return 'since $date';
+  }
+
+  @override
+  String get somebody => 'Somebody';
+
+  @override
+  String spentTogether(String amount) {
+    return '$amount spent together';
+  }
+
+  @override
+  String splitHow(String text) {
+    return 'Split $text';
+  }
+
+  @override
+  String get splitTitle => 'Who takes part?';
+
+  @override
+  String get statistics => 'Statistics';
+
+  @override
+  String stillMissing(String amount) {
+    return '$amount still missing';
+  }
+
+  @override
+  String get stopRepetition => 'Delete repetition?';
+
+  @override
+  String get stopRepetitionHint => 'Expenses that were already entered stay.';
+
+  @override
+  String get storage => 'Storage';
+
+  @override
+  String get sumPaid => 'Paid';
+
+  @override
+  String get sumPayments => 'Payments';
+
+  @override
+  String get sumShare => 'Own share';
+
+  @override
+  String get syncing => 'Updating …';
+
+  @override
+  String get theGroup => 'the group';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeSystem => 'Automatic';
+
+  @override
+  String get theRepetition => 'a repeating expense';
+
+  @override
+  String get theRest => 'The rest';
+
+  @override
+  String get thisDevice => 'this device';
+
+  @override
+  String get titleField => 'Title';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String tooMuch(String amount) {
+    return '$amount too much';
+  }
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String totalGet(String amount) {
+    return 'You get $amount in total';
+  }
+
+  @override
+  String totalOwe(String amount) {
+    return 'You still pay $amount in total';
+  }
+
+  @override
+  String get transfersHint =>
+      'This way it takes the fewest payments. Nobody’s balance changes because of it.';
+
+  @override
+  String transfersNeeded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments settle everything',
+      one: 'One payment settles everything',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trash => 'Deleted entries';
+
+  @override
+  String get trashEmpty => 'Nothing was deleted';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String unreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count entries come from a newer app version and are not shown here. Update the app.',
+      one:
+          'One entry comes from a newer app version and is not shown here. Update the app.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usedOnOtherDevice => 'Already used on another device';
+
+  @override
+  String usedTimes(int uses, int max) {
+    return 'Used $uses of $max times';
+  }
+
+  @override
+  String get useMine => 'Use my version';
+
+  @override
+  String get useRecovery => 'Use recovery code';
+
+  @override
+  String get useRecoveryHint => 'Brings back the groups from your old phone';
+
+  @override
+  String validUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String valueFor(String name) {
+    return 'Value for $name';
+  }
+
+  @override
+  String waiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes are being transferred',
+      one: '1 change is being transferred',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String waitingOffline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes are waiting for a connection',
+      one: '1 change is waiting for a connection',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wasKept => 'not removed';
+
+  @override
+  String get wasRemoved => 'removed';
+
+  @override
+  String get welcomeExact =>
+      'Every cent adds up, and you can see why somebody owes what.';
+
+  @override
+  String get welcomeNoAccount => 'No account, no daily limit, no ads.';
+
+  @override
+  String get welcomeOffline =>
+      'Works without a network. Shared groups are updated later.';
+
+  @override
+  String get welcomeTitle => 'Share costs without doing the maths';
+
+  @override
+  String get whatFor => 'What for? (optional)';
+
+  @override
+  String get whoAreYou => 'Who are you?';
+
+  @override
+  String get whoAreYouHint =>
+      'Choose your name, so the app can show what you get or still pay.';
+
+  @override
+  String get whoGot => 'Who got the money?';
+
+  @override
+  String get whoHasAccess => 'Who has access';
+
+  @override
+  String get whoIsIn => 'Who is in?';
+
+  @override
+  String get whoPaid => 'Who paid?';
+
+  @override
+  String get whyHint =>
+      'This is how the balance comes about. Tap a line for details.';
+
+  @override
+  String get withoutYou => 'without you';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get you => 'You';
+
+  @override
+  String get youElsewhere => 'Your other device';
+
+  @override
+  String youGet(String amount) {
+    return 'You get $amount';
+  }
+
+  @override
+  String get youObject => 'you';
+
+  @override
+  String youOwe(String amount) {
+    return 'You still pay $amount';
+  }
+
+  @override
+  String youPay(String name, String amount) {
+    return 'You pay $name $amount';
+  }
+
+  @override
+  String get yourIban => 'Your IBAN';
+
+  @override
+  String get yourName => 'Your name';
+
+  @override
+  String yourShare(String amount) {
     return 'Your share $amount';
   }
 
   @override
-  String memberDetailPaymentFrom(String name) {
-    return 'Payment from $name';
+  String yourVersion(String text) {
+    return 'Your version: $text';
   }
 
   @override
-  String memberDetailPaymentTo(String name) {
-    return 'Payment to $name';
-  }
+  String get youSettled => 'You are settled';
 
   @override
-  String get memberDetailReceived => 'Received';
-
-  @override
-  String get memberDetailSent => 'Sent';
-
-  @override
-  String get statsTitle => 'Statistics';
-
-  @override
-  String get statsFilterThisMonth => 'This month';
-
-  @override
-  String get statsFilterAll => 'All';
-
-  @override
-  String get statsErrorStatistics => 'Error loading statistics';
-
-  @override
-  String get statsErrorPayerData => 'Error loading payer data';
-
-  @override
-  String get statsErrorMemberData => 'Error loading member data';
-
-  @override
-  String get statsEmptyTitle => 'No expenses yet';
-
-  @override
-  String get statsTotalGroupSpend => 'Total Group Spend';
-
-  @override
-  String statsExpensesRecorded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count expenses recorded',
-      one: '1 expense recorded',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get statsByCategory => 'By Category';
-
-  @override
-  String get statsMonthlySpending => 'Monthly Spending';
-
-  @override
-  String get statsPerMemberPaid => 'Per Member Paid';
-
-  @override
-  String get statsUnknownMember => 'Unknown';
-
-  @override
-  String get manageMembersTitle => 'Members';
-
-  @override
-  String get manageMembersAddSection => 'ADD MEMBER';
-
-  @override
-  String get manageMembersNamePlaceholder => 'New member name…';
-
-  @override
-  String get manageMembersMembersSection => 'MEMBERS';
-
-  @override
-  String get manageMembersEmpty => 'No members yet';
-
-  @override
-  String get manageMembersSwipeHint => 'Swipe left to remove a member.';
-
-  @override
-  String get manageMembersRemoveTitle => 'Remove Member';
-
-  @override
-  String manageMembersRemoveMessage(String name) {
-    return 'Remove \"$name\" from this group?';
-  }
-
-  @override
-  String get manageMembersRemoveAction => 'Remove';
-
-  @override
-  String manageMembersCannotRemove(String name) {
-    return 'Cannot remove $name — they have linked expenses';
-  }
+  String get youUnsure => 'Not everything counts yet';
 }

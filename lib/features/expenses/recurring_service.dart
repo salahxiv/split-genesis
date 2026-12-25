@@ -66,6 +66,9 @@ class RecurringService {
 
   /// Returns how many expenses were created.
   Future<int> run(String groupId) async {
+    final group = await store.group(groupId);
+    // Without access the last state is only there to be read.
+    if (group == null || group.syncState == GroupSyncState.removed) return 0;
     final now = _now();
     final today = DateTime(now.year, now.month, now.day);
     final entries = await store.entries(groupId, includeDeleted: true);

@@ -335,9 +335,9 @@ select t.ok(t.run('c', format('select public.sg_redeem_invite(%L)', t.code()))::
 -- ------------------------------------------------------ leaving, deleting
 savepoint before_deleting;
 select t.join('1', 'a', null);
-delete from auth.users where id::text like '%0a' or id::text like '%0b';
+delete from auth.users where id::text like '00000000-%0a' or id::text like '00000000-%0b';
 select t.ok((select string_agg(role, ',') from sg_memberships where group_id = :g1) = 'owner', 'a group whose owner was deleted by hand gets a new one');
-delete from auth.users where id::text like '%01';
+delete from auth.users where id::text like '00000000-%01';
 select t.ok(not exists (select 1 from sg_groups where id = :g1), 'and goes with the last person');
 rollback to before_deleting;
 savepoint full_group;
@@ -348,7 +348,7 @@ select t.run('a', format('select public.sg_leave_group(%L)', :g1));
 select t.denied('a', format('select public.sg_pull(%L, 0)', :g1), 'after leaving');
 select t.ok((select count(*) from sg_groups where id = :g1) = 1, 'the group stays for the others');
 select t.run('b', 'select public.sg_delete_account()');
-select t.ok(not exists (select 1 from auth.users where id::text like '%b'), 'the account is gone');
+select t.ok(not exists (select 1 from auth.users where id::text like '00000000-%b'), 'the account is gone');
 select t.ok(not exists (select 1 from sg_groups where id = :g1) and not exists (select 1 from sg_changes where group_id = :g1), 'and so is a group nobody uses');
 select t.ok(exists (select 1 from sg_groups where id = :g2), 'other groups are untouched');
 

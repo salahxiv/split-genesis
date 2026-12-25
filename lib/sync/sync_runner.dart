@@ -49,13 +49,13 @@ class SyncRunner {
 
   Future<void> stop() async {
     _stopped = true;
-    for (final s in _subscriptions) {
-      await s.cancel();
-    }
     for (final t in _timers.values) {
       t.cancel();
     }
     _timers.clear();
+    for (final s in _subscriptions) {
+      await s.cancel();
+    }
     await _activity.close();
   }
 
