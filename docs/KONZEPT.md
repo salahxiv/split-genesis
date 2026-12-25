@@ -76,6 +76,8 @@ Die Bildsprache kommt aus dem, was auf dem Tisch liegt, wenn man abrechnet: Kass
 | eines löscht, eines bearbeitet | gelöscht, die Bearbeitung lässt sich zurückholen |
 | zwei ähnliche Ausgaben | beide bleiben |
 
+**Elf Szenarien** sind Pflichttests: beide ändern dieselbe Ausgabe ohne Netz; beide legen ähnliche Ausgaben an; Löschen gegen Bearbeiten; beide löschen; Anlegen, während das andere Gerät offline ist; Verbindungsabbruch nach dem Senden; Serverfehler; dieselbe Änderung mehrfach übertragen; Änderungen in anderer Reihenfolge; App-Ende mitten im Abgleich; lange Offline-Zeit.
+
 Betrag, Währung, Kurs, Zahler und Aufteilung zählen dabei als eine Angabe. Eine Mischung aus zwei Fassungen kann es nicht geben.
 
 **Einladung:** ein zufälliger Code mit 12 Zeichen, als Link, QR und zum Abtippen. Er läuft ab, lässt sich widerrufen, und die Vorschau zeigt nur Gruppenname und Zahl der Personen.
@@ -115,6 +117,6 @@ Betrag, Währung, Kurs, Zahler und Aufteilung zählen dabei als eine Angabe. Ein
 | Größe | Ziel |
 |---|---|
 | Salden, deren Summe nicht null ist | 0, in Zufallstests und auf zwei Geräten |
-| Verlorene Änderungen in den elf Abgleich-Szenarien | 0 |
+| Verlorene Änderungen in den elf Szenarien aus Abschnitt 6 | 0 |
 | Eingaben für eine gleich geteilte Ausgabe | 4 ab App-Start |
 | Gruppe mit 1.000 Ausgaben öffnen | unter 300 ms |

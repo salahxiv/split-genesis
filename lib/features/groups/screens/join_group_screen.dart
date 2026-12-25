@@ -256,7 +256,6 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
                   _qrProcessing = false;
                   _error = null;
                 });
-                _scannerController.start();
               },
               child: const Icon(CupertinoIcons.qrcode_viewfinder, size: 26),
             ),
@@ -394,7 +393,6 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen>
                     _showQrScanner = true;
                     _qrProcessing = false;
                   });
-                  _scannerController.start();
                 },
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,

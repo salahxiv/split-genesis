@@ -62,8 +62,9 @@ let ex=[{id:1,t:'Hotel, zwei Nächte',by:'a',amt:24000,mode:'gleich',inp:{a:1,b:
 {id:3,t:'Taxi zum Bahnhof',by:'c',amt:1850,mode:'gleich',inp:{a:1,c:1},day:'Montag, 21. Dezember'},
 {id:4,t:'Abendessen',by:'d',amt:8640,mode:'anteile',inp:{a:1,b:2,c:1,d:1},day:'Montag, 21. Dezember'}],pay=[],nav=['home'],d=null;
 const app=document.getElementById('app'),eur=c=>(c/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'}).replace('-','−');
-function alloc(total,w){const k=Object.keys(w).filter(x=>w[x]>0),s=k.reduce((n,x)=>n+w[x],0);if(!s)return{};const r={},m=k.map(x=>{const v=total*w[x];r[x]=Math.floor(v/s);return[x,v%s]}).sort((x,y)=>y[1]-x[1]||(x[0]<y[0]?-1:1));let left=total-k.reduce((n,x)=>n+r[x],0);for(const[x]of m){if(left--<=0)break;r[x]++}return r}
-const shares=e=>e.mode==='beträge'?e.inp:alloc(e.amt,e.inp);
+function mix(t){let h=0x811c9dc5;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,0x01000193)}h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;return(h>>>0)}
+function alloc(total,w,seed=''){const k=Object.keys(w).filter(x=>w[x]>0),s=k.reduce((n,x)=>n+w[x],0);if(!s)return{};const r={},m=k.map(x=>{const v=total*w[x];r[x]=Math.floor(v/s);return[x,v%s]}).sort((x,y)=>y[1]-x[1]||mix(seed+x[0])-mix(seed+y[0]));let left=total-k.reduce((n,x)=>n+r[x],0);for(const[x]of m){if(left--<=0)break;r[x]++}return r}
+const shares=e=>e.mode==='beträge'?e.inp:alloc(e.amt,e.inp,e.id);
 function lines(p){const l=[];for(const e of ex){const s=shares(e)[p]||0,z=e.by===p?e.amt:0;if(s||z)l.push([e.t,z,s])}for(const x of pay){if(x.from===p)l.push(['Zahlung an '+P[x.to],x.amt,0]);if(x.to===p)l.push(['Zahlung von '+P[x.from],0,x.amt])}return l}
 const bal=()=>Object.fromEntries(Object.keys(P).map(p=>[p,lines(p).reduce((n,l)=>n+l[1]-l[2],0)]));
 function transfers(){const b=bal(),c=Object.keys(b).filter(k=>b[k]>0).map(k=>[k,b[k]]).sort((x,y)=>y[1]-x[1]),o=Object.keys(b).filter(k=>b[k]<0).map(k=>[k,-b[k]]).sort((x,y)=>y[1]-x[1]),t=[];while(c.length&&o.length){const m=Math.min(c[0][1],o[0][1]);t.push({from:o[0][0],to:c[0][0],amt:m});c[0][1]-=m;o[0][1]-=m;if(!c[0][1])c.shift();if(!o[0][1])o.shift()}return t}
@@ -92,7 +93,7 @@ edit(){const on=Object.keys(P).filter(p=>d.inp[p]>0),all=on.length===4,who=d.mod
 <input class="field" aria-label="Wofür?" placeholder="Wofür? (freiwillig)" value="${d.t}" oninput="d.t=this.value">
 <div class="pad">${['1','2','3','4','5','6','7','8','9','00','0','←'].map(k=>`<button onclick="key('${k}')" ${k==='←'?'aria-label="Letzte Ziffer löschen"':''}>${k}</button>`).join('')}</div></main>
 <button class="main fab" ${d.amt&&ok()?'':'disabled'} onclick="save()">Speichern</button>`},
-split(){const s=d.mode==='beträge'?d.inp:alloc(d.amt,d.inp),rest=d.amt-Object.values(d.inp).reduce((a,b)=>a+b,0);return`<header><button onclick="back()">Fertig</button><h2></h2></header><main><p class="lead">Wer zahlt wie viel?</p>
+split(){const s=d.mode==='beträge'?d.inp:alloc(d.amt,d.inp,d.id),rest=d.amt-Object.values(d.inp).reduce((a,b)=>a+b,0);return`<header><button onclick="back()">Fertig</button><h2></h2></header><main><p class="lead">Wer zahlt wie viel?</p>
 <div class="seg">${['gleich','anteile','beträge'].map(m=>`<button aria-pressed="${d.mode===m}" onclick="mode('${m}')">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
 ${Object.keys(P).map(p=>`<div class="split"><label><input type="checkbox" ${d.inp[p]>0?'checked':''} onchange="d.inp[p]=this.checked?1:0;draw()">${P[p]}</label>${d.mode==='gleich'?`<span>${eur(s[p]||0)}</span>`:`<input class="field" inputmode="decimal" aria-label="${P[p]}" value="${d.mode==='anteile'?d.inp[p]||0:((d.inp[p]||0)/100).toLocaleString('de-DE',{minimumFractionDigits:2})}" onchange="d.inp[p]=num(this.value);draw()">`}</div>`).join('')}
 ${d.mode==='beträge'&&rest?`<p class="mark">${rest>0?eur(rest)+' sind noch nicht verteilt.':eur(-rest)+' zu viel verteilt.'}</p>`:''}</main>`}};
