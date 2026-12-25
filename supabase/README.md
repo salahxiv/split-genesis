@@ -8,6 +8,7 @@ PostgreSQL functions and access rules for shared groups. The app works without a
 | `tests/access_test.sql` | Attacks and rules, runs in a transaction that is rolled back |
 | `tests/run_plain.sh` | The same checks against a plain PostgreSQL, without Docker |
 | `legacy/` | Schema of older app versions, for reference only. Never apply it |
+| `legacy/close_old_tables.sql` | The exception: locks the tables of the old app on a server that still has them. `open_old_tables.sql` is the way back |
 
 ## Principles
 
