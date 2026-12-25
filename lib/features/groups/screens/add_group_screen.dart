@@ -84,7 +84,9 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
 
     setState(() => _creating = true);
     try {
-      final group = await ref.read(groupsProvider.notifier).addGroup(
+      final group = await ref
+          .read(groupsProvider.notifier)
+          .addGroup(
             groupName,
             currency: _selectedCurrency,
             type: _selectedType,
@@ -105,54 +107,62 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _creating = false);
-        _showError(AppLocalizations.of(context).addGroupErrorCreate(e.toString()));
+        _showError(
+          AppLocalizations.of(context).addGroupErrorCreate(e.toString()),
+        );
       }
     }
   }
 
   void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
   void _showCurrencyPicker() {
     showCupertinoModalPopup<void>(
       context: context,
-      builder: (ctx) => CupertinoActionSheet(
-        title: Text(AppLocalizations.of(context).addGroupSelectCurrency),
-        actions: _currencies.map((c) {
-          final (code, name, symbol) = c;
-          return CupertinoActionSheetAction(
-            onPressed: () {
-              setState(() => _selectedCurrency = code);
-              Navigator.pop(ctx);
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text('$symbol  $code',
-                    style: TextStyle(
-                      fontWeight: _selectedCurrency == code
-                          ? FontWeight.w700
-                          : FontWeight.normal,
-                    )),
-                const SizedBox(width: 8),
-                Text(name,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: CupertinoColors.secondaryLabel
-                          .resolveFrom(context),
-                    )),
-              ],
+      builder:
+          (ctx) => CupertinoActionSheet(
+            title: Text(AppLocalizations.of(context).addGroupSelectCurrency),
+            actions:
+                _currencies.map((c) {
+                  final (code, name, symbol) = c;
+                  return CupertinoActionSheetAction(
+                    onPressed: () {
+                      setState(() => _selectedCurrency = code);
+                      Navigator.pop(ctx);
+                    },
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          '$symbol  $code',
+                          style: TextStyle(
+                            fontWeight:
+                                _selectedCurrency == code
+                                    ? FontWeight.w700
+                                    : FontWeight.normal,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          name,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: CupertinoColors.secondaryLabel.resolveFrom(
+                              context,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+            cancelButton: CupertinoActionSheetAction(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
-          );
-        }).toList(),
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text(AppLocalizations.of(context).cancel),
-        ),
-      ),
+          ),
     );
   }
 
@@ -177,26 +187,26 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
         _groupNameController.text.trim().isNotEmpty && _memberNames.length >= 2;
 
     return Scaffold(
-      backgroundColor:
-          isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
+      backgroundColor: isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
       appBar: AppBar(
-        backgroundColor:
-            isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
+        backgroundColor: isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
         title: Text(l10n.addGroupTitle),
         actions: [
           TextButton(
             onPressed: (canCreate && !_creating) ? _createGroup : null,
-            child: _creating
-                ? const CupertinoActivityIndicator()
-                : Text(
-                    l10n.addGroupCreate,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: canCreate
-                          ? colorScheme.primary
-                          : colorScheme.onSurface.withAlpha(80),
+            child:
+                _creating
+                    ? const CupertinoActivityIndicator()
+                    : Text(
+                      l10n.addGroupCreate,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color:
+                            canCreate
+                                ? colorScheme.primary
+                                : colorScheme.onSurface.withAlpha(80),
+                      ),
                     ),
-                  ),
           ),
         ],
       ),
@@ -225,65 +235,78 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
             height: 88,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppTheme.paddingM),
-              children: groupTypes.map((type) {
-                final isSelected = _selectedType == type.key;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: GestureDetector(
-                    onTap: () => setState(() => _selectedType = type.key),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      curve: Curves.easeOut,
-                      width: 72,
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? type.color.withAlpha(30)
-                            : (isDark
-                                ? AppTheme.darkCardHigher
-                                : Colors.white),
-                        borderRadius: BorderRadius.circular(14),
-                        border: isSelected
-                            ? Border.all(
-                                color: type.color.withAlpha(180), width: 1.5)
-                            : Border.all(color: Colors.transparent),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black
-                                .withAlpha(isDark ? 40 : 12),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTheme.paddingM,
+              ),
+              children:
+                  groupTypes.map((type) {
+                    final isSelected = _selectedType == type.key;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 10),
+                      child: GestureDetector(
+                        onTap: () => setState(() => _selectedType = type.key),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          curve: Curves.easeOut,
+                          width: 72,
+                          decoration: BoxDecoration(
+                            color:
+                                isSelected
+                                    ? type.color.withAlpha(30)
+                                    : (isDark
+                                        ? AppTheme.darkCardHigher
+                                        : Colors.white),
+                            borderRadius: BorderRadius.circular(14),
+                            border:
+                                isSelected
+                                    ? Border.all(
+                                      color: type.color.withAlpha(180),
+                                      width: 1.5,
+                                    )
+                                    : Border.all(color: Colors.transparent),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withAlpha(isDark ? 40 : 12),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(type.icon,
-                              color: isSelected
-                                  ? type.color
-                                  : colorScheme.onSurface.withAlpha(100),
-                              size: 24),
-                          const SizedBox(height: 6),
-                          Text(
-                            type.label,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
-                              color: isSelected
-                                  ? type.color
-                                  : colorScheme.onSurface.withAlpha(140),
-                            ),
-                            textAlign: TextAlign.center,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                type.icon,
+                                color:
+                                    isSelected
+                                        ? type.color
+                                        : colorScheme.onSurface.withAlpha(100),
+                                size: 24,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                type.label,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight:
+                                      isSelected
+                                          ? FontWeight.w600
+                                          : FontWeight.normal,
+                                  color:
+                                      isSelected
+                                          ? type.color
+                                          : colorScheme.onSurface.withAlpha(
+                                            140,
+                                          ),
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
-                );
-              }).toList(),
+                    );
+                  }).toList(),
             ),
           ),
 
@@ -306,9 +329,11 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Icon(CupertinoIcons.chevron_forward,
-                      size: 14,
-                      color: colorScheme.onSurface.withAlpha(80)),
+                  Icon(
+                    CupertinoIcons.chevron_forward,
+                    size: 14,
+                    color: colorScheme.onSurface.withAlpha(80),
+                  ),
                 ],
               ),
               onTap: _showCurrencyPicker,
@@ -320,9 +345,14 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
           // ── Members ───────────────────────────────────────────
           Row(
             children: [
-              Expanded(child: _SectionHeader(label: l10n.addGroupSectionMembers)),
+              Expanded(
+                child: _SectionHeader(label: l10n.addGroupSectionMembers),
+              ),
               Padding(
-                padding: const EdgeInsets.only(right: AppTheme.paddingM, bottom: 6),
+                padding: const EdgeInsets.only(
+                  right: AppTheme.paddingM,
+                  bottom: 6,
+                ),
                 child: Text(
                   l10n.addGroupMembersAdded(_memberNames.length),
                   style: TextStyle(
@@ -340,7 +370,9 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
                 // Add member input row
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: AppTheme.paddingM, vertical: 10),
+                    horizontal: AppTheme.paddingM,
+                    vertical: 10,
+                  ),
                   child: Row(
                     children: [
                       Expanded(
@@ -350,9 +382,7 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
                           placeholder: l10n.addGroupMemberPlaceholder,
                           textCapitalization: TextCapitalization.words,
                           onSubmitted: (_) => _addMember(),
-                          style: TextStyle(
-                            color: colorScheme.onSurface,
-                          ),
+                          style: TextStyle(color: colorScheme.onSurface),
                           placeholderStyle: TextStyle(
                             color: colorScheme.onSurface.withAlpha(80),
                           ),
@@ -369,8 +399,11 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
                             color: colorScheme.primary,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(CupertinoIcons.add,
-                              color: Colors.white, size: 18),
+                          child: const Icon(
+                            CupertinoIcons.add,
+                            color: Colors.white,
+                            size: 18,
+                          ),
                         ),
                       ),
                     ],
@@ -380,9 +413,10 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
                   Divider(
                     height: 1,
                     thickness: 0.5,
-                    color: isDark
-                        ? Colors.white.withAlpha(20)
-                        : Colors.black.withAlpha(20),
+                    color:
+                        isDark
+                            ? Colors.white.withAlpha(20)
+                            : Colors.black.withAlpha(20),
                     indent: 16,
                   ),
                   // Member list
@@ -394,8 +428,7 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
                         CupertinoListTile(
                           leading: CircleAvatar(
                             radius: 17,
-                            backgroundColor:
-                                colorScheme.primaryContainer,
+                            backgroundColor: colorScheme.primaryContainer,
                             child: Text(
                               getInitial(name),
                               style: TextStyle(
@@ -414,8 +447,9 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
                             },
                             child: Icon(
                               CupertinoIcons.minus_circle_fill,
-                              color: CupertinoColors.systemRed
-                                  .resolveFrom(context),
+                              color: CupertinoColors.systemRed.resolveFrom(
+                                context,
+                              ),
                               size: 22,
                             ),
                           ),
@@ -424,9 +458,10 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
                           Divider(
                             height: 1,
                             thickness: 0.5,
-                            color: isDark
-                                ? Colors.white.withAlpha(12)
-                                : Colors.black.withAlpha(12),
+                            color:
+                                isDark
+                                    ? Colors.white.withAlpha(12)
+                                    : Colors.black.withAlpha(12),
                             indent: 52,
                           ),
                       ],
@@ -439,7 +474,10 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
 
           if (_memberNames.length < 2)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppTheme.paddingM, vertical: AppTheme.paddingS),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTheme.paddingM,
+                vertical: AppTheme.paddingS,
+              ),
               child: Text(
                 _memberNames.isEmpty
                     ? l10n.addGroupHintMinMembers
@@ -464,18 +502,18 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor:
-          isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
+      backgroundColor: isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
       appBar: AppBar(
-        backgroundColor:
-            isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
+        backgroundColor: isDark ? AppTheme.darkCard : const Color(0xFFF2F2F7),
         title: Text(l10n.addGroupCreatedTitle),
         automaticallyImplyLeading: false,
         actions: [
           TextButton(
             onPressed: _proceedToGroup,
-            child: Text(l10n.addGroupOpen,
-                style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(
+              l10n.addGroupOpen,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -497,18 +535,20 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
                       color: AppTheme.positiveColor.withAlpha(20),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(CupertinoIcons.checkmark,
-                        color: AppTheme.positiveColor, size: 34),
+                    child: Icon(
+                      CupertinoIcons.checkmark,
+                      color: AppTheme.positiveColor,
+                      size: 34,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
               Text(
                 group.name,
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -517,8 +557,8 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
                 l10n.addGroupInviteHint,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurface.withAlpha(150),
-                    ),
+                  color: colorScheme.onSurface.withAlpha(150),
+                ),
               ),
               const SizedBox(height: 32),
               // QR Code
@@ -559,13 +599,16 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                          content: Text(l10n.addGroupCodeCopied),
-                          duration: const Duration(seconds: 1)),
+                        content: Text(l10n.addGroupCodeCopied),
+                        duration: const Duration(seconds: 1),
+                      ),
                     );
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 10),
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(AppTheme.radiusM),
@@ -573,23 +616,27 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(CupertinoIcons.tag,
-                            size: 15, color: colorScheme.primary),
+                        Icon(
+                          CupertinoIcons.tag,
+                          size: 15,
+                          color: colorScheme.primary,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           group.shareCode,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 2,
-                              ),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 2,
+                          ),
                         ),
                         const SizedBox(width: 8),
-                        Icon(CupertinoIcons.doc_on_doc,
-                            size: 14,
-                            color: colorScheme.onSurface.withAlpha(100)),
+                        Icon(
+                          CupertinoIcons.doc_on_doc,
+                          size: 14,
+                          color: colorScheme.onSurface.withAlpha(100),
+                        ),
                       ],
                     ),
                   ),
@@ -601,11 +648,16 @@ class _AddGroupScreenState extends ConsumerState<AddGroupScreen> {
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
-                child: Text(l10n.addGroupOpenGroup,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w600, fontSize: 16)),
+                child: Text(
+                  l10n.addGroupOpenGroup,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
               ),
               const SizedBox(height: 24),
             ],
@@ -625,15 +677,19 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, 0, AppTheme.paddingM, 6),
+      padding: const EdgeInsets.fromLTRB(
+        AppTheme.paddingM,
+        0,
+        AppTheme.paddingM,
+        6,
+      ),
       child: Text(
         label,
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.4,
-          color:
-              Theme.of(context).colorScheme.onSurface.withAlpha(120),
+          color: Theme.of(context).colorScheme.onSurface.withAlpha(120),
         ),
       ),
     );
@@ -684,18 +740,17 @@ class _IosTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
-      padding:
-          const EdgeInsets.symmetric(horizontal: AppTheme.paddingM, vertical: 14),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTheme.paddingM,
+        vertical: 14,
+      ),
       child: CupertinoTextField.borderless(
         controller: controller,
         placeholder: placeholder,
         autofocus: autofocus,
         textCapitalization: textCapitalization,
         onChanged: onChanged,
-        style: TextStyle(
-          fontSize: 16,
-          color: colorScheme.onSurface,
-        ),
+        style: TextStyle(fontSize: 16, color: colorScheme.onSurface),
         placeholderStyle: TextStyle(
           fontSize: 16,
           color: colorScheme.onSurface.withAlpha(80),

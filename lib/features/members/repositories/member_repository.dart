@@ -6,7 +6,11 @@ import '../../../core/services/connectivity_service.dart';
 import '../models/member.dart';
 
 class MemberRepository with ApiFirstRepository {
-  MemberRepository({DatabaseHelper? db, SupabaseDataSource? api, ConnectivityService? connectivity}) {
+  MemberRepository({
+    DatabaseHelper? db,
+    SupabaseDataSource? api,
+    ConnectivityService? connectivity,
+  }) {
     initDeps(db: db, api: api, connectivity: connectivity);
   }
   Future<List<Member>> getMembersByGroup(String groupId) async {
@@ -15,18 +19,14 @@ class MemberRepository with ApiFirstRepository {
       cacheWriter: (database, rows) async {
         final batch = database.batch();
         for (final row in rows) {
-          batch.insert(
-            'members',
-            {
-              'id': row['id'],
-              'name': row['name'],
-              'group_id': row['group_id'],
-              'user_id': row['user_id'],
-              'updated_at': row['updated_at'],
-              'sync_status': 'synced',
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          batch.insert('members', {
+            'id': row['id'],
+            'name': row['name'],
+            'group_id': row['group_id'],
+            'user_id': row['user_id'],
+            'updated_at': row['updated_at'],
+            'sync_status': 'synced',
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
         await batch.commit(noResult: true);
       },
@@ -46,21 +46,21 @@ class MemberRepository with ApiFirstRepository {
     final result = await fetchSingleAndCache(
       apiCall: () => api.selectSingle('members', filters: {'id': id}),
       cacheWriter: (database, row) async {
-        await database.insert(
-          'members',
-          {
-            'id': row['id'],
-            'name': row['name'],
-            'group_id': row['group_id'],
-            'updated_at': row['updated_at'],
-            'sync_status': 'synced',
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        await database.insert('members', {
+          'id': row['id'],
+          'name': row['name'],
+          'group_id': row['group_id'],
+          'updated_at': row['updated_at'],
+          'sync_status': 'synced',
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       },
       sqliteCall: () async {
         final database = await db.database;
-        final maps = await database.query('members', where: 'id = ?', whereArgs: [id]);
+        final maps = await database.query(
+          'members',
+          where: 'id = ?',
+          whereArgs: [id],
+        );
         if (maps.isEmpty) return null;
         return Member.fromMap(maps.first);
       },
@@ -86,7 +86,11 @@ class MemberRepository with ApiFirstRepository {
       sqliteCall: (database) async {
         await database.update(
           'members',
-          {'name': newName, 'updated_at': DateTime.now().toIso8601String(), 'sync_status': 'pending'},
+          {
+            'name': newName,
+            'updated_at': DateTime.now().toIso8601String(),
+            'sync_status': 'pending',
+          },
           where: 'id = ?',
           whereArgs: [id],
         );
@@ -102,7 +106,11 @@ class MemberRepository with ApiFirstRepository {
       sqliteCall: (database) async {
         await database.update(
           'members',
-          {'user_id': userId, 'updated_at': DateTime.now().toIso8601String(), 'sync_status': 'pending'},
+          {
+            'user_id': userId,
+            'updated_at': DateTime.now().toIso8601String(),
+            'sync_status': 'pending',
+          },
           where: 'id = ?',
           whereArgs: [memberId],
         );

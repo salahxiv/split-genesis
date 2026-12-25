@@ -45,9 +45,7 @@ class AppErrorHandler {
         err.contains('wrong password') ||
         err.contains('authexception') ||
         err.contains('auth') && err.contains('error')) {
-      return isGerman
-          ? 'Anmeldung fehlgeschlagen.'
-          : 'Sign in failed.';
+      return isGerman ? 'Anmeldung fehlgeschlagen.' : 'Sign in failed.';
     }
 
     // Permission / not found
@@ -99,10 +97,7 @@ class AppErrorHandler {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              getMessage(error, context),
-              textAlign: TextAlign.center,
-            ),
+            Text(getMessage(error, context), textAlign: TextAlign.center),
             if (onRetry != null) ...[
               const SizedBox(height: 12),
               FilledButton.tonal(

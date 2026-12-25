@@ -88,11 +88,7 @@ void main() {
 
   group('Group model edge cases', () {
     test('empty name string', () {
-      final group = Group(
-        id: 'g1',
-        name: '',
-        createdAt: DateTime(2024, 1, 1),
-      );
+      final group = Group(id: 'g1', name: '', createdAt: DateTime(2024, 1, 1));
       final restored = Group.fromMap(group.toMap());
       expect(restored.name, '');
     });

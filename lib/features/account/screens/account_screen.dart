@@ -29,9 +29,8 @@ class AccountScreen extends ConsumerWidget {
     final spentAsync = ref.watch(lifetimeSpentProvider);
     final settledAsync = ref.watch(lifetimeSettledProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final secondaryLabel = isDark
-        ? AppTheme.iosSecondaryLabel
-        : const Color(0xFF6E6E73);
+    final secondaryLabel =
+        isDark ? AppTheme.iosSecondaryLabel : const Color(0xFF6E6E73);
 
     final shownName = displayName.isNotEmpty ? displayName : l10n.accountYou;
 
@@ -43,7 +42,10 @@ class AccountScreen extends ConsumerWidget {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.only(top: AppTheme.paddingS, bottom: AppTheme.paddingXL),
+        padding: const EdgeInsets.only(
+          top: AppTheme.paddingS,
+          bottom: AppTheme.paddingXL,
+        ),
         children: [
           // ── Avatar + Name
           Padding(
@@ -87,7 +89,12 @@ class AccountScreen extends ConsumerWidget {
 
           // ── Statistik-Cards
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, 12, AppTheme.paddingM, 6),
+            padding: const EdgeInsets.fromLTRB(
+              AppTheme.paddingM,
+              12,
+              AppTheme.paddingM,
+              6,
+            ),
             child: Text(
               l10n.accountMyStats,
               style: TextStyle(
@@ -133,14 +140,16 @@ class AccountScreen extends ConsumerWidget {
               IosSectionRow(
                 leading: const _LeadingIcon(CupertinoIcons.person),
                 title: l10n.accountPersonalData,
-                onTap: () => Navigator.of(context).push(
-                  slideRoute(const SettingsScreen()),
-                ),
+                onTap:
+                    () => Navigator.of(
+                      context,
+                    ).push(slideRoute(const SettingsScreen())),
               ),
               IosSectionRow(
                 leading: const _LeadingIcon(CupertinoIcons.bell),
                 title: l10n.accountNotifications,
-                onTap: () => _showComingSoon(context, l10n.accountNotifications),
+                onTap:
+                    () => _showComingSoon(context, l10n.accountNotifications),
               ),
               IosSectionRow(
                 leading: const _LeadingIcon(CupertinoIcons.creditcard),
@@ -259,16 +268,14 @@ class _StatCard extends StatelessWidget {
               fontSize: 22,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.4,
-              color: valueAsync.value == null
-                  ? secondaryLabel
-                  : Theme.of(context).colorScheme.onSurface,
+              color:
+                  valueAsync.value == null
+                      ? secondaryLabel
+                      : Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(fontSize: 12, color: secondaryLabel),
-          ),
+          Text(label, style: TextStyle(fontSize: 12, color: secondaryLabel)),
         ],
       ),
     );

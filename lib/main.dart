@@ -48,11 +48,7 @@ void main() async {
   await ConnectivityService.instance.init();
 
   // Show UI immediately — non-critical inits run after first frame.
-  runApp(
-    const ProviderScope(
-      child: SplitGenesisApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: SplitGenesisApp()));
 
   // Defer everything below to after the first frame so the user sees the
   // home screen as fast as possible. None of these block initial render.

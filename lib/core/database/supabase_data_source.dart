@@ -29,7 +29,9 @@ class SupabaseDataSource {
       result = await query;
     }
 
-    debugPrint('[API] SELECT $table (${filters ?? ''}): ${sw.elapsedMilliseconds}ms, ${result.length} rows');
+    debugPrint(
+      '[API] SELECT $table (${filters ?? ''}): ${sw.elapsedMilliseconds}ms, ${result.length} rows',
+    );
     return result.cast<Map<String, dynamic>>();
   }
 
@@ -47,14 +49,18 @@ class SupabaseDataSource {
   Future<void> upsert(String table, Map<String, dynamic> data) async {
     final sw = Stopwatch()..start();
     await _client.from(table).upsert(data);
-    debugPrint('[API] UPSERT $table (${data['id']}): ${sw.elapsedMilliseconds}ms');
+    debugPrint(
+      '[API] UPSERT $table (${data['id']}): ${sw.elapsedMilliseconds}ms',
+    );
   }
 
   Future<void> upsertMany(String table, List<Map<String, dynamic>> rows) async {
     if (rows.isEmpty) return;
     final sw = Stopwatch()..start();
     await _client.from(table).upsert(rows);
-    debugPrint('[API] UPSERT $table (${rows.length} rows): ${sw.elapsedMilliseconds}ms');
+    debugPrint(
+      '[API] UPSERT $table (${rows.length} rows): ${sw.elapsedMilliseconds}ms',
+    );
   }
 
   Future<void> delete(String table, String id) async {
@@ -101,13 +107,16 @@ class SupabaseDataSource {
     if (comments.isEmpty) return;
     final sw = Stopwatch()..start();
     // Strip sync_status — Supabase table does not have that column
-    final rows = comments.map((c) {
-      final m = Map<String, dynamic>.from(c);
-      m.remove('sync_status');
-      return m;
-    }).toList();
+    final rows =
+        comments.map((c) {
+          final m = Map<String, dynamic>.from(c);
+          m.remove('sync_status');
+          return m;
+        }).toList();
     await _client.from('expense_comments').upsert(rows);
-    debugPrint('[API] syncComments (${rows.length} rows): ${sw.elapsedMilliseconds}ms');
+    debugPrint(
+      '[API] syncComments (${rows.length} rows): ${sw.elapsedMilliseconds}ms',
+    );
   }
 
   /// Fetch comments for a given expense from Supabase.
@@ -118,7 +127,9 @@ class SupabaseDataSource {
         .select()
         .eq('expense_id', expenseId)
         .order('created_at', ascending: true);
-    debugPrint('[API] fetchComments expense=$expenseId: ${sw.elapsedMilliseconds}ms, ${result.length} rows');
+    debugPrint(
+      '[API] fetchComments expense=$expenseId: ${sw.elapsedMilliseconds}ms, ${result.length} rows',
+    );
     return result.cast<Map<String, dynamic>>();
   }
 }

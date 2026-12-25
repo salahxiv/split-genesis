@@ -46,12 +46,15 @@ class PdfExportService {
       ),
     );
 
-    final filename = '${_sanitizeFilename(group.name)}_export_${DateFormat('yyyyMMdd').format(now)}.pdf';
+    final filename =
+        '${_sanitizeFilename(group.name)}_export_${DateFormat('yyyyMMdd').format(now)}.pdf';
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/$filename');
     await file.writeAsBytes(await pdf.save());
 
-    debugPrint('[PdfExport] Exported ${expenses.length} expenses to ${file.path}');
+    debugPrint(
+      '[PdfExport] Exported ${expenses.length} expenses to ${file.path}',
+    );
     return file.path;
   }
 
@@ -105,11 +108,13 @@ class PdfExportService {
             // Data rows
             ...balances.map((mb) {
               final name = mb.member.name;
-              final balanceText = mb.currencyBalances.entries.map((e) {
-                final amount = e.value / 100;
-                final sign = amount >= 0 ? '+' : '';
-                return '$sign${amount.toStringAsFixed(2)} ${e.key}';
-              }).join('  |  ');
+              final balanceText = mb.currencyBalances.entries
+                  .map((e) {
+                    final amount = e.value / 100;
+                    final sign = amount >= 0 ? '+' : '';
+                    return '$sign${amount.toStringAsFixed(2)} ${e.key}';
+                  })
+                  .join('  |  ');
               return pw.TableRow(
                 children: [
                   _tableCell(name),
@@ -160,7 +165,8 @@ class PdfExportService {
             ),
             ...sortedExpenses.map((expense) {
               final paidBy = memberMap[expense.paidById] ?? expense.paidById;
-              final amount = '${(expense.amountCents / 100).toStringAsFixed(2)} ${expense.currency}';
+              final amount =
+                  '${(expense.amountCents / 100).toStringAsFixed(2)} ${expense.currency}';
               return pw.TableRow(
                 children: [
                   _tableCell(dateFormatter.format(expense.expenseDate)),
@@ -181,9 +187,10 @@ class PdfExportService {
       padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       child: pw.Text(
         text,
-        style: isHeader
-          ? pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)
-          : const pw.TextStyle(fontSize: 10),
+        style:
+            isHeader
+                ? pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)
+                : const pw.TextStyle(fontSize: 10),
       ),
     );
   }

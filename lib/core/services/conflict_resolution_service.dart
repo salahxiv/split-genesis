@@ -27,10 +27,7 @@ class ConflictResolutionService {
   ///
   /// Returns the winning [Expense] (local or server) based on `updated_at`.
   /// If either timestamp is null, server wins (safe default).
-  Expense resolveExpense({
-    required Expense local,
-    required Expense server,
-  }) {
+  Expense resolveExpense({required Expense local, required Expense server}) {
     final result = _resolveConflict(
       localUpdatedAt: local.updatedAt,
       serverUpdatedAt: server.updatedAt,
@@ -73,9 +70,8 @@ class ConflictResolutionService {
 
     // Local-only rows: check for near-duplicates against server-only rows,
     // then keep if no duplicate found.
-    final serverOnlyExpenses = serverRows
-        .where((s) => !localMap.containsKey(s.id))
-        .toList();
+    final serverOnlyExpenses =
+        serverRows.where((s) => !localMap.containsKey(s.id)).toList();
 
     for (final local in localRows) {
       if (serverMap.containsKey(local.id)) continue; // already handled above
@@ -83,8 +79,10 @@ class ConflictResolutionService {
       final nearDuplicate = _findNearDuplicate(local, serverOnlyExpenses);
       if (nearDuplicate != null) {
         // Near-duplicate found: keep the newer one, drop the older one.
-        final localCreated = local.updatedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-        final serverCreated = nearDuplicate.updatedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        final localCreated =
+            local.updatedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        final serverCreated =
+            nearDuplicate.updatedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
         final keepLocal = localCreated.isAfter(serverCreated);
         debugPrint(
           '[LWW] Near-duplicate detected: local ${local.id} ↔ server ${nearDuplicate.id} '
@@ -110,10 +108,7 @@ class ConflictResolutionService {
   /// Resolves a conflict between a local and server [Group].
   ///
   /// Returns the winning [Group] based on `updated_at`.
-  Group resolveGroup({
-    required Group local,
-    required Group server,
-  }) {
+  Group resolveGroup({required Group local, required Group server}) {
     final result = _resolveConflict(
       localUpdatedAt: local.updatedAt,
       serverUpdatedAt: server.updatedAt,
@@ -162,7 +157,11 @@ class ConflictResolutionService {
     required Map<String, dynamic> server,
     required String entityType,
   }) {
-    final w = resolveRowWinner(local: local, server: server, entityType: entityType);
+    final w = resolveRowWinner(
+      local: local,
+      server: server,
+      entityType: entityType,
+    );
     return w == ConflictWinner.local ? local : server;
   }
 

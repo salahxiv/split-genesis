@@ -18,7 +18,8 @@ class GroupSettingsScreen extends ConsumerStatefulWidget {
   const GroupSettingsScreen({super.key, required this.group});
 
   @override
-  ConsumerState<GroupSettingsScreen> createState() => _GroupSettingsScreenState();
+  ConsumerState<GroupSettingsScreen> createState() =>
+      _GroupSettingsScreenState();
 }
 
 class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
@@ -31,29 +32,30 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
     final controller = TextEditingController(text: _name);
     final newName = await showCupertinoDialog<String>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text(l10n.groupSettingsRenameTitle),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(
-            controller: controller,
-            autofocus: true,
-            placeholder: l10n.groupSettingsNameHint,
-            textCapitalization: TextCapitalization.words,
+      builder:
+          (ctx) => CupertinoAlertDialog(
+            title: Text(l10n.groupSettingsRenameTitle),
+            content: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: CupertinoTextField(
+                controller: controller,
+                autofocus: true,
+                placeholder: l10n.groupSettingsNameHint,
+                textCapitalization: TextCapitalization.words,
+              ),
+            ),
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.cancel),
+              ),
+              CupertinoDialogAction(
+                isDefaultAction: true,
+                onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+                child: Text(l10n.groupSettingsSave),
+              ),
+            ],
           ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: Text(l10n.groupSettingsSave),
-          ),
-        ],
-      ),
     );
     if (newName != null && newName.isNotEmpty && newName != _name) {
       await ref
@@ -67,35 +69,41 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
     final l10n = AppLocalizations.of(context);
     final selected = await showModalBottomSheet<String>(
       context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text(
-                  l10n.groupSettingsChooseSymbol,
-                  style: const TextStyle(
-                      fontSize: 17, fontWeight: FontWeight.w600),
-                ),
+      builder:
+          (ctx) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      l10n.groupSettingsChooseSymbol,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  ...groupTypes.map(
+                    (gt) => ListTile(
+                      leading: Icon(gt.icon, color: gt.color),
+                      title: Text(gt.label),
+                      trailing:
+                          gt.key == _type
+                              ? const Icon(
+                                CupertinoIcons.check_mark,
+                                color: AppTheme.primaryColor,
+                              )
+                              : null,
+                      onTap: () => Navigator.pop(ctx, gt.key),
+                    ),
+                  ),
+                ],
               ),
-              ...groupTypes.map(
-                (gt) => ListTile(
-                  leading: Icon(gt.icon, color: gt.color),
-                  title: Text(gt.label),
-                  trailing: gt.key == _type
-                      ? const Icon(CupertinoIcons.check_mark,
-                          color: AppTheme.primaryColor)
-                      : null,
-                  onTap: () => Navigator.pop(ctx, gt.key),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
     if (selected != null && selected != _type) {
       // Backend update for type is out of scope (provider has no updateType yet);
@@ -128,24 +136,25 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
     final l10n = AppLocalizations.of(context);
     final ok = await showCupertinoDialog<bool>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text(l10n.groupSettingsLeaveTitle),
-        content: Text(l10n.groupSettingsLeaveMessage),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
+      builder:
+          (ctx) => CupertinoAlertDialog(
+            title: Text(l10n.groupSettingsLeaveTitle),
+            content: Text(l10n.groupSettingsLeaveMessage),
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.cancel),
+              ),
+              CupertinoDialogAction(
+                isDestructiveAction: true,
+                onPressed: () {
+                  HapticFeedback.mediumImpact();
+                  Navigator.pop(ctx, true);
+                },
+                child: Text(l10n.groupSettingsLeave),
+              ),
+            ],
           ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            onPressed: () {
-              HapticFeedback.mediumImpact();
-              Navigator.pop(ctx, true);
-            },
-            child: Text(l10n.groupSettingsLeave),
-          ),
-        ],
-      ),
     );
     if (ok != true) return;
 
@@ -155,13 +164,15 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
     final me = members.where((m) => m.userId == userId).firstOrNull;
     if (me == null) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.groupSettingsNotMember)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.groupSettingsNotMember)));
       }
       return;
     }
-    await ref.read(membersProvider(widget.group.id).notifier).deleteMember(me.id);
+    await ref
+        .read(membersProvider(widget.group.id).notifier)
+        .deleteMember(me.id);
     if (!mounted) return;
     Navigator.of(context)
       ..pop()
@@ -172,24 +183,25 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
     final l10n = AppLocalizations.of(context);
     final ok = await showCupertinoDialog<bool>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text(l10n.groupSettingsDeleteTitle),
-        content: Text(l10n.groupSettingsDeleteMessage),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
+      builder:
+          (ctx) => CupertinoAlertDialog(
+            title: Text(l10n.groupSettingsDeleteTitle),
+            content: Text(l10n.groupSettingsDeleteMessage),
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.cancel),
+              ),
+              CupertinoDialogAction(
+                isDestructiveAction: true,
+                onPressed: () {
+                  HapticFeedback.mediumImpact();
+                  Navigator.pop(ctx, true);
+                },
+                child: Text(l10n.delete),
+              ),
+            ],
           ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            onPressed: () {
-              HapticFeedback.mediumImpact();
-              Navigator.pop(ctx, true);
-            },
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
     );
     if (ok != true) return;
     await ref.read(groupsProvider.notifier).deleteGroup(widget.group.id);
@@ -212,7 +224,10 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.only(top: AppTheme.paddingM, bottom: AppTheme.paddingXL),
+        padding: const EdgeInsets.only(
+          top: AppTheme.paddingM,
+          bottom: AppTheme.paddingXL,
+        ),
         children: [
           IosSection(
             children: [
@@ -225,20 +240,18 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
                       _name,
                       style: TextStyle(
                         fontSize: 15,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withAlpha(170),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withAlpha(170),
                       ),
                     ),
                     const SizedBox(width: 6),
                     Icon(
                       CupertinoIcons.chevron_forward,
                       size: 14,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withAlpha(80),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withAlpha(80),
                     ),
                   ],
                 ),
@@ -254,10 +267,9 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
                     Icon(
                       CupertinoIcons.chevron_forward,
                       size: 14,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withAlpha(80),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withAlpha(80),
                     ),
                   ],
                 ),
@@ -272,20 +284,18 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
                       _currency,
                       style: TextStyle(
                         fontSize: 15,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withAlpha(170),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withAlpha(170),
                       ),
                     ),
                     const SizedBox(width: 6),
                     Icon(
                       CupertinoIcons.chevron_forward,
                       size: 14,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withAlpha(80),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withAlpha(80),
                     ),
                   ],
                 ),
@@ -303,9 +313,10 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
                   size: 20,
                 ),
                 title: l10n.groupSettingsManageMembers,
-                onTap: () => Navigator.of(context).push(
-                  slideRoute(ManageMembersScreen(groupId: widget.group.id)),
-                ),
+                onTap:
+                    () => Navigator.of(context).push(
+                      slideRoute(ManageMembersScreen(groupId: widget.group.id)),
+                    ),
               ),
             ],
           ),
@@ -317,7 +328,9 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: AppTheme.paddingM, vertical: 13),
+                    horizontal: AppTheme.paddingM,
+                    vertical: 13,
+                  ),
                   child: Text(
                     l10n.groupSettingsLeaveGroup,
                     style: const TextStyle(
@@ -332,7 +345,9 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: AppTheme.paddingM, vertical: 13),
+                    horizontal: AppTheme.paddingM,
+                    vertical: 13,
+                  ),
                   child: Text(
                     l10n.groupSettingsDeleteGroup,
                     style: const TextStyle(

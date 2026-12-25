@@ -38,9 +38,10 @@ class Member {
       name: map['name'] as String,
       groupId: map['group_id'] as String,
       userId: map['user_id'] as String?,
-      updatedAt: map['updated_at'] != null
-          ? DateTime.parse(map['updated_at'] as String)
-          : null,
+      updatedAt:
+          map['updated_at'] != null
+              ? DateTime.parse(map['updated_at'] as String)
+              : null,
       syncStatus: map['sync_status'] as String? ?? 'pending',
     );
   }

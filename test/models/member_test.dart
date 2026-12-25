@@ -81,7 +81,10 @@ void main() {
       expect(map['updated_at'], isNotNull);
       expect(map['updated_at'], isA<String>());
       // Should be parseable
-      expect(() => DateTime.parse(map['updated_at'] as String), returnsNormally);
+      expect(
+        () => DateTime.parse(map['updated_at'] as String),
+        returnsNormally,
+      );
     });
 
     test('fromMap with Supabase timestamps', () {

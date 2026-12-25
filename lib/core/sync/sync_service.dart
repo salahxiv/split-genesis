@@ -91,8 +91,10 @@ class SyncService {
       // ── Step 2: Push legacy sync_status='pending' rows (with LWW check) ──────
 
       // Push pending groups
-      final pendingGroups =
-          await db.query('groups', where: "sync_status = 'pending'");
+      final pendingGroups = await db.query(
+        'groups',
+        where: "sync_status = 'pending'",
+      );
       for (final g in pendingGroups) {
         final groupId = g['id'] as String;
         await _pushPendingGroupWithLWW(db, groupId, g);
@@ -100,27 +102,36 @@ class SyncService {
       }
 
       // Push pending members
-      final pendingMembers =
-          await db.query('members', where: "sync_status = 'pending'");
+      final pendingMembers = await db.query(
+        'members',
+        where: "sync_status = 'pending'",
+      );
       if (pendingMembers.isNotEmpty) {
-        final rows = pendingMembers.map((m) {
-          final map = Map<String, dynamic>.from(m);
-          map.remove('sync_status');
-          return map;
-        }).toList();
+        final rows =
+            pendingMembers.map((m) {
+              final map = Map<String, dynamic>.from(m);
+              map.remove('sync_status');
+              return map;
+            }).toList();
         await _api.upsertMany('members', rows);
         final batch = db.batch();
         for (final m in pendingMembers) {
-          batch.update('members', {'sync_status': 'synced'},
-              where: 'id = ?', whereArgs: [m['id']]);
+          batch.update(
+            'members',
+            {'sync_status': 'synced'},
+            where: 'id = ?',
+            whereArgs: [m['id']],
+          );
         }
         await batch.commit(noResult: true);
         totalSynced += pendingMembers.length;
       }
 
       // Push pending expenses with LWW conflict resolution
-      final pendingExpenses =
-          await db.query('expenses', where: "sync_status = 'pending'");
+      final pendingExpenses = await db.query(
+        'expenses',
+        where: "sync_status = 'pending'",
+      );
       for (final e in pendingExpenses) {
         final expenseId = e['id'] as String;
         final didSync = await _pushPendingExpenseWithLWW(db, expenseId, e);
@@ -128,38 +139,52 @@ class SyncService {
       }
 
       // Push pending settlements
-      final pendingSettlements =
-          await db.query('settlements', where: "sync_status = 'pending'");
+      final pendingSettlements = await db.query(
+        'settlements',
+        where: "sync_status = 'pending'",
+      );
       if (pendingSettlements.isNotEmpty) {
-        final rows = pendingSettlements.map((s) {
-          final map = Map<String, dynamic>.from(s);
-          map.remove('sync_status');
-          return map;
-        }).toList();
+        final rows =
+            pendingSettlements.map((s) {
+              final map = Map<String, dynamic>.from(s);
+              map.remove('sync_status');
+              return map;
+            }).toList();
         await _api.upsertMany('settlements', rows);
         final batch = db.batch();
         for (final s in pendingSettlements) {
-          batch.update('settlements', {'sync_status': 'synced'},
-              where: 'id = ?', whereArgs: [s['id']]);
+          batch.update(
+            'settlements',
+            {'sync_status': 'synced'},
+            where: 'id = ?',
+            whereArgs: [s['id']],
+          );
         }
         await batch.commit(noResult: true);
         totalSynced += pendingSettlements.length;
       }
 
       // Push pending activity
-      final pendingActivity =
-          await db.query('activity_log', where: "sync_status = 'pending'");
+      final pendingActivity = await db.query(
+        'activity_log',
+        where: "sync_status = 'pending'",
+      );
       if (pendingActivity.isNotEmpty) {
-        final rows = pendingActivity.map((a) {
-          final map = Map<String, dynamic>.from(a);
-          map.remove('sync_status');
-          return map;
-        }).toList();
+        final rows =
+            pendingActivity.map((a) {
+              final map = Map<String, dynamic>.from(a);
+              map.remove('sync_status');
+              return map;
+            }).toList();
         await _api.upsertMany('activity_log', rows);
         final batch = db.batch();
         for (final a in pendingActivity) {
-          batch.update('activity_log', {'sync_status': 'synced'},
-              where: 'id = ?', whereArgs: [a['id']]);
+          batch.update(
+            'activity_log',
+            {'sync_status': 'synced'},
+            where: 'id = ?',
+            whereArgs: [a['id']],
+          );
         }
         await batch.commit(noResult: true);
         totalSynced += pendingActivity.length;
@@ -205,11 +230,17 @@ class SyncService {
         final serverWins = winner == ConflictWinner.server;
         if (serverWins) {
           // Server wins → discard local pending, update local cache with server
-          debugPrint('[LWW] expense $expenseId: server wins — updating local cache');
+          debugPrint(
+            '[LWW] expense $expenseId: server wins — updating local cache',
+          );
           final updatedLocal = Map<String, dynamic>.from(serverRow);
           updatedLocal['sync_status'] = 'synced';
-          await db.update('expenses', updatedLocal,
-              where: 'id = ?', whereArgs: [expenseId]);
+          await db.update(
+            'expenses',
+            updatedLocal,
+            where: 'id = ?',
+            whereArgs: [expenseId],
+          );
           return false;
         }
         // Local wins → proceed with push
@@ -220,18 +251,31 @@ class SyncService {
       final expenseMap = Map<String, dynamic>.from(localRow);
       expenseMap.remove('sync_status');
 
-      final splits = await db.query('expense_splits',
-          where: 'expense_id = ?', whereArgs: [expenseId]);
-      final payers = await db.query('expense_payers',
-          where: 'expense_id = ?', whereArgs: [expenseId]);
+      final splits = await db.query(
+        'expense_splits',
+        where: 'expense_id = ?',
+        whereArgs: [expenseId],
+      );
+      final payers = await db.query(
+        'expense_payers',
+        where: 'expense_id = ?',
+        whereArgs: [expenseId],
+      );
 
-      await _api.rpc('upsert_expense', params: {
-        'p_expense': expenseMap,
-        'p_splits': splits,
-        'p_payers': payers,
-      });
-      await db.update('expenses', {'sync_status': 'synced'},
-          where: 'id = ?', whereArgs: [expenseId]);
+      await _api.rpc(
+        'upsert_expense',
+        params: {
+          'p_expense': expenseMap,
+          'p_splits': splits,
+          'p_payers': payers,
+        },
+      );
+      await db.update(
+        'expenses',
+        {'sync_status': 'synced'},
+        where: 'id = ?',
+        whereArgs: [expenseId],
+      );
       return true;
     } catch (e) {
       debugPrint('[SYNC] Failed to push expense $expenseId: $e');
@@ -249,11 +293,12 @@ class SyncService {
       // Fetch server version for LWW comparison
       Map<String, dynamic>? serverRow;
       try {
-        final result = await _supabase
-            .from('groups')
-            .select()
-            .eq('id', groupId)
-            .maybeSingle();
+        final result =
+            await _supabase
+                .from('groups')
+                .select()
+                .eq('id', groupId)
+                .maybeSingle();
         serverRow = result;
       } catch (_) {
         serverRow = null;
@@ -268,11 +313,17 @@ class SyncService {
         final serverWins = winner == ConflictWinner.server;
         if (serverWins) {
           // Server wins → update local cache
-          debugPrint('[LWW] group $groupId: server wins — updating local cache');
+          debugPrint(
+            '[LWW] group $groupId: server wins — updating local cache',
+          );
           final updatedLocal = Map<String, dynamic>.from(serverRow);
           updatedLocal['sync_status'] = 'synced';
-          await db.update('groups', updatedLocal,
-              where: 'id = ?', whereArgs: [groupId]);
+          await db.update(
+            'groups',
+            updatedLocal,
+            where: 'id = ?',
+            whereArgs: [groupId],
+          );
           return;
         }
         debugPrint('[LWW] group $groupId: local wins — pushing to server');
@@ -286,7 +337,11 @@ class SyncService {
 
   /// Push a single pending group with its member_user_ids logic.
   Future<void> _pushPendingGroup(dynamic db, String groupId) async {
-    final groupMaps = await db.query('groups', where: 'id = ?', whereArgs: [groupId]);
+    final groupMaps = await db.query(
+      'groups',
+      where: 'id = ?',
+      whereArgs: [groupId],
+    );
     if (groupMaps.isEmpty) return;
 
     final g = groupMaps.first;
@@ -295,11 +350,12 @@ class SyncService {
     // Merge member_user_ids from Supabase
     List<String> memberUserIds = [];
     try {
-      final existing = await _supabase
-          .from('groups')
-          .select('member_user_ids')
-          .eq('id', groupId)
-          .maybeSingle();
+      final existing =
+          await _supabase
+              .from('groups')
+              .select('member_user_ids')
+              .eq('id', groupId)
+              .maybeSingle();
       if (existing != null && existing['member_user_ids'] != null) {
         memberUserIds = List<String>.from(existing['member_user_ids']);
       }
@@ -314,7 +370,12 @@ class SyncService {
     apiMap['member_user_ids'] = memberUserIds;
 
     await _api.upsert('groups', apiMap);
-    await db.update('groups', {'sync_status': 'synced'}, where: 'id = ?', whereArgs: [groupId]);
+    await db.update(
+      'groups',
+      {'sync_status': 'synced'},
+      where: 'id = ?',
+      whereArgs: [groupId],
+    );
   }
 
   /// Debounced notification per (groupId, table) — prevents notification storms
@@ -324,7 +385,9 @@ class SyncService {
     final key = '$groupId:$table';
     _debounceTimers[key]?.cancel();
     _debounceTimers[key] = Timer(const Duration(milliseconds: 1000), () {
-      debugPrint('[SYNC] realtime change — group=$groupId table=$table — notifying');
+      debugPrint(
+        '[SYNC] realtime change — group=$groupId table=$table — notifying',
+      );
       onRealtimeChange?.call(groupId, table);
     });
   }
@@ -339,39 +402,39 @@ class SyncService {
     if (!_supabaseAvailable) return;
     _channels[groupId]?.unsubscribe();
 
-    final channel = _supabase.channel('group-$groupId')
-      ..onPostgresChanges(
-        event: PostgresChangeEvent.all,
-        schema: 'public',
-        table: 'expenses',
-        filter: PostgresChangeFilter(
-          type: PostgresChangeFilterType.eq,
-          column: 'group_id',
-          value: groupId,
-        ),
-        callback: (_) => _debouncedNotify(groupId, 'expenses'),
-      )
-      ..onPostgresChanges(
-        event: PostgresChangeEvent.all,
-        schema: 'public',
-        table: 'settlements',
-        filter: PostgresChangeFilter(
-          type: PostgresChangeFilterType.eq,
-          column: 'group_id',
-          value: groupId,
-        ),
-        callback: (_) => _debouncedNotify(groupId, 'settlements'),
-      )
-      ..subscribe();
+    final channel =
+        _supabase.channel('group-$groupId')
+          ..onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'expenses',
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'group_id',
+              value: groupId,
+            ),
+            callback: (_) => _debouncedNotify(groupId, 'expenses'),
+          )
+          ..onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'settlements',
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'group_id',
+              value: groupId,
+            ),
+            callback: (_) => _debouncedNotify(groupId, 'settlements'),
+          )
+          ..subscribe();
 
     _channels[groupId] = channel;
   }
 
   void stopListening(String groupId) {
     // Cancel all debounce timers for this group
-    final keysToRemove = _debounceTimers.keys
-        .where((k) => k.startsWith('$groupId:'))
-        .toList();
+    final keysToRemove =
+        _debounceTimers.keys.where((k) => k.startsWith('$groupId:')).toList();
     for (final k in keysToRemove) {
       _debounceTimers[k]?.cancel();
       _debounceTimers.remove(k);
@@ -384,12 +447,13 @@ class SyncService {
     if (!_supabaseAvailable) return null;
     if (!_connectivity.isOnline) return null;
 
-    final result = await _supabase
-        .from('groups')
-        .select()
-        .eq('share_code', code.toUpperCase())
-        .limit(1)
-        .maybeSingle();
+    final result =
+        await _supabase
+            .from('groups')
+            .select()
+            .eq('share_code', code.toUpperCase())
+            .limit(1)
+            .maybeSingle();
     return result;
   }
 
@@ -397,12 +461,13 @@ class SyncService {
     if (!_supabaseAvailable) return null;
     if (!_connectivity.isOnline) return null;
 
-    final result = await _supabase
-        .from('groups')
-        .select()
-        .eq('id', groupId)
-        .limit(1)
-        .maybeSingle();
+    final result =
+        await _supabase
+            .from('groups')
+            .select()
+            .eq('id', groupId)
+            .limit(1)
+            .maybeSingle();
     return result;
   }
 
@@ -411,13 +476,16 @@ class SyncService {
     final uid = AuthService.instance.userId;
     if (uid == null) return;
 
-    final groupData = await _supabase
-        .from('groups')
-        .select('member_user_ids')
-        .eq('id', groupId)
-        .single();
+    final groupData =
+        await _supabase
+            .from('groups')
+            .select('member_user_ids')
+            .eq('id', groupId)
+            .single();
 
-    final List<String> memberUserIds = List<String>.from(groupData['member_user_ids'] ?? []);
+    final List<String> memberUserIds = List<String>.from(
+      groupData['member_user_ids'] ?? [],
+    );
     if (!memberUserIds.contains(uid)) {
       memberUserIds.add(uid);
       await _supabase

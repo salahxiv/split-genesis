@@ -31,9 +31,10 @@ class _NumpadButtonState extends State<NumpadButton>
       duration: const Duration(milliseconds: 100),
       vsync: this,
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.95,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -61,10 +62,7 @@ class _NumpadButtonState extends State<NumpadButton>
     return AnimatedBuilder(
       animation: _scaleAnimation,
       builder: (context, child) {
-        return Transform.scale(
-          scale: _scaleAnimation.value,
-          child: child,
-        );
+        return Transform.scale(scale: _scaleAnimation.value, child: child);
       },
       child: GestureDetector(
         onTapDown: _handleTapDown,
@@ -74,31 +72,31 @@ class _NumpadButtonState extends State<NumpadButton>
           HapticFeedback.lightImpact();
           widget.onTap();
         },
-        onLongPress: widget.onLongPress != null
-            ? () {
-                HapticFeedback.mediumImpact();
-                widget.onLongPress!();
-              }
-            : null,
+        onLongPress:
+            widget.onLongPress != null
+                ? () {
+                  HapticFeedback.mediumImpact();
+                  widget.onLongPress!();
+                }
+                : null,
         child: Container(
           width: 72,
           height: 72,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isDark
-                ? Colors.white.withAlpha(15)
-                : Colors.grey.shade100,
+            color: isDark ? Colors.white.withAlpha(15) : Colors.grey.shade100,
           ),
           alignment: Alignment.center,
-          child: widget.icon != null
-              ? Icon(widget.icon, size: 24)
-              : Text(
-                  widget.label,
-                  style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w400,
+          child:
+              widget.icon != null
+                  ? Icon(widget.icon, size: 24)
+                  : Text(
+                    widget.label,
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
-                ),
         ),
       ),
     );

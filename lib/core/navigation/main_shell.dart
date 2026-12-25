@@ -30,23 +30,22 @@ class _MainShellState extends State<MainShell> {
 
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: _pages,
-      ),
+      body: IndexedStack(index: _selectedIndex, children: _pages),
       bottomNavigationBar: ClipRect(
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
           child: Container(
             decoration: BoxDecoration(
-              color: isDark
-                  ? const Color(0xFF0A0A0A).withOpacity(0.75)
-                  : const Color(0xFFF2F2F7).withOpacity(0.8),
+              color:
+                  isDark
+                      ? const Color(0xFF0A0A0A).withOpacity(0.75)
+                      : const Color(0xFFF2F2F7).withOpacity(0.8),
               border: Border(
                 top: BorderSide(
-                  color: isDark
-                      ? const Color(0xFF38383A).withOpacity(0.5)
-                      : const Color(0xFFD1D1D6).withOpacity(0.5),
+                  color:
+                      isDark
+                          ? const Color(0xFF38383A).withOpacity(0.5)
+                          : const Color(0xFFD1D1D6).withOpacity(0.5),
                   width: 0.5,
                 ),
               ),
@@ -121,9 +120,10 @@ class _TabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isActive
-        ? Theme.of(context).colorScheme.primary
-        : Theme.of(context).colorScheme.onSurface.withAlpha(120);
+    final color =
+        isActive
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).colorScheme.onSurface.withAlpha(120);
 
     return GestureDetector(
       onTap: onTap,

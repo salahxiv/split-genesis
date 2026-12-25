@@ -48,9 +48,10 @@ mixin ApiFirstRepository {
   /// [entityType] is used for LWW debug logging (e.g. 'expense', 'group').
   Future<List<T>> fetchAndCache<T>({
     required Future<List<Map<String, dynamic>>> Function() apiCall,
-    required Future<void> Function(Database db, List<Map<String, dynamic>> rows) cacheWriter,
+    required Future<void> Function(Database db, List<Map<String, dynamic>> rows)
+    cacheWriter,
     required Future<List<T>> Function() sqliteCall,
-    String table = '',    // Optional: enables LWW conflict resolution on fetch
+    String table = '', // Optional: enables LWW conflict resolution on fetch
     String entityType = 'row',
   }) async {
     if (!connectivity.isOnline) {
@@ -67,10 +68,11 @@ mixin ApiFirstRepository {
       // Pre-load all local rows by ID to avoid N+1 queries
       Map<String, Map<String, dynamic>> localMap = {};
       if (table.isNotEmpty && serverRows.isNotEmpty) {
-        final serverIds = serverRows
-            .map((r) => r['id']?.toString())
-            .where((id) => id != null)
-            .toList();
+        final serverIds =
+            serverRows
+                .map((r) => r['id']?.toString())
+                .where((id) => id != null)
+                .toList();
         if (serverIds.isNotEmpty) {
           final placeholders = List.filled(serverIds.length, '?').join(',');
           final localRows = await database.query(
@@ -105,7 +107,9 @@ mixin ApiFirstRepository {
             final localWins = winner == ConflictWinner.local;
             if (localWins) {
               // Local wins: skip server row, keep local pending change
-              debugPrint('[LWW-FETCH] $entityType $id: local pending wins — skip server row');
+              debugPrint(
+                '[LWW-FETCH] $entityType $id: local pending wins — skip server row',
+              );
               continue;
             }
           }
@@ -125,7 +129,8 @@ mixin ApiFirstRepository {
   /// Read single item: tries API, caches (with LWW), falls back to SQLite.
   Future<T?> fetchSingleAndCache<T>({
     required Future<Map<String, dynamic>?> Function() apiCall,
-    required Future<void> Function(Database db, Map<String, dynamic> row) cacheWriter,
+    required Future<void> Function(Database db, Map<String, dynamic> row)
+    cacheWriter,
     required Future<T?> Function() sqliteCall,
     String table = '',
     String entityType = 'row',
@@ -159,7 +164,9 @@ mixin ApiFirstRepository {
             );
             final localWins = winner == ConflictWinner.local;
             if (localWins) {
-              debugPrint('[LWW-FETCH] $entityType $id: local pending wins — skip server update');
+              debugPrint(
+                '[LWW-FETCH] $entityType $id: local pending wins — skip server update',
+              );
               return sqliteCall();
             }
           }
@@ -169,7 +176,9 @@ mixin ApiFirstRepository {
       await cacheWriter(database, serverRow);
       return sqliteCall();
     } catch (e) {
-      debugPrint('[API-FIRST] fetchSingleAndCache error, falling back to SQLite: $e');
+      debugPrint(
+        '[API-FIRST] fetchSingleAndCache error, falling back to SQLite: $e',
+      );
       return sqliteCall();
     }
   }
@@ -189,8 +198,8 @@ mixin ApiFirstRepository {
     String? syncTable,
     String? syncId,
     // Optional: typed offline-queue parameters for explicit queue-based retry
-    String? queuePayload,     // JSON string of the row to upsert
-    String? queueOperation,   // 'upsert' | 'delete' | 'rpc'
+    String? queuePayload, // JSON string of the row to upsert
+    String? queueOperation, // 'upsert' | 'delete' | 'rpc'
   }) async {
     final database = await db.database;
 
@@ -225,7 +234,9 @@ mixin ApiFirstRepository {
         );
       }
     } catch (e) {
-      debugPrint('[API-FIRST] writeThrough API error, writing to SQLite only: $e');
+      debugPrint(
+        '[API-FIRST] writeThrough API error, writing to SQLite only: $e',
+      );
       // Fallback: write to SQLite with pending status (default from model)
       await sqliteCall(database);
 

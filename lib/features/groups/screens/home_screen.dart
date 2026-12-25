@@ -52,8 +52,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// Listen to OfflineQueueService synced-count stream and show
   /// "X Änderungen synchronisiert" snackbar after each successful flush.
   void _initSyncSnackbar() {
-    _syncCountSub =
-        SyncService.instance.syncedCountStream.listen((count) {
+    _syncCountSub = SyncService.instance.syncedCountStream.listen((count) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -62,8 +61,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           duration: const Duration(seconds: 3),
           action: SnackBarAction(
             label: 'OK',
-            onPressed: () =>
-                ScaffoldMessenger.of(context).hideCurrentSnackBar(),
+            onPressed:
+                () => ScaffoldMessenger.of(context).hideCurrentSnackBar(),
           ),
         ),
       );
@@ -87,10 +86,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _navigateToJoin(String code) {
-    Navigator.push(
-      context,
-      slideUpRoute(JoinGroupScreen(shareCode: code)),
-    );
+    Navigator.push(context, slideUpRoute(JoinGroupScreen(shareCode: code)));
   }
 
   Future<void> _showJoinGroupDialog() async {
@@ -98,47 +94,51 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final l10n = AppLocalizations.of(context);
     final code = await showCupertinoDialog<String>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text(l10n.joinGroupTitle),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(
-            controller: controller,
-            autofocus: true,
-            textCapitalization: TextCapitalization.characters,
-            placeholder: l10n.homeJoinCodePlaceholder,
-            prefix: const Padding(
-              padding: EdgeInsets.only(left: AppTheme.paddingS),
-              child: Icon(CupertinoIcons.lock, size: 16),
+      builder:
+          (ctx) => CupertinoAlertDialog(
+            title: Text(l10n.joinGroupTitle),
+            content: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: CupertinoTextField(
+                controller: controller,
+                autofocus: true,
+                textCapitalization: TextCapitalization.characters,
+                placeholder: l10n.homeJoinCodePlaceholder,
+                prefix: const Padding(
+                  padding: EdgeInsets.only(left: AppTheme.paddingS),
+                  child: Icon(CupertinoIcons.lock, size: 16),
+                ),
+              ),
             ),
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.cancel),
+              ),
+              CupertinoDialogAction(
+                isDefaultAction: true,
+                onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+                child: Text(l10n.homeJoinAction),
+              ),
+            ],
           ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: Text(l10n.homeJoinAction),
-          ),
-        ],
-      ),
     );
 
     if (code != null && code.isNotEmpty && mounted) {
       // First try cloud lookup
       debugPrint('[PERF] _showJoinGroupDialog: looking up code "$code"');
       final sw = Stopwatch()..start();
-      final cloudGroup =
-          await SyncService.instance.findGroupByShareCode(code);
-      debugPrint('[PERF] _showJoinGroupDialog: cloud lookup done in ${sw.elapsedMilliseconds}ms');
+      final cloudGroup = await SyncService.instance.findGroupByShareCode(code);
+      debugPrint(
+        '[PERF] _showJoinGroupDialog: cloud lookup done in ${sw.elapsedMilliseconds}ms',
+      );
       if (cloudGroup != null && mounted) {
         // Pass prefetched data to avoid double network call
         Navigator.push(
           context,
-          slideUpRoute(JoinGroupScreen(shareCode: code, prefetchedGroupData: cloudGroup)),
+          slideUpRoute(
+            JoinGroupScreen(shareCode: code, prefetchedGroupData: cloudGroup),
+          ),
         );
         return;
       }
@@ -152,9 +152,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           sharedAxisRoute(GroupDetailScreen(group: group)),
         );
       } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.homeGroupNotFoundByCode)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.homeGroupNotFoundByCode)));
       }
     }
   }
@@ -168,7 +168,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       body: groupsAsync.when(
         data: (groups) {
           return CustomScrollView(
-            physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
             slivers: [
               SliverAppBar.large(
                 title: const Text('Split'),
@@ -185,10 +187,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   IconButton(
                     icon: const Icon(CupertinoIcons.add),
                     tooltip: l10n.homeNewGroupTooltip,
-                    onPressed: () => Navigator.push(
-                      context,
-                      slideUpRoute(const AddGroupScreen()),
-                    ),
+                    onPressed:
+                        () => Navigator.push(
+                          context,
+                          slideUpRoute(const AddGroupScreen()),
+                        ),
                   ),
                 ],
               ),
@@ -206,46 +209,49 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             duration: const Duration(milliseconds: 1500),
                             curve: Curves.elasticOut,
                             builder: (context, value, child) {
-                              return Transform.scale(scale: value, child: child);
+                              return Transform.scale(
+                                scale: value,
+                                child: child,
+                              );
                             },
                             child: Icon(
                               CupertinoIcons.group,
                               size: 72,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withAlpha(60),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withAlpha(60),
                             ),
                           ),
                           const SizedBox(height: 24),
                           Text(
                             l10n.homeEmptyTitle,
-                            style:
-                                Theme.of(context).textTheme.titleLarge?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withAlpha(150),
-                                    ),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleLarge?.copyWith(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withAlpha(150),
+                            ),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             l10n.homeEmptySubtitle,
-                            style:
-                                Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withAlpha(100),
-                                    ),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withAlpha(100),
+                            ),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 28),
                           FilledButton.icon(
-                            onPressed: () => Navigator.push(
-                              context,
-                              slideUpRoute(const AddGroupScreen()),
-                            ),
+                            onPressed:
+                                () => Navigator.push(
+                                  context,
+                                  slideUpRoute(const AddGroupScreen()),
+                                ),
                             icon: const Icon(CupertinoIcons.add),
                             label: Text(l10n.homeCreateFirstGroup),
                             style: FilledButton.styleFrom(
@@ -277,17 +283,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 // ── Stitch "Create New Group" — prominent below the list
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, AppTheme.paddingS, AppTheme.paddingM, AppTheme.paddingM),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTheme.paddingM,
+                      AppTheme.paddingS,
+                      AppTheme.paddingM,
+                      AppTheme.paddingM,
+                    ),
                     child: SizedBox(
                       width: double.infinity,
                       height: 50,
                       child: CupertinoButton.filled(
                         borderRadius: BorderRadius.circular(28),
                         padding: EdgeInsets.zero,
-                        onPressed: () => Navigator.push(
-                          context,
-                          slideUpRoute(const AddGroupScreen()),
-                        ),
+                        onPressed:
+                            () => Navigator.push(
+                              context,
+                              slideUpRoute(const AddGroupScreen()),
+                            ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -312,22 +324,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           );
         },
-        loading: () => CustomScrollView(
-          slivers: [
-            SliverAppBar.large(title: const Text('Split')),
-            const SliverFillRemaining(
-              child: Center(child: CircularProgressIndicator()),
+        loading:
+            () => CustomScrollView(
+              slivers: [
+                SliverAppBar.large(title: const Text('Split')),
+                const SliverFillRemaining(
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ],
             ),
-          ],
-        ),
-        error: (error, stack) => CustomScrollView(
-          slivers: [
-            SliverAppBar.large(title: const Text('Split')),
-            SliverFillRemaining(
-              child: AppErrorHandler.errorWidget(error),
+        error:
+            (error, stack) => CustomScrollView(
+              slivers: [
+                SliverAppBar.large(title: const Text('Split')),
+                SliverFillRemaining(child: AppErrorHandler.errorWidget(error)),
+              ],
             ),
-          ],
-        ),
       ),
     );
   }
@@ -350,9 +362,8 @@ class _GroupListItem extends ConsumerWidget {
 
     final isDark = theme.brightness == Brightness.dark;
     final cardBg = isDark ? AppTheme.darkCard : Colors.white;
-    final iconBoxBg = isDark
-        ? AppTheme.darkCardHigher
-        : const Color(0xFFEFEEF3);
+    final iconBoxBg =
+        isDark ? AppTheme.darkCardHigher : const Color(0xFFEFEEF3);
     final typeData = getGroupTypeData(group.type);
 
     return Padding(
@@ -368,25 +379,26 @@ class _GroupListItem extends ConsumerWidget {
         onLongPress: () {
           showCupertinoModalPopup<void>(
             context: context,
-            builder: (ctx) => CupertinoActionSheet(
-              title: Text(l10n.homeDeleteGroupTitle),
-              message: Text(l10n.homeDeleteGroupMessage(group.name)),
-              actions: [
-                CupertinoActionSheetAction(
-                  isDestructiveAction: true,
-                  onPressed: () {
-                    HapticFeedback.mediumImpact();
-                    Navigator.pop(ctx);
-                    ref.read(groupsProvider.notifier).deleteGroup(group.id);
-                  },
-                  child: Text(l10n.delete),
+            builder:
+                (ctx) => CupertinoActionSheet(
+                  title: Text(l10n.homeDeleteGroupTitle),
+                  message: Text(l10n.homeDeleteGroupMessage(group.name)),
+                  actions: [
+                    CupertinoActionSheetAction(
+                      isDestructiveAction: true,
+                      onPressed: () {
+                        HapticFeedback.mediumImpact();
+                        Navigator.pop(ctx);
+                        ref.read(groupsProvider.notifier).deleteGroup(group.id);
+                      },
+                      child: Text(l10n.delete),
+                    ),
+                  ],
+                  cancelButton: CupertinoActionSheetAction(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(l10n.cancel),
+                  ),
                 ),
-              ],
-              cancelButton: CupertinoActionSheetAction(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(l10n.cancel),
-              ),
-            ),
           );
         },
         child: Container(
@@ -406,11 +418,7 @@ class _GroupListItem extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(11),
                 ),
                 alignment: Alignment.center,
-                child: Icon(
-                  typeData.icon,
-                  color: typeData.color,
-                  size: 22,
-                ),
+                child: Icon(typeData.icon, color: typeData.color, size: 22),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -433,8 +441,10 @@ class _GroupListItem extends ConsumerWidget {
                     () {
                       final s = summaryAsync.value;
                       if (s == null) {
-                        return Text('…',
-                            style: TextStyle(fontSize: 13, color: subtitleColor));
+                        return Text(
+                          '…',
+                          style: TextStyle(fontSize: 13, color: subtitleColor),
+                        );
                       }
                       return Text(
                         l10n.homePersonCount(s.memberCount),
@@ -446,7 +456,8 @@ class _GroupListItem extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               // valueOrNull: render last known balance pill instantly.
-              if (balanceAsync.value != null) _BalancePill(ub: balanceAsync.value!),
+              if (balanceAsync.value != null)
+                _BalancePill(ub: balanceAsync.value!),
               const SizedBox(width: 6),
               Icon(
                 CupertinoIcons.chevron_forward,
@@ -499,11 +510,7 @@ class _BalancePill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: fg,
-        ),
+        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: fg),
       ),
     );
   }

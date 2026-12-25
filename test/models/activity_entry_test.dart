@@ -126,8 +126,8 @@ void main() {
         timestamp: DateTime(2024, 1, 1),
         metadata: {
           'a': {
-            'b': {'c': 1}
-          }
+            'b': {'c': 1},
+          },
         },
       );
       final restored = ActivityEntry.fromMap(entry.toMap());
@@ -142,7 +142,7 @@ void main() {
         description: 'List meta',
         timestamp: DateTime(2024, 1, 1),
         metadata: {
-          'items': [1, 2, 3]
+          'items': [1, 2, 3],
         },
       );
       final restored = ActivityEntry.fromMap(entry.toMap());

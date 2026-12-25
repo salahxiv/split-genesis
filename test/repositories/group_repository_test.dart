@@ -47,10 +47,12 @@ void main() {
   group('getAllGroups', () {
     test('online: calls api.select with correct params', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.select('groups', orderBy: 'created_at'))
-          .thenAnswer((_) async => [testGroupMap]);
-      when(() => mockDatabase.query('groups', orderBy: 'created_at DESC'))
-          .thenAnswer((_) async => [testGroupMap]);
+      when(
+        () => mockApi.select('groups', orderBy: 'created_at'),
+      ).thenAnswer((_) async => [testGroupMap]);
+      when(
+        () => mockDatabase.query('groups', orderBy: 'created_at DESC'),
+      ).thenAnswer((_) async => [testGroupMap]);
 
       final result = await repo.getAllGroups();
 
@@ -62,8 +64,9 @@ void main() {
 
     test('offline: reads from SQLite', () async {
       when(() => mockConnectivity.isOnline).thenReturn(false);
-      when(() => mockDatabase.query('groups', orderBy: 'created_at DESC'))
-          .thenAnswer((_) async => [testGroupMap]);
+      when(
+        () => mockDatabase.query('groups', orderBy: 'created_at DESC'),
+      ).thenAnswer((_) async => [testGroupMap]);
 
       final result = await repo.getAllGroups();
 
@@ -73,10 +76,12 @@ void main() {
 
     test('API error: falls back to SQLite', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.select('groups', orderBy: 'created_at'))
-          .thenThrow(Exception('network error'));
-      when(() => mockDatabase.query('groups', orderBy: 'created_at DESC'))
-          .thenAnswer((_) async => [testGroupMap]);
+      when(
+        () => mockApi.select('groups', orderBy: 'created_at'),
+      ).thenThrow(Exception('network error'));
+      when(
+        () => mockDatabase.query('groups', orderBy: 'created_at DESC'),
+      ).thenAnswer((_) async => [testGroupMap]);
 
       final result = await repo.getAllGroups();
 
@@ -87,26 +92,33 @@ void main() {
   group('getGroup', () {
     test('online: calls api.selectSingle with correct filter', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.selectSingle('groups', filters: {'id': 'g1'}))
-          .thenAnswer((_) async => testGroupMap);
-      when(() => mockDatabase.insert('groups', any(),
-              conflictAlgorithm: ConflictAlgorithm.replace))
-          .thenAnswer((_) async => 1);
-      when(() => mockDatabase.query('groups',
-              where: 'id = ?', whereArgs: ['g1']))
-          .thenAnswer((_) async => [testGroupMap]);
+      when(
+        () => mockApi.selectSingle('groups', filters: {'id': 'g1'}),
+      ).thenAnswer((_) async => testGroupMap);
+      when(
+        () => mockDatabase.insert(
+          'groups',
+          any(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        ),
+      ).thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.query('groups', where: 'id = ?', whereArgs: ['g1']),
+      ).thenAnswer((_) async => [testGroupMap]);
 
       final result = await repo.getGroup('g1');
 
-      verify(() => mockApi.selectSingle('groups', filters: {'id': 'g1'}))
-          .called(1);
+      verify(
+        () => mockApi.selectSingle('groups', filters: {'id': 'g1'}),
+      ).called(1);
       expect(result.id, 'g1');
     });
 
     test('throws StateError when not found', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.selectSingle('groups', filters: {'id': 'missing'}))
-          .thenAnswer((_) async => null);
+      when(
+        () => mockApi.selectSingle('groups', filters: {'id': 'missing'}),
+      ).thenAnswer((_) async => null);
 
       await expectLater(
         () => repo.getGroup('missing'),
@@ -119,14 +131,17 @@ void main() {
     test('online: calls api.upsert with group data', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
       when(() => mockApi.upsert('groups', any())).thenAnswer((_) async {});
-      when(() => mockDatabase.insert('groups', any()))
-          .thenAnswer((_) async => 1);
-      when(() => mockDatabase.update(
-            'groups',
-            any(),
-            where: any(named: 'where'),
-            whereArgs: any(named: 'whereArgs'),
-          )).thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.insert('groups', any()),
+      ).thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.update(
+          'groups',
+          any(),
+          where: any(named: 'where'),
+          whereArgs: any(named: 'whereArgs'),
+        ),
+      ).thenAnswer((_) async => 1);
 
       final group = Group(
         id: 'g1',
@@ -149,14 +164,11 @@ void main() {
 
     test('offline: writes to SQLite only', () async {
       when(() => mockConnectivity.isOnline).thenReturn(false);
-      when(() => mockDatabase.insert('groups', any()))
-          .thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.insert('groups', any()),
+      ).thenAnswer((_) async => 1);
 
-      final group = Group(
-        id: 'g2',
-        name: 'Offline Group',
-        createdAt: now,
-      );
+      final group = Group(id: 'g2', name: 'Offline Group', createdAt: now);
 
       await repo.insertGroup(group);
 
@@ -169,12 +181,14 @@ void main() {
     test('online: upserts id, name, and updated_at', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
       when(() => mockApi.upsert('groups', any())).thenAnswer((_) async {});
-      when(() => mockDatabase.update(
-            'groups',
-            any(),
-            where: any(named: 'where'),
-            whereArgs: any(named: 'whereArgs'),
-          )).thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.update(
+          'groups',
+          any(),
+          where: any(named: 'where'),
+          whereArgs: any(named: 'whereArgs'),
+        ),
+      ).thenAnswer((_) async => 1);
 
       await repo.updateGroupName('g1', 'New Name');
 
@@ -191,62 +205,80 @@ void main() {
     test('online: calls api.delete', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
       when(() => mockApi.delete('groups', 'g1')).thenAnswer((_) async {});
-      when(() => mockDatabase.delete('groups',
-              where: 'id = ?', whereArgs: ['g1']))
-          .thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.delete('groups', where: 'id = ?', whereArgs: ['g1']),
+      ).thenAnswer((_) async => 1);
 
       await repo.deleteGroup('g1');
 
       verify(() => mockApi.delete('groups', 'g1')).called(1);
-      verify(() =>
-              mockDatabase.delete('groups', where: 'id = ?', whereArgs: ['g1']))
-          .called(1);
+      verify(
+        () => mockDatabase.delete('groups', where: 'id = ?', whereArgs: ['g1']),
+      ).called(1);
     });
 
     test('offline: deletes from SQLite only', () async {
       when(() => mockConnectivity.isOnline).thenReturn(false);
-      when(() => mockDatabase.delete('groups',
-              where: 'id = ?', whereArgs: ['g1']))
-          .thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.delete('groups', where: 'id = ?', whereArgs: ['g1']),
+      ).thenAnswer((_) async => 1);
 
       await repo.deleteGroup('g1');
 
       verifyNever(() => mockApi.delete(any(), any()));
-      verify(() =>
-              mockDatabase.delete('groups', where: 'id = ?', whereArgs: ['g1']))
-          .called(1);
+      verify(
+        () => mockDatabase.delete('groups', where: 'id = ?', whereArgs: ['g1']),
+      ).called(1);
     });
   });
 
   group('getGroupByShareCode', () {
-    test('uppercases input and calls secure find_group_by_share_code RPC', () async {
-      when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.rpcSingle(
-              'find_group_by_share_code',
-              params: {'p_share_code': 'ABCD1234'}))
-          .thenAnswer((_) async => testGroupMap);
-      when(() => mockDatabase.insert('groups', any(),
-              conflictAlgorithm: ConflictAlgorithm.replace))
-          .thenAnswer((_) async => 1);
-      when(() => mockDatabase.query('groups',
-              where: 'share_code = ?', whereArgs: ['ABCD1234']))
-          .thenAnswer((_) async => [testGroupMap]);
+    test(
+      'uppercases input and calls secure find_group_by_share_code RPC',
+      () async {
+        when(() => mockConnectivity.isOnline).thenReturn(true);
+        when(
+          () => mockApi.rpcSingle(
+            'find_group_by_share_code',
+            params: {'p_share_code': 'ABCD1234'},
+          ),
+        ).thenAnswer((_) async => testGroupMap);
+        when(
+          () => mockDatabase.insert(
+            'groups',
+            any(),
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          ),
+        ).thenAnswer((_) async => 1);
+        when(
+          () => mockDatabase.query(
+            'groups',
+            where: 'share_code = ?',
+            whereArgs: ['ABCD1234'],
+          ),
+        ).thenAnswer((_) async => [testGroupMap]);
 
-      final result = await repo.getGroupByShareCode('abcd1234');
+        final result = await repo.getGroupByShareCode('abcd1234');
 
-      verify(() => mockApi.rpcSingle(
-          'find_group_by_share_code',
-          params: {'p_share_code': 'ABCD1234'})).called(1);
-      expect(result, isNotNull);
-      expect(result!.shareCode, 'ABCD1234');
-    });
+        verify(
+          () => mockApi.rpcSingle(
+            'find_group_by_share_code',
+            params: {'p_share_code': 'ABCD1234'},
+          ),
+        ).called(1);
+        expect(result, isNotNull);
+        expect(result!.shareCode, 'ABCD1234');
+      },
+    );
 
     test('returns null when not found', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.rpcSingle(
-              'find_group_by_share_code',
-              params: {'p_share_code': 'XXXX0000'}))
-          .thenAnswer((_) async => null);
+      when(
+        () => mockApi.rpcSingle(
+          'find_group_by_share_code',
+          params: {'p_share_code': 'XXXX0000'},
+        ),
+      ).thenAnswer((_) async => null);
 
       final result = await repo.getGroupByShareCode('xxxx0000');
 

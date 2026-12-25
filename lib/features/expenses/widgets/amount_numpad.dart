@@ -26,7 +26,9 @@ class _AmountNumpadState extends State<AmountNumpad> {
       final formatted = widget.initialAmount.toStringAsFixed(2);
       // Remove trailing zeros after decimal but keep meaningful digits
       if (formatted.contains('.')) {
-        _input = formatted.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
+        _input = formatted
+            .replaceAll(RegExp(r'0+$'), '')
+            .replaceAll(RegExp(r'\.$'), '');
         if (_input == '0') _input = '';
       } else {
         _input = formatted;
@@ -125,12 +127,10 @@ class _AmountNumpadState extends State<AmountNumpad> {
               style: TextStyle(
                 fontSize: 48,
                 fontWeight: FontWeight.bold,
-                color: _input.isEmpty
-                    ? Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withAlpha(80)
-                    : Theme.of(context).colorScheme.onSurface,
+                color:
+                    _input.isEmpty
+                        ? Theme.of(context).colorScheme.onSurface.withAlpha(80)
+                        : Theme.of(context).colorScheme.onSurface,
                 letterSpacing: -1,
               ),
             ),
@@ -147,12 +147,15 @@ class _AmountNumpadState extends State<AmountNumpad> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: row
-                  .map((digit) => NumpadButton(
-                        label: digit,
-                        onTap: () => _appendDigit(digit),
-                      ))
-                  .toList(),
+              children:
+                  row
+                      .map(
+                        (digit) => NumpadButton(
+                          label: digit,
+                          onTap: () => _appendDigit(digit),
+                        ),
+                      )
+                      .toList(),
             ),
           ),
         // Bottom row: . 0 ⌫
@@ -161,14 +164,8 @@ class _AmountNumpadState extends State<AmountNumpad> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              NumpadButton(
-                label: '.',
-                onTap: () => _appendDigit('.'),
-              ),
-              NumpadButton(
-                label: '0',
-                onTap: () => _appendDigit('0'),
-              ),
+              NumpadButton(label: '.', onTap: () => _appendDigit('.')),
+              NumpadButton(label: '0', onTap: () => _appendDigit('0')),
               NumpadButton(
                 icon: Icons.backspace_outlined,
                 onTap: _backspace,

@@ -7,26 +7,30 @@ import '../repositories/expense_repository.dart';
 
 final expenseRepositoryProvider = Provider((ref) => ExpenseRepository());
 
-final expensePayersByGroupProvider =
-    FutureProvider.autoDispose.family<List<ExpensePayer>, String>((ref, groupId) async {
-  final link = ref.keepAlive();
-  Timer(const Duration(seconds: 30), link.close);
-  return ref.read(expenseRepositoryProvider).getPayersByGroup(groupId);
-});
+final expensePayersByGroupProvider = FutureProvider.autoDispose
+    .family<List<ExpensePayer>, String>((ref, groupId) async {
+      final link = ref.keepAlive();
+      Timer(const Duration(seconds: 30), link.close);
+      return ref.read(expenseRepositoryProvider).getPayersByGroup(groupId);
+    });
 
-final expensesProvider =
-    AsyncNotifierProvider.autoDispose.family<ExpensesNotifier, List<Expense>, String>(
-        ExpensesNotifier.new);
+final expensesProvider = AsyncNotifierProvider.autoDispose
+    .family<ExpensesNotifier, List<Expense>, String>(ExpensesNotifier.new);
 
-class ExpensesNotifier extends AutoDisposeFamilyAsyncNotifier<List<Expense>, String> {
+class ExpensesNotifier
+    extends AutoDisposeFamilyAsyncNotifier<List<Expense>, String> {
   @override
   Future<List<Expense>> build(String arg) async {
     final link = ref.keepAlive();
     Timer(const Duration(seconds: 30), link.close);
 
     final sw = Stopwatch()..start();
-    final result = await ref.read(expenseRepositoryProvider).getExpensesByGroup(arg);
-    debugPrint('[PERF] expensesProvider($arg).build(): ${sw.elapsedMilliseconds}ms (${result.length} expenses)');
+    final result = await ref
+        .read(expenseRepositoryProvider)
+        .getExpensesByGroup(arg);
+    debugPrint(
+      '[PERF] expensesProvider($arg).build(): ${sw.elapsedMilliseconds}ms (${result.length} expenses)',
+    );
     return result;
   }
 
@@ -75,28 +79,33 @@ class ExpensesNotifier extends AutoDisposeFamilyAsyncNotifier<List<Expense>, Str
       nextDueDate: nextDueDate,
     );
 
-    final splits = splitAmongIds.map((memberId) {
-      final int splitCents = customSplits != null && customSplits[memberId] != null
-          ? (customSplits[memberId]! * 100).round()
-          : totalCents ~/ splitAmongIds.length;
-      return ExpenseSplit(
-        id: const Uuid().v4(),
-        expenseId: expenseId,
-        memberId: memberId,
-        amountCents: splitCents,
-      );
-    }).toList();
+    final splits =
+        splitAmongIds.map((memberId) {
+          final int splitCents =
+              customSplits != null && customSplits[memberId] != null
+                  ? (customSplits[memberId]! * 100).round()
+                  : totalCents ~/ splitAmongIds.length;
+          return ExpenseSplit(
+            id: const Uuid().v4(),
+            expenseId: expenseId,
+            memberId: memberId,
+            amountCents: splitCents,
+          );
+        }).toList();
 
-    final payers = paidByIds.map((memberId) {
-      return ExpensePayer(
-        id: const Uuid().v4(),
-        expenseId: expenseId,
-        memberId: memberId,
-        amountCents: perPayerCents,
-      );
-    }).toList();
+    final payers =
+        paidByIds.map((memberId) {
+          return ExpensePayer(
+            id: const Uuid().v4(),
+            expenseId: expenseId,
+            memberId: memberId,
+            amountCents: perPayerCents,
+          );
+        }).toList();
 
-    await ref.read(expenseRepositoryProvider).insertExpense(expense, splits, payers: payers);
+    await ref
+        .read(expenseRepositoryProvider)
+        .insertExpense(expense, splits, payers: payers);
     ref.invalidateSelf();
     ref.invalidate(expensePayersByGroupProvider(arg));
   }
@@ -143,28 +152,33 @@ class ExpensesNotifier extends AutoDisposeFamilyAsyncNotifier<List<Expense>, Str
       updatedAt: now,
     );
 
-    final splits = splitAmongIds.map((memberId) {
-      final int splitCents = customSplits != null && customSplits[memberId] != null
-          ? (customSplits[memberId]! * 100).round()
-          : totalCents ~/ splitAmongIds.length;
-      return ExpenseSplit(
-        id: const Uuid().v4(),
-        expenseId: expenseId,
-        memberId: memberId,
-        amountCents: splitCents,
-      );
-    }).toList();
+    final splits =
+        splitAmongIds.map((memberId) {
+          final int splitCents =
+              customSplits != null && customSplits[memberId] != null
+                  ? (customSplits[memberId]! * 100).round()
+                  : totalCents ~/ splitAmongIds.length;
+          return ExpenseSplit(
+            id: const Uuid().v4(),
+            expenseId: expenseId,
+            memberId: memberId,
+            amountCents: splitCents,
+          );
+        }).toList();
 
-    final payers = paidByIds.map((memberId) {
-      return ExpensePayer(
-        id: const Uuid().v4(),
-        expenseId: expenseId,
-        memberId: memberId,
-        amountCents: perPayerCents,
-      );
-    }).toList();
+    final payers =
+        paidByIds.map((memberId) {
+          return ExpensePayer(
+            id: const Uuid().v4(),
+            expenseId: expenseId,
+            memberId: memberId,
+            amountCents: perPayerCents,
+          );
+        }).toList();
 
-    await ref.read(expenseRepositoryProvider).updateExpense(expense, splits, payers: payers);
+    await ref
+        .read(expenseRepositoryProvider)
+        .updateExpense(expense, splits, payers: payers);
     ref.invalidateSelf();
     ref.invalidate(expensePayersByGroupProvider(arg));
   }

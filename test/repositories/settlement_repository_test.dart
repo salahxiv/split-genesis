@@ -47,19 +47,31 @@ void main() {
   group('getSettlementsByGroup', () {
     test('online: calls api.select with correct params', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.select('settlements',
-              filters: {'group_id': 'g1'}, orderBy: 'created_at'))
-          .thenAnswer((_) async => [testSettlementMap]);
-      when(() => mockDatabase.query('settlements',
-              where: 'group_id = ?',
-              whereArgs: ['g1'],
-              orderBy: 'created_at DESC'))
-          .thenAnswer((_) async => [testSettlementMap]);
+      when(
+        () => mockApi.select(
+          'settlements',
+          filters: {'group_id': 'g1'},
+          orderBy: 'created_at',
+        ),
+      ).thenAnswer((_) async => [testSettlementMap]);
+      when(
+        () => mockDatabase.query(
+          'settlements',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+          orderBy: 'created_at DESC',
+        ),
+      ).thenAnswer((_) async => [testSettlementMap]);
 
       final result = await repo.getSettlementsByGroup('g1');
 
-      verify(() => mockApi.select('settlements',
-          filters: {'group_id': 'g1'}, orderBy: 'created_at')).called(1);
+      verify(
+        () => mockApi.select(
+          'settlements',
+          filters: {'group_id': 'g1'},
+          orderBy: 'created_at',
+        ),
+      ).called(1);
       expect(result, hasLength(1));
       expect(result.first.amount, 50.00);
       expect(result.first.fromMemberName, 'Alice');
@@ -67,29 +79,44 @@ void main() {
 
     test('offline: reads from SQLite', () async {
       when(() => mockConnectivity.isOnline).thenReturn(false);
-      when(() => mockDatabase.query('settlements',
-              where: 'group_id = ?',
-              whereArgs: ['g1'],
-              orderBy: 'created_at DESC'))
-          .thenAnswer((_) async => [testSettlementMap]);
+      when(
+        () => mockDatabase.query(
+          'settlements',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+          orderBy: 'created_at DESC',
+        ),
+      ).thenAnswer((_) async => [testSettlementMap]);
 
       final result = await repo.getSettlementsByGroup('g1');
 
-      verifyNever(() => mockApi.select(any(),
-          filters: any(named: 'filters'), orderBy: any(named: 'orderBy')));
+      verifyNever(
+        () => mockApi.select(
+          any(),
+          filters: any(named: 'filters'),
+          orderBy: any(named: 'orderBy'),
+        ),
+      );
       expect(result, hasLength(1));
     });
 
     test('API error: falls back to SQLite', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.select('settlements',
-              filters: {'group_id': 'g1'}, orderBy: 'created_at'))
-          .thenThrow(Exception('timeout'));
-      when(() => mockDatabase.query('settlements',
-              where: 'group_id = ?',
-              whereArgs: ['g1'],
-              orderBy: 'created_at DESC'))
-          .thenAnswer((_) async => [testSettlementMap]);
+      when(
+        () => mockApi.select(
+          'settlements',
+          filters: {'group_id': 'g1'},
+          orderBy: 'created_at',
+        ),
+      ).thenThrow(Exception('timeout'));
+      when(
+        () => mockDatabase.query(
+          'settlements',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+          orderBy: 'created_at DESC',
+        ),
+      ).thenAnswer((_) async => [testSettlementMap]);
 
       final result = await repo.getSettlementsByGroup('g1');
 
@@ -100,16 +127,18 @@ void main() {
   group('insertSettlement', () {
     test('online: calls api.upsert with toApiMap()', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.upsert('settlements', any()))
-          .thenAnswer((_) async {});
-      when(() => mockDatabase.insert('settlements', any()))
-          .thenAnswer((_) async => 1);
-      when(() => mockDatabase.update(
-            'settlements',
-            any(),
-            where: any(named: 'where'),
-            whereArgs: any(named: 'whereArgs'),
-          )).thenAnswer((_) async => 1);
+      when(() => mockApi.upsert('settlements', any())).thenAnswer((_) async {});
+      when(
+        () => mockDatabase.insert('settlements', any()),
+      ).thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.update(
+          'settlements',
+          any(),
+          where: any(named: 'where'),
+          whereArgs: any(named: 'whereArgs'),
+        ),
+      ).thenAnswer((_) async => 1);
 
       final settlement = SettlementRecord(
         id: 'st1',
@@ -124,9 +153,11 @@ void main() {
 
       await repo.insertSettlement(settlement);
 
-      final captured = verify(() => mockApi.upsert('settlements', captureAny()))
-          .captured
-          .single as Map<String, dynamic>;
+      final captured =
+          verify(
+                () => mockApi.upsert('settlements', captureAny()),
+              ).captured.single
+              as Map<String, dynamic>;
       expect(captured['id'], 'st1');
       expect(captured['amount'], 50.00);
       expect(captured.containsKey('sync_status'), isFalse);
@@ -134,8 +165,9 @@ void main() {
 
     test('offline: writes to SQLite only', () async {
       when(() => mockConnectivity.isOnline).thenReturn(false);
-      when(() => mockDatabase.insert('settlements', any()))
-          .thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.insert('settlements', any()),
+      ).thenAnswer((_) async => 1);
 
       final settlement = SettlementRecord(
         id: 'st2',
@@ -156,24 +188,36 @@ void main() {
   group('deleteSettlement', () {
     test('online: calls api.delete and SQLite delete', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.delete('settlements', 'st1'))
-          .thenAnswer((_) async {});
-      when(() => mockDatabase.delete('settlements',
-              where: 'id = ?', whereArgs: ['st1']))
-          .thenAnswer((_) async => 1);
+      when(() => mockApi.delete('settlements', 'st1')).thenAnswer((_) async {});
+      when(
+        () => mockDatabase.delete(
+          'settlements',
+          where: 'id = ?',
+          whereArgs: ['st1'],
+        ),
+      ).thenAnswer((_) async => 1);
 
       await repo.deleteSettlement('st1');
 
       verify(() => mockApi.delete('settlements', 'st1')).called(1);
-      verify(() => mockDatabase.delete('settlements',
-          where: 'id = ?', whereArgs: ['st1'])).called(1);
+      verify(
+        () => mockDatabase.delete(
+          'settlements',
+          where: 'id = ?',
+          whereArgs: ['st1'],
+        ),
+      ).called(1);
     });
 
     test('offline: deletes from SQLite only', () async {
       when(() => mockConnectivity.isOnline).thenReturn(false);
-      when(() => mockDatabase.delete('settlements',
-              where: 'id = ?', whereArgs: ['st1']))
-          .thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.delete(
+          'settlements',
+          where: 'id = ?',
+          whereArgs: ['st1'],
+        ),
+      ).thenAnswer((_) async => 1);
 
       await repo.deleteSettlement('st1');
 

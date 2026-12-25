@@ -88,29 +88,30 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
     final controller = TextEditingController(text: _groupName);
     final newName = await showCupertinoDialog<String>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text(l10n.groupDetailRenameGroupTitle),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(
-            controller: controller,
-            autofocus: true,
-            placeholder: l10n.groupDetailGroupNamePlaceholder,
-            textCapitalization: TextCapitalization.words,
+      builder:
+          (ctx) => CupertinoAlertDialog(
+            title: Text(l10n.groupDetailRenameGroupTitle),
+            content: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: CupertinoTextField(
+                controller: controller,
+                autofocus: true,
+                placeholder: l10n.groupDetailGroupNamePlaceholder,
+                textCapitalization: TextCapitalization.words,
+              ),
+            ),
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.cancel),
+              ),
+              CupertinoDialogAction(
+                isDefaultAction: true,
+                onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+                child: Text(l10n.groupDetailSave),
+              ),
+            ],
           ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: Text(l10n.groupDetailSave),
-          ),
-        ],
-      ),
     );
     if (newName != null && newName.isNotEmpty && newName != _groupName) {
       await ref
@@ -131,10 +132,9 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
         members: members,
       );
       if (!mounted) return;
-      await Share.shareXFiles(
-        [XFile(filePath, mimeType: 'text/csv')],
-        subject: l10n.groupDetailCsvExportSubject(_groupName),
-      );
+      await Share.shareXFiles([
+        XFile(filePath, mimeType: 'text/csv'),
+      ], subject: l10n.groupDetailCsvExportSubject(_groupName));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -148,7 +148,9 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
     try {
       final expenses = await ref.read(expensesProvider(widget.group.id).future);
       final members = await ref.read(membersProvider(widget.group.id).future);
-      final computedData = await ref.read(groupComputedDataProvider(widget.group.id).future);
+      final computedData = await ref.read(
+        groupComputedDataProvider(widget.group.id).future,
+      );
       final filePath = await PdfExportService.instance.exportGroup(
         group: widget.group,
         expenses: expenses,
@@ -156,10 +158,9 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
         balances: computedData.multiCurrencyBalances,
       );
       if (!mounted) return;
-      await Share.shareXFiles(
-        [XFile(filePath, mimeType: 'application/pdf')],
-        subject: l10n.groupDetailPdfExportSubject(_groupName),
-      );
+      await Share.shareXFiles([
+        XFile(filePath, mimeType: 'application/pdf'),
+      ], subject: l10n.groupDetailPdfExportSubject(_groupName));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -178,93 +179,105 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(
-            AppTheme.paddingL, AppTheme.paddingL, AppTheme.paddingL, MediaQuery.of(ctx).viewPadding.bottom + 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.groupDetailInviteTo(_groupName),
-              style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+      builder:
+          (ctx) => Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppTheme.paddingL,
+              AppTheme.paddingL,
+              AppTheme.paddingL,
+              MediaQuery.of(ctx).viewPadding.bottom + 24,
             ),
-            const SizedBox(height: 24),
-            // Large code display
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 20),
-              decoration: BoxDecoration(
-                color: Theme.of(ctx).colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(AppTheme.radiusL),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    l10n.groupDetailInviteCode,
-                    style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.groupDetailInviteTo(_groupName),
+                  style: Theme.of(
+                    ctx,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 24),
+                // Large code display
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  decoration: BoxDecoration(
+                    color: Theme.of(ctx).colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusL),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        l10n.groupDetailInviteCode,
+                        style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                           color: Theme.of(ctx).colorScheme.onPrimaryContainer,
                         ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        code,
+                        style: TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 4,
+                          color: Theme.of(ctx).colorScheme.onPrimaryContainer,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    code,
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 4,
-                      color: Theme.of(ctx).colorScheme.onPrimaryContainer,
+                ),
+                const SizedBox(height: 16),
+                // Copy button
+                SizedBox(
+                  width: double.infinity,
+                  child: CupertinoButton(
+                    color: CupertinoColors.systemGrey5,
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: code));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(l10n.groupDetailCodeCopied)),
+                      );
+                      Navigator.pop(ctx);
+                    },
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          CupertinoIcons.doc_on_doc,
+                          size: 18,
+                          color: CupertinoColors.activeBlue,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          l10n.groupDetailCopyCode,
+                          style: TextStyle(color: CupertinoColors.activeBlue),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            // Copy button
-            SizedBox(
-              width: double.infinity,
-              child: CupertinoButton(
-                color: CupertinoColors.systemGrey5,
-                onPressed: () {
-                  Clipboard.setData(ClipboardData(text: code));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.groupDetailCodeCopied)),
-                  );
-                  Navigator.pop(ctx);
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(CupertinoIcons.doc_on_doc, size: 18, color: CupertinoColors.activeBlue),
-                    const SizedBox(width: 8),
-                    Text(l10n.groupDetailCopyCode, style: TextStyle(color: CupertinoColors.activeBlue)),
-                  ],
                 ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            // Share button
-            SizedBox(
-              width: double.infinity,
-              child: CupertinoButton.filled(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  Share.share(shareText);
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(CupertinoIcons.share, size: 18),
-                    const SizedBox(width: 8),
-                    Text(l10n.groupDetailShareInvite),
-                  ],
+                const SizedBox(height: 8),
+                // Share button
+                SizedBox(
+                  width: double.infinity,
+                  child: CupertinoButton.filled(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      Share.share(shareText);
+                    },
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(CupertinoIcons.share, size: 18),
+                        const SizedBox(width: 8),
+                        Text(l10n.groupDetailShareInvite),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
     );
   }
 
@@ -281,12 +294,13 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
 
   Future<void> _openRecordPayment() async {
     final l10n = AppLocalizations.of(context);
-    final members = ref.read(membersProvider(widget.group.id)).valueOrNull ?? [];
+    final members =
+        ref.read(membersProvider(widget.group.id)).valueOrNull ?? [];
     if (members.length < 2) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.groupDetailNeedTwoMembers)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.groupDetailNeedTwoMembers)));
       }
       return;
     }
@@ -297,57 +311,77 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
 
     final confirmed = await showCupertinoDialog<bool>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => CupertinoAlertDialog(
-          title: Text(l10n.groupDetailRecordPayment),
-          content: Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  decoration: InputDecoration(labelText: l10n.groupDetailFrom),
-                  items: members
-                      .map((m) => DropdownMenuItem(value: m.id, child: Text(m.name)))
-                      .toList(),
-                  value: fromId,
-                  onChanged: (v) => setDialogState(() => fromId = v),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  decoration: InputDecoration(labelText: l10n.groupDetailTo),
-                  items: members
-                      .map((m) => DropdownMenuItem(value: m.id, child: Text(m.name)))
-                      .toList(),
-                  value: toId,
-                  onChanged: (v) => setDialogState(() => toId = v),
-                ),
-                const SizedBox(height: 12),
-                CupertinoTextField(
-                  controller: amountController,
-                  placeholder: l10n.groupDetailAmount,
-                  prefix: const Padding(
-                    padding: EdgeInsets.only(left: AppTheme.paddingS),
-                    child: Text('\$ '),
+      builder:
+          (ctx) => StatefulBuilder(
+            builder:
+                (ctx, setDialogState) => CupertinoAlertDialog(
+                  title: Text(l10n.groupDetailRecordPayment),
+                  content: Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        DropdownButtonFormField<String>(
+                          decoration: InputDecoration(
+                            labelText: l10n.groupDetailFrom,
+                          ),
+                          items:
+                              members
+                                  .map(
+                                    (m) => DropdownMenuItem(
+                                      value: m.id,
+                                      child: Text(m.name),
+                                    ),
+                                  )
+                                  .toList(),
+                          value: fromId,
+                          onChanged: (v) => setDialogState(() => fromId = v),
+                        ),
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<String>(
+                          decoration: InputDecoration(
+                            labelText: l10n.groupDetailTo,
+                          ),
+                          items:
+                              members
+                                  .map(
+                                    (m) => DropdownMenuItem(
+                                      value: m.id,
+                                      child: Text(m.name),
+                                    ),
+                                  )
+                                  .toList(),
+                          value: toId,
+                          onChanged: (v) => setDialogState(() => toId = v),
+                        ),
+                        const SizedBox(height: 12),
+                        CupertinoTextField(
+                          controller: amountController,
+                          placeholder: l10n.groupDetailAmount,
+                          prefix: const Padding(
+                            padding: EdgeInsets.only(left: AppTheme.paddingS),
+                            child: Text('\$ '),
+                          ),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  actions: [
+                    CupertinoDialogAction(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(l10n.cancel),
+                    ),
+                    CupertinoDialogAction(
+                      isDefaultAction: true,
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text(l10n.groupDetailRecord),
+                    ),
+                  ],
                 ),
-              ],
-            ),
           ),
-          actions: [
-            CupertinoDialogAction(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.cancel),
-            ),
-            CupertinoDialogAction(
-              isDefaultAction: true,
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.groupDetailRecord),
-            ),
-          ],
-        ),
-      ),
     );
 
     if (confirmed == true && fromId != null && toId != null && fromId != toId) {
@@ -355,13 +389,16 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
       if (amount != null && amount > 0) {
         try {
           final memberMap = {for (var m in members) m.id: m.name};
-          await ref.read(settlementRecordsProvider(widget.group.id).notifier).addSettlement(
-            fromMemberId: fromId!,
-            toMemberId: toId!,
-            amount: amount,
-            fromMemberName: memberMap[fromId!] ?? l10n.groupDetailUnknownMember,
-            toMemberName: memberMap[toId!] ?? l10n.groupDetailUnknownMember,
-          );
+          await ref
+              .read(settlementRecordsProvider(widget.group.id).notifier)
+              .addSettlement(
+                fromMemberId: fromId!,
+                toMemberId: toId!,
+                amount: amount,
+                fromMemberName:
+                    memberMap[fromId!] ?? l10n.groupDetailUnknownMember,
+                toMemberName: memberMap[toId!] ?? l10n.groupDetailUnknownMember,
+              );
           ref.invalidate(groupComputedDataProvider(widget.group.id));
           await ActivityLogger.instance.logSettlementRecorded(
             groupId: widget.group.id,
@@ -380,7 +417,9 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
           debugPrint('[ERROR] Stack: $stack');
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.groupDetailPaymentError(e.toString()))),
+              SnackBar(
+                content: Text(l10n.groupDetailPaymentError(e.toString())),
+              ),
             );
           }
         }
@@ -394,34 +433,39 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
     final controller = TextEditingController();
     final name = await showCupertinoDialog<String>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text(l10n.groupDetailAddMember),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(
-            controller: controller,
-            autofocus: true,
-            placeholder: l10n.groupDetailName,
-            prefix: Padding(
-              padding: const EdgeInsets.only(left: AppTheme.paddingS),
-              child: Icon(CupertinoIcons.person_add, size: 18, color: CupertinoColors.systemGrey),
+      builder:
+          (ctx) => CupertinoAlertDialog(
+            title: Text(l10n.groupDetailAddMember),
+            content: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: CupertinoTextField(
+                controller: controller,
+                autofocus: true,
+                placeholder: l10n.groupDetailName,
+                prefix: Padding(
+                  padding: const EdgeInsets.only(left: AppTheme.paddingS),
+                  child: Icon(
+                    CupertinoIcons.person_add,
+                    size: 18,
+                    color: CupertinoColors.systemGrey,
+                  ),
+                ),
+                textCapitalization: TextCapitalization.words,
+                onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
+              ),
             ),
-            textCapitalization: TextCapitalization.words,
-            onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.cancel),
+              ),
+              CupertinoDialogAction(
+                isDefaultAction: true,
+                onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+                child: Text(l10n.groupDetailAdd),
+              ),
+            ],
           ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: Text(l10n.groupDetailAdd),
-          ),
-        ],
-      ),
     );
     if (name != null && name.isNotEmpty) {
       await ref.read(membersProvider(widget.group.id).notifier).addMember(name);
@@ -448,127 +492,132 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
     final l10n = AppLocalizations.of(context);
     showCupertinoModalPopup<void>(
       context: context,
-      builder: (ctx) => CupertinoActionSheet(
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.push(
-                context,
-                slideUpRoute(ManageMembersScreen(groupId: widget.group.id)),
-              );
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(CupertinoIcons.person_2, size: 20),
-                const SizedBox(width: 8),
-                Text(l10n.groupDetailMembers),
-              ],
+      builder:
+          (ctx) => CupertinoActionSheet(
+            actions: [
+              CupertinoActionSheetAction(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    slideUpRoute(ManageMembersScreen(groupId: widget.group.id)),
+                  );
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(CupertinoIcons.person_2, size: 20),
+                    const SizedBox(width: 8),
+                    Text(l10n.groupDetailMembers),
+                  ],
+                ),
+              ),
+              CupertinoActionSheetAction(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    slideUpRoute(
+                      StatisticsScreen(
+                        groupId: widget.group.id,
+                        groupName: _groupName,
+                      ),
+                    ),
+                  );
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(CupertinoIcons.chart_bar, size: 20),
+                    const SizedBox(width: 8),
+                    Text(l10n.groupDetailStatistics),
+                  ],
+                ),
+              ),
+              CupertinoActionSheetAction(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _renameGroup();
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(CupertinoIcons.pencil, size: 20),
+                    const SizedBox(width: 8),
+                    Text(l10n.groupDetailRename),
+                  ],
+                ),
+              ),
+              CupertinoActionSheetAction(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _openAddMember();
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(CupertinoIcons.person_add, size: 20),
+                    const SizedBox(width: 8),
+                    Text(l10n.groupDetailAddMember),
+                  ],
+                ),
+              ),
+              CupertinoActionSheetAction(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _openRecordPayment();
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(CupertinoIcons.arrow_right_arrow_left, size: 20),
+                    const SizedBox(width: 8),
+                    Text(l10n.groupDetailRecordPayment),
+                  ],
+                ),
+              ),
+              CupertinoActionSheetAction(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _exportCsv();
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(CupertinoIcons.table, size: 20),
+                    const SizedBox(width: 8),
+                    Text(l10n.groupDetailExportCsv),
+                  ],
+                ),
+              ),
+              CupertinoActionSheetAction(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _exportPdf();
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(CupertinoIcons.doc_richtext, size: 20),
+                    const SizedBox(width: 8),
+                    Text(l10n.groupDetailExportPdf),
+                  ],
+                ),
+              ),
+            ],
+            cancelButton: CupertinoActionSheetAction(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.cancel),
             ),
           ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.push(
-                context,
-                slideUpRoute(StatisticsScreen(
-                  groupId: widget.group.id,
-                  groupName: _groupName,
-                )),
-              );
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(CupertinoIcons.chart_bar, size: 20),
-                const SizedBox(width: 8),
-                Text(l10n.groupDetailStatistics),
-              ],
-            ),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _renameGroup();
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(CupertinoIcons.pencil, size: 20),
-                const SizedBox(width: 8),
-                Text(l10n.groupDetailRename),
-              ],
-            ),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _openAddMember();
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(CupertinoIcons.person_add, size: 20),
-                const SizedBox(width: 8),
-                Text(l10n.groupDetailAddMember),
-              ],
-            ),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _openRecordPayment();
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(CupertinoIcons.arrow_right_arrow_left, size: 20),
-                const SizedBox(width: 8),
-                Text(l10n.groupDetailRecordPayment),
-              ],
-            ),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _exportCsv();
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(CupertinoIcons.table, size: 20),
-                const SizedBox(width: 8),
-                Text(l10n.groupDetailExportCsv),
-              ],
-            ),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _exportPdf();
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(CupertinoIcons.doc_richtext, size: 20),
-                const SizedBox(width: 8),
-                Text(l10n.groupDetailExportPdf),
-              ],
-            ),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text(l10n.cancel),
-        ),
-      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    debugPrint('[PERF] GroupDetailScreen.build() called for "${widget.group.name}"');
+    debugPrint(
+      '[PERF] GroupDetailScreen.build() called for "${widget.group.name}"',
+    );
     final l10n = AppLocalizations.of(context);
     final groupId = widget.group.id;
 
@@ -616,9 +665,10 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
           ),
           CupertinoButton(
             padding: EdgeInsets.zero,
-            onPressed: () => Navigator.of(context).push(
-              slideRoute(GroupSettingsScreen(group: widget.group)),
-            ),
+            onPressed:
+                () => Navigator.of(
+                  context,
+                ).push(slideRoute(GroupSettingsScreen(group: widget.group))),
             child: const Icon(CupertinoIcons.settings),
           ),
           CupertinoButton(
@@ -634,7 +684,12 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
           _StitchGroupHeader(group: widget.group, groupName: _groupName),
           // Cupertino sliding segmented control
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, 4, AppTheme.paddingM, AppTheme.paddingS),
+            padding: const EdgeInsets.fromLTRB(
+              AppTheme.paddingM,
+              4,
+              AppTheme.paddingM,
+              AppTheme.paddingS,
+            ),
             child: SizedBox(
               width: double.infinity,
               child: CupertinoSlidingSegmentedControl<int>(
@@ -654,7 +709,11 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
               index: _selectedSegment,
               children: [
                 _ExpensesTab(group: widget.group),
-                _BalancesTab(group: widget.group, groupId: groupId, currency: widget.group.currency),
+                _BalancesTab(
+                  group: widget.group,
+                  groupId: groupId,
+                  currency: widget.group.currency,
+                ),
                 ActivityTab(groupId: groupId),
               ],
             ),
@@ -686,7 +745,12 @@ class _StitchGroupHeader extends ConsumerWidget {
         isDark ? AppTheme.iosSecondaryLabel : const Color(0xFF6E6E73);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, AppTheme.paddingS, AppTheme.paddingM, 12),
+      padding: const EdgeInsets.fromLTRB(
+        AppTheme.paddingM,
+        AppTheme.paddingS,
+        AppTheme.paddingM,
+        12,
+      ),
       child: Column(
         children: [
           // Emoji + Name (large, centered)
@@ -745,7 +809,10 @@ class _StitchGroupHeader extends ConsumerWidget {
               }
               return Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 18, horizontal: AppTheme.paddingM),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 18,
+                  horizontal: AppTheme.paddingM,
+                ),
                 decoration: BoxDecoration(
                   color: cardBg,
                   borderRadius: BorderRadius.circular(14),
@@ -791,7 +858,8 @@ class _AvatarStack extends StatelessWidget {
     final visible = members.take(3).toList();
     final overflow = members.length - visible.length;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final ringColor = isDark ? const Color(0xFF000000) : const Color(0xFFFAF9FE);
+    final ringColor =
+        isDark ? const Color(0xFF000000) : const Color(0xFFFAF9FE);
 
     String initials(String n) {
       final t = n.trim();
@@ -870,7 +938,8 @@ String _dateLabel(DateTime date, AppLocalizations l10n) {
   final today = DateTime(now.year, now.month, now.day);
   final d = DateTime(date.year, date.month, date.day);
   if (d == today) return l10n.groupDetailToday;
-  if (d == today.subtract(const Duration(days: 1))) return l10n.groupDetailYesterday;
+  if (d == today.subtract(const Duration(days: 1)))
+    return l10n.groupDetailYesterday;
   return DateFormat.MMMd().format(date);
 }
 
@@ -947,10 +1016,7 @@ class _StatusCard extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 12,
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withAlpha(160),
+              color: Theme.of(context).colorScheme.onSurface.withAlpha(160),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -961,7 +1027,10 @@ class _StatusCard extends StatelessWidget {
               fontSize: 20,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.4,
-              color: hasAmount ? color : Theme.of(context).colorScheme.onSurface.withAlpha(120),
+              color:
+                  hasAmount
+                      ? color
+                      : Theme.of(context).colorScheme.onSurface.withAlpha(120),
             ),
           ),
         ],
@@ -983,7 +1052,7 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
   final _searchController = TextEditingController();
   String _searchQuery = '';
   String? _filterCategory; // null = all categories
-  String? _filterPayerId;  // null = all payers
+  String? _filterPayerId; // null = all payers
   DateTimeRange? _filterDateRange;
   bool _showSwipeHint = false;
   static const _kSwipeHintShownKey = 'swipe_delete_hint_shown_v1';
@@ -1021,9 +1090,10 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
     // Text search (title / description)
     if (_searchQuery.isNotEmpty) {
       final q = _searchQuery.toLowerCase();
-      filtered = filtered
-          .where((e) => e.description.toLowerCase().contains(q))
-          .toList();
+      filtered =
+          filtered
+              .where((e) => e.description.toLowerCase().contains(q))
+              .toList();
     }
 
     // Category filter
@@ -1040,10 +1110,16 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
     if (_filterDateRange != null) {
       final start = _filterDateRange!.start;
       final end = _filterDateRange!.end.add(const Duration(days: 1));
-      filtered = filtered
-          .where((e) => e.expenseDate.isAfter(start.subtract(const Duration(seconds: 1))) &&
-              e.expenseDate.isBefore(end))
-          .toList();
+      filtered =
+          filtered
+              .where(
+                (e) =>
+                    e.expenseDate.isAfter(
+                      start.subtract(const Duration(seconds: 1)),
+                    ) &&
+                    e.expenseDate.isBefore(end),
+              )
+              .toList();
     }
 
     return filtered;
@@ -1061,76 +1137,96 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
-        return StatefulBuilder(builder: (ctx, setSheetState) {
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppTheme.paddingL, AppTheme.paddingM, AppTheme.paddingL, MediaQuery.of(ctx).viewInsets.bottom + 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Handle
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: AppTheme.paddingM),
-                    decoration: BoxDecoration(
-                      color: Theme.of(ctx).colorScheme.onSurface.withAlpha(60),
-                      borderRadius: BorderRadius.circular(2),
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppTheme.paddingL,
+                AppTheme.paddingM,
+                AppTheme.paddingL,
+                MediaQuery.of(ctx).viewInsets.bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Handle
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: AppTheme.paddingM),
+                      decoration: BoxDecoration(
+                        color: Theme.of(
+                          ctx,
+                        ).colorScheme.onSurface.withAlpha(60),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
-                ),
-                Text(l10n.groupDetailFilterExpenses,
+                  Text(
+                    l10n.groupDetailFilterExpenses,
                     style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold)),
-                const SizedBox(height: 16),
-
-                // Category filter
-                Text(l10n.groupDetailCategory, style: Theme.of(ctx).textTheme.titleSmall),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    FilterChip(
-                      label: Text(l10n.groupDetailAll),
-                      selected: _filterCategory == null,
-                      onSelected: (_) {
-                        setSheetState(() {});
-                        setState(() => _filterCategory = null);
-                      },
+                      fontWeight: FontWeight.bold,
                     ),
-                    ...expenseCategories.map((cat) => FilterChip(
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Category filter
+                  Text(
+                    l10n.groupDetailCategory,
+                    style: Theme.of(ctx).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      FilterChip(
+                        label: Text(l10n.groupDetailAll),
+                        selected: _filterCategory == null,
+                        onSelected: (_) {
+                          setSheetState(() {});
+                          setState(() => _filterCategory = null);
+                        },
+                      ),
+                      ...expenseCategories.map(
+                        (cat) => FilterChip(
                           label: Text(cat.label),
                           avatar: Icon(cat.icon, size: 16, color: cat.color),
                           selected: _filterCategory == cat.key,
                           onSelected: (_) {
-                            final newVal = _filterCategory == cat.key ? null : cat.key;
+                            final newVal =
+                                _filterCategory == cat.key ? null : cat.key;
                             setSheetState(() {});
                             setState(() => _filterCategory = newVal);
                           },
-                        )),
-                  ],
-                ),
-                const SizedBox(height: 16),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
 
-                // Payer filter
-                Text(l10n.groupDetailPaidBy, style: Theme.of(ctx).textTheme.titleSmall),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    FilterChip(
-                      label: Text(l10n.groupDetailAll),
-                      selected: _filterPayerId == null,
-                      onSelected: (_) {
-                        setSheetState(() {});
-                        setState(() => _filterPayerId = null);
-                      },
-                    ),
-                    ...members.map((m) => FilterChip(
+                  // Payer filter
+                  Text(
+                    l10n.groupDetailPaidBy,
+                    style: Theme.of(ctx).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      FilterChip(
+                        label: Text(l10n.groupDetailAll),
+                        selected: _filterPayerId == null,
+                        onSelected: (_) {
+                          setSheetState(() {});
+                          setState(() => _filterPayerId = null);
+                        },
+                      ),
+                      ...members.map(
+                        (m) => FilterChip(
                           label: Text(m.name),
                           selected: _filterPayerId == m.id,
                           onSelected: (_) {
@@ -1138,65 +1234,72 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
                             setSheetState(() {});
                             setState(() => _filterPayerId = newVal);
                           },
-                        )),
-                  ],
-                ),
-                const SizedBox(height: 16),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
 
-                // Date range filter
-                Text(l10n.groupDetailDateRange, style: Theme.of(ctx).textTheme.titleSmall),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  icon: const Icon(CupertinoIcons.calendar),
-                  label: Text(
-                    _filterDateRange == null
-                        ? l10n.groupDetailAllTime
-                        : l10n.groupDetailDateRangeValue(
+                  // Date range filter
+                  Text(
+                    l10n.groupDetailDateRange,
+                    style: Theme.of(ctx).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    icon: const Icon(CupertinoIcons.calendar),
+                    label: Text(
+                      _filterDateRange == null
+                          ? l10n.groupDetailAllTime
+                          : l10n.groupDetailDateRangeValue(
                             DateFormat.MMMd().format(_filterDateRange!.start),
                             DateFormat.MMMd().format(_filterDateRange!.end),
                           ),
-                  ),
-                  onPressed: () async {
-                    final picked = await showDateRangePicker(
-                      context: ctx,
-                      firstDate: DateTime(2020),
-                      lastDate: DateTime.now(),
-                      initialDateRange: _filterDateRange,
-                    );
-                    if (picked != null) {
-                      setSheetState(() {});
-                      setState(() => _filterDateRange = picked);
-                    }
-                  },
-                ),
-                if (_filterDateRange != null)
-                  TextButton(
-                    onPressed: () {
-                      setSheetState(() {});
-                      setState(() => _filterDateRange = null);
+                    ),
+                    onPressed: () async {
+                      final picked = await showDateRangePicker(
+                        context: ctx,
+                        firstDate: DateTime(2020),
+                        lastDate: DateTime.now(),
+                        initialDateRange: _filterDateRange,
+                      );
+                      if (picked != null) {
+                        setSheetState(() {});
+                        setState(() => _filterDateRange = picked);
+                      }
                     },
-                    child: Text(l10n.groupDetailClearDateFilter),
                   ),
-                const SizedBox(height: 8),
+                  if (_filterDateRange != null)
+                    TextButton(
+                      onPressed: () {
+                        setSheetState(() {});
+                        setState(() => _filterDateRange = null);
+                      },
+                      child: Text(l10n.groupDetailClearDateFilter),
+                    ),
+                  const SizedBox(height: 8),
 
-                // Reset all
-                if (_filterCategory != null || _filterPayerId != null || _filterDateRange != null)
-                  FilledButton.tonal(
-                    onPressed: () {
-                      setSheetState(() {});
-                      setState(() {
-                        _filterCategory = null;
-                        _filterPayerId = null;
-                        _filterDateRange = null;
-                      });
-                      Navigator.pop(ctx);
-                    },
-                    child: Text(l10n.groupDetailResetAllFilters),
-                  ),
-              ],
-            ),
-          );
-        });
+                  // Reset all
+                  if (_filterCategory != null ||
+                      _filterPayerId != null ||
+                      _filterDateRange != null)
+                    FilledButton.tonal(
+                      onPressed: () {
+                        setSheetState(() {});
+                        setState(() {
+                          _filterCategory = null;
+                          _filterPayerId = null;
+                          _filterDateRange = null;
+                        });
+                        Navigator.pop(ctx);
+                      },
+                      child: Text(l10n.groupDetailResetAllFilters),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
       },
     );
   }
@@ -1215,26 +1318,27 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(CupertinoIcons.doc_text,
-                    size: 64,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withAlpha(100)),
+                Icon(
+                  CupertinoIcons.doc_text,
+                  size: 64,
+                  color: Theme.of(context).colorScheme.onSurface.withAlpha(100),
+                ),
                 const SizedBox(height: 16),
                 Text(
                   l10n.groupDetailNoExpenses,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withAlpha(150),
-                      ),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withAlpha(150),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 CupertinoButton.filled(
                   onPressed: () async {
-                    await showStitchAddExpenseSheet(context, group: widget.group);
+                    await showStitchAddExpenseSheet(
+                      context,
+                      group: widget.group,
+                    );
                   },
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1262,7 +1366,8 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
             payersFuture.whenData((payers) {
               for (final p in payers) {
                 payersByExpense.putIfAbsent(p.expenseId, () => []);
-                final name = memberMap[p.memberId] ?? l10n.groupDetailUnknownMember;
+                final name =
+                    memberMap[p.memberId] ?? l10n.groupDetailUnknownMember;
                 payersByExpense[p.expenseId]!.add(name);
               }
             });
@@ -1270,11 +1375,12 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
             // Apply search + filters (local, no API call needed)
             final filteredExpenses = _applyFilters(expenses, memberMap);
 
-            final activeFilterCount = [
-              _filterCategory,
-              _filterPayerId,
-              _filterDateRange,
-            ].where((f) => f != null).length;
+            final activeFilterCount =
+                [
+                  _filterCategory,
+                  _filterPayerId,
+                  _filterDateRange,
+                ].where((f) => f != null).length;
 
             // Group filtered expenses by date and flatten into a list
             final grouped = <String, List<Expense>>{};
@@ -1294,7 +1400,12 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
               children: [
                 // Search bar + filter button
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, 12, AppTheme.paddingM, 4),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTheme.paddingM,
+                    12,
+                    AppTheme.paddingM,
+                    4,
+                  ),
                   child: Row(
                     children: [
                       Expanded(
@@ -1302,17 +1413,20 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
                           controller: _searchController,
                           hintText: l10n.groupDetailSearchExpenses,
                           leading: const Icon(CupertinoIcons.search),
-                          trailing: _searchQuery.isNotEmpty
-                              ? [
-                                  IconButton(
-                                    icon: const Icon(CupertinoIcons.clear_circled),
-                                    onPressed: () {
-                                      _searchController.clear();
-                                      setState(() => _searchQuery = '');
-                                    },
-                                  ),
-                                ]
-                              : null,
+                          trailing:
+                              _searchQuery.isNotEmpty
+                                  ? [
+                                    IconButton(
+                                      icon: const Icon(
+                                        CupertinoIcons.clear_circled,
+                                      ),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        setState(() => _searchQuery = '');
+                                      },
+                                    ),
+                                  ]
+                                  : null,
                           onChanged: (q) => setState(() => _searchQuery = q),
                         ),
                       ),
@@ -1321,7 +1435,9 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
                         isLabelVisible: activeFilterCount > 0,
                         label: Text('$activeFilterCount'),
                         child: IconButton.outlined(
-                          icon: const Icon(CupertinoIcons.line_horizontal_3_decrease),
+                          icon: const Icon(
+                            CupertinoIcons.line_horizontal_3_decrease,
+                          ),
                           tooltip: l10n.groupDetailFilter,
                           onPressed: () => _showFilterSheet(context, members),
                         ),
@@ -1333,30 +1449,42 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
                 // Active filter chips summary
                 if (activeFilterCount > 0)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppTheme.paddingM, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTheme.paddingM,
+                      vertical: 4,
+                    ),
                     child: Row(
                       children: [
-                        Icon(CupertinoIcons.info_circle,
-                            size: 14,
-                            color: Theme.of(context).colorScheme.primary),
+                        Icon(
+                          CupertinoIcons.info_circle,
+                          size: 14,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           l10n.groupDetailFilteredCount(
-                              filteredExpenses.length, expenses.length),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.primary),
+                            filteredExpenses.length,
+                            expenses.length,
+                          ),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                         ),
                         const Spacer(),
                         TextButton(
                           style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                          onPressed: () => setState(() {
-                            _filterCategory = null;
-                            _filterPayerId = null;
-                            _filterDateRange = null;
-                          }),
+                            padding: EdgeInsets.zero,
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed:
+                              () => setState(() {
+                                _filterCategory = null;
+                                _filterPayerId = null;
+                                _filterDateRange = null;
+                              }),
                           child: Text(l10n.groupDetailClear),
                         ),
                       ],
@@ -1366,132 +1494,167 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
                 // Swipe-to-delete one-time discoverability hint (Issue #73)
                 if (_showSwipeHint && filteredExpenses.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, 0, AppTheme.paddingM, 4),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTheme.paddingM,
+                      0,
+                      AppTheme.paddingM,
+                      4,
+                    ),
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 300),
-                      child: _showSwipeHint
-                          ? MaterialBanner(
-                              key: const ValueKey('swipe_hint'),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: AppTheme.paddingS),
-                              content: Row(
-                                children: [
-                                  const Icon(CupertinoIcons.hand_draw,
-                                      size: 18),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      l10n.groupDetailSwipeHint,
-                                      style: const TextStyle(fontSize: 13),
+                      child:
+                          _showSwipeHint
+                              ? MaterialBanner(
+                                key: const ValueKey('swipe_hint'),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: AppTheme.paddingS,
+                                ),
+                                content: Row(
+                                  children: [
+                                    const Icon(
+                                      CupertinoIcons.hand_draw,
+                                      size: 18,
                                     ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        l10n.groupDetailSwipeHint,
+                                        style: const TextStyle(fontSize: 13),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: _dismissSwipeHint,
+                                    child: Text(l10n.groupDetailGotIt),
                                   ),
                                 ],
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: _dismissSwipeHint,
-                                  child: Text(l10n.groupDetailGotIt),
-                                ),
-                              ],
-                            )
-                          : const SizedBox.shrink(),
+                              )
+                              : const SizedBox.shrink(),
                     ),
                   ),
 
                 // Expenses list
                 Expanded(
-                  child: filteredExpenses.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(CupertinoIcons.search,
-                                  size: 48,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurface
-                                      .withAlpha(100)),
-                              const SizedBox(height: 12),
-                              Text(
-                                l10n.groupDetailNoMatchingExpenses,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurface
-                                            .withAlpha(150)),
-                              ),
-                            ],
-                          ),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(0, 4, 0, AppTheme.paddingM),
-                          itemCount: flatItems.length,
-                          itemBuilder: (context, index) {
-                            final item = flatItems[index];
-                            if (item is String) {
-                              return Padding(
-                                padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, 12, AppTheme.paddingM, 4),
-                                child: Text(
-                                  item,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurface
-                                            .withAlpha(120),
-                                        fontWeight: FontWeight.w500,
-                                        letterSpacing: 0.5,
-                                      ),
-                                ),
-                              );
-                            }
-                            final expense = item as Expense;
-                            final paidByNames = payersByExpense[expense.id];
-                            final paidByName =
-                                (paidByNames != null && paidByNames.isNotEmpty)
-                                    ? paidByNames.join(', ')
-                                    : memberMap[expense.paidById] ??
-                                        l10n.groupDetailUnknownMember;
-                            // Show divider before rows (not before headers or first item)
-                            final showDivider = index > 0 && flatItems[index - 1] is Expense;
-                            return Column(
-                              mainAxisSize: MainAxisSize.min,
+                  child:
+                      filteredExpenses.isEmpty
+                          ? Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                if (showDivider) const Divider(indent: 72, height: 1),
-                                _buildExpenseCard(
-                                    context, ref, expense, paidByName, groupId),
+                                Icon(
+                                  CupertinoIcons.search,
+                                  size: 48,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface.withAlpha(100),
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  l10n.groupDetailNoMatchingExpenses,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.titleMedium?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface.withAlpha(150),
+                                  ),
+                                ),
                               ],
-                            );
-                          },
-                        ),
+                            ),
+                          )
+                          : ListView.builder(
+                            padding: const EdgeInsets.fromLTRB(
+                              0,
+                              4,
+                              0,
+                              AppTheme.paddingM,
+                            ),
+                            itemCount: flatItems.length,
+                            itemBuilder: (context, index) {
+                              final item = flatItems[index];
+                              if (item is String) {
+                                return Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    AppTheme.paddingM,
+                                    12,
+                                    AppTheme.paddingM,
+                                    4,
+                                  ),
+                                  child: Text(
+                                    item,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall?.copyWith(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface.withAlpha(120),
+                                      fontWeight: FontWeight.w500,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                );
+                              }
+                              final expense = item as Expense;
+                              final paidByNames = payersByExpense[expense.id];
+                              final paidByName =
+                                  (paidByNames != null &&
+                                          paidByNames.isNotEmpty)
+                                      ? paidByNames.join(', ')
+                                      : memberMap[expense.paidById] ??
+                                          l10n.groupDetailUnknownMember;
+                              // Show divider before rows (not before headers or first item)
+                              final showDivider =
+                                  index > 0 && flatItems[index - 1] is Expense;
+                              return Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (showDivider)
+                                    const Divider(indent: 72, height: 1),
+                                  _buildExpenseCard(
+                                    context,
+                                    ref,
+                                    expense,
+                                    paidByName,
+                                    groupId,
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
                 ),
               ],
             );
           },
           loading: () => const Center(child: CupertinoActivityIndicator()),
-          error: (e, _) => AppErrorHandler.errorWidget(
-            e,
-            context,
-            () => ref.invalidate(membersProvider(groupId)),
-          ),
+          error:
+              (e, _) => AppErrorHandler.errorWidget(
+                e,
+                context,
+                () => ref.invalidate(membersProvider(groupId)),
+              ),
         );
       },
       loading: () => const Center(child: CupertinoActivityIndicator()),
-      error: (error, stack) => AppErrorHandler.errorWidget(
-        error,
-        context,
-        () => ref.invalidate(expensesProvider(groupId)),
-      ),
+      error:
+          (error, stack) => AppErrorHandler.errorWidget(
+            error,
+            context,
+            () => ref.invalidate(expensesProvider(groupId)),
+          ),
     );
   }
 
-  Widget _buildExpenseCard(BuildContext context, WidgetRef ref, // ignore: avoid_unused_parameters
-      Expense expense, String paidByName, String groupId, {Group? group}) {
+  Widget _buildExpenseCard(
+    BuildContext context,
+    WidgetRef ref, // ignore: avoid_unused_parameters
+    Expense expense,
+    String paidByName,
+    String groupId, {
+    Group? group,
+  }) {
     final l10n = AppLocalizations.of(context);
     return Dismissible(
       key: Key(expense.id),
@@ -1506,30 +1669,34 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
         bool? confirmed;
         await showCupertinoModalPopup<void>(
           context: context,
-          builder: (ctx) => CupertinoActionSheet(
-            title: Text(l10n.groupDetailDeleteExpenseTitle),
-            message: Text(
-                l10n.groupDetailDeleteExpenseMessage(
-                    expense.description, expense.amount.toStringAsFixed(2))),
-            actions: [
-              CupertinoActionSheetAction(
-                isDestructiveAction: true,
-                onPressed: () {
-                  HapticFeedback.mediumImpact();
-                  confirmed = true;
-                  Navigator.pop(ctx);
-                },
-                child: Text(l10n.groupDetailDeleteExpenseTitle),
+          builder:
+              (ctx) => CupertinoActionSheet(
+                title: Text(l10n.groupDetailDeleteExpenseTitle),
+                message: Text(
+                  l10n.groupDetailDeleteExpenseMessage(
+                    expense.description,
+                    expense.amount.toStringAsFixed(2),
+                  ),
+                ),
+                actions: [
+                  CupertinoActionSheetAction(
+                    isDestructiveAction: true,
+                    onPressed: () {
+                      HapticFeedback.mediumImpact();
+                      confirmed = true;
+                      Navigator.pop(ctx);
+                    },
+                    child: Text(l10n.groupDetailDeleteExpenseTitle),
+                  ),
+                ],
+                cancelButton: CupertinoActionSheetAction(
+                  onPressed: () {
+                    confirmed = false;
+                    Navigator.pop(ctx);
+                  },
+                  child: Text(l10n.cancel),
+                ),
               ),
-            ],
-            cancelButton: CupertinoActionSheetAction(
-              onPressed: () {
-                confirmed = false;
-                Navigator.pop(ctx);
-              },
-              child: Text(l10n.cancel),
-            ),
-          ),
         );
         if (confirmed == true) {
           try {
@@ -1553,17 +1720,22 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
         onTap: () {
           Navigator.push(
             context,
-            sharedAxisRoute(ExpenseDetailScreen(
-              expense: expense,
-              group: group ?? widget.group,
-            )),
+            sharedAxisRoute(
+              ExpenseDetailScreen(
+                expense: expense,
+                group: group ?? widget.group,
+              ),
+            ),
           );
         },
         leading: CircleAvatar(
-          backgroundColor: getCategoryData(expense.category).color.withAlpha(30),
+          backgroundColor: getCategoryData(
+            expense.category,
+          ).color.withAlpha(30),
           child: Icon(
-              getCategoryData(expense.category).icon,
-              color: getCategoryData(expense.category).color),
+            getCategoryData(expense.category).icon,
+            color: getCategoryData(expense.category).color,
+          ),
         ),
         title: Text(
           expense.description,
@@ -1576,10 +1748,7 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
           children: [
             Text(
               formatCurrency(expense.amount, expense.currency),
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             Text(
               DateFormat.MMMd().format(expense.expenseDate),
@@ -1597,12 +1766,20 @@ class _BalancesTab extends ConsumerWidget {
   final String groupId;
   final String currency;
 
-  const _BalancesTab({required this.group, required this.groupId, this.currency = 'USD'});
+  const _BalancesTab({
+    required this.group,
+    required this.groupId,
+    this.currency = 'USD',
+  });
 
   /// Find the current user's balance. Matches by userId first, then displayName fallback.
   double? _getUserBalance(
-      String displayName, List<dynamic> balances, bool hasMultipleCurrencies,
-      List<dynamic> multiCurrencyBalances, String currency) {
+    String displayName,
+    List<dynamic> balances,
+    bool hasMultipleCurrencies,
+    List<dynamic> multiCurrencyBalances,
+    String currency,
+  ) {
     final currentUserId = AuthService.instance.userId;
 
     // Primary: match by userId
@@ -1613,7 +1790,8 @@ class _BalancesTab extends ConsumerWidget {
         }
       } else {
         for (final mcb in multiCurrencyBalances) {
-          if (mcb.member.userId == currentUserId) return mcb.amountFor(currency);
+          if (mcb.member.userId == currentUserId)
+            return mcb.amountFor(currency);
         }
       }
     }
@@ -1627,7 +1805,8 @@ class _BalancesTab extends ConsumerWidget {
       }
     } else {
       for (final mcb in multiCurrencyBalances) {
-        if (mcb.member.name.toLowerCase() == lowerName) return mcb.amountFor(currency);
+        if (mcb.member.name.toLowerCase() == lowerName)
+          return mcb.amountFor(currency);
       }
     }
     return null;
@@ -1649,30 +1828,39 @@ class _BalancesTab extends ConsumerWidget {
         // Determine if any expense uses a different currency than the group's default
         // If yes, show multi-currency breakdown; otherwise show the single-currency view.
         final hasMultipleCurrencies = multiCurrencyBalances.any(
-          (mcb) => mcb.currencyBalances.length > 1 ||
+          (mcb) =>
+              mcb.currencyBalances.length > 1 ||
               (mcb.currencyBalances.isNotEmpty &&
-               mcb.currencyBalances.keys.first != currency),
+                  mcb.currencyBalances.keys.first != currency),
         );
 
         // Hero: current user's balance (null if name not set or no match)
         final userBalance = _getUserBalance(
-            displayName, balances, hasMultipleCurrencies,
-            multiCurrencyBalances, currency);
+          displayName,
+          balances,
+          hasMultipleCurrencies,
+          multiCurrencyBalances,
+          currency,
+        );
 
         final hasSettlements = computed.settlements.isNotEmpty;
 
         return Stack(
           children: [
             SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                  0, 0, 0, hasSettlements ? 88 : 16),
+              padding: EdgeInsets.fromLTRB(0, 0, 0, hasSettlements ? 88 : 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // ── Stitch 2-card status (Du bekommst / Du schuldest)
                   if (userBalance != null)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, AppTheme.paddingS, AppTheme.paddingM, 12),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTheme.paddingM,
+                        AppTheme.paddingS,
+                        AppTheme.paddingM,
+                        12,
+                      ),
                       child: _StatusCardsRow(
                         balance: userBalance,
                         currency: currency,
@@ -1680,23 +1868,29 @@ class _BalancesTab extends ConsumerWidget {
                     ),
                   // ── "WER SCHULDET WEM" section header (Stitch uppercase)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, AppTheme.paddingS, AppTheme.paddingM, AppTheme.paddingS),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTheme.paddingM,
+                      AppTheme.paddingS,
+                      AppTheme.paddingM,
+                      AppTheme.paddingS,
+                    ),
                     child: Text(
                       l10n.groupDetailWhoOwesWhom,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withAlpha(140),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withAlpha(140),
                         letterSpacing: 0.3,
                       ),
                     ),
                   ),
                   if (balances.isEmpty)
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppTheme.paddingM),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppTheme.paddingM,
+                      ),
                       child: Text(l10n.groupDetailNoBalances),
                     )
                   else if (hasMultipleCurrencies)
@@ -1708,71 +1902,95 @@ class _BalancesTab extends ConsumerWidget {
                         final mcb = list[i];
                         final isSettledUp = mcb.isSettledUp;
                         final hasDebt = mcb.owedCurrencies.isNotEmpty;
-                        final color = isSettledUp
-                            ? Colors.grey
-                            : hasDebt
+                        final color =
+                            isSettledUp
+                                ? Colors.grey
+                                : hasDebt
                                 ? AppTheme.negativeColor
                                 : AppTheme.positiveColor;
 
-                        final relevantCurrencies = hasDebt
-                            ? mcb.owedCurrencies
-                            : mcb.owingCurrencies;
+                        final relevantCurrencies =
+                            hasDebt ? mcb.owedCurrencies : mcb.owingCurrencies;
 
-                        items.add(ListTile(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              sharedAxisRoute(MemberDetailScreen(
-                                memberId: mcb.member.id,
-                                groupId: groupId,
-                                memberName: mcb.member.name,
-                              )),
-                            );
-                          },
-                          leading: CircleAvatar(
-                            backgroundColor: color.withAlpha(40),
-                            child: Text(
-                              (mcb.member.name.isNotEmpty ? mcb.member.name[0] : '?')
-                                  .toUpperCase(),
-                              style: TextStyle(
-                                color: color,
-                                fontWeight: FontWeight.bold,
+                        items.add(
+                          ListTile(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                sharedAxisRoute(
+                                  MemberDetailScreen(
+                                    memberId: mcb.member.id,
+                                    groupId: groupId,
+                                    memberName: mcb.member.name,
+                                  ),
+                                ),
+                              );
+                            },
+                            leading: CircleAvatar(
+                              backgroundColor: color.withAlpha(40),
+                              child: Text(
+                                (mcb.member.name.isNotEmpty
+                                        ? mcb.member.name[0]
+                                        : '?')
+                                    .toUpperCase(),
+                                style: TextStyle(
+                                  color: color,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
-                          ),
-                          title: Text(mcb.member.name),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (isSettledUp)
-                                Icon(CupertinoIcons.checkmark_circle, size: 16, color: Colors.grey)
-                              else ...[
-                                Icon(
-                                  hasDebt ? CupertinoIcons.arrow_down : CupertinoIcons.arrow_up,
-                                  size: 16,
-                                  color: color,
-                                ),
+                            title: Text(mcb.member.name),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (isSettledUp)
+                                  Icon(
+                                    CupertinoIcons.checkmark_circle,
+                                    size: 16,
+                                    color: Colors.grey,
+                                  )
+                                else ...[
+                                  Icon(
+                                    hasDebt
+                                        ? CupertinoIcons.arrow_down
+                                        : CupertinoIcons.arrow_up,
+                                    size: 16,
+                                    color: color,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children:
+                                        relevantCurrencies.entries
+                                            .map(
+                                              (e) => Text(
+                                                formatCurrency(
+                                                  e.value.abs() / 100,
+                                                  e.key,
+                                                ),
+                                                style: TextStyle(
+                                                  color: color,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                            )
+                                            .toList(),
+                                  ),
+                                ],
                                 const SizedBox(width: 4),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: relevantCurrencies.entries.map((e) => Text(
-                                    formatCurrency(e.value.abs() / 100, e.key),
-                                    style: TextStyle(
-                                      color: color,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                    ),
-                                  )).toList(),
+                                Icon(
+                                  CupertinoIcons.chevron_right,
+                                  size: 18,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface.withAlpha(80),
                                 ),
                               ],
-                              const SizedBox(width: 4),
-                              Icon(CupertinoIcons.chevron_right,
-                                  size: 18,
-                                  color: Theme.of(context).colorScheme.onSurface.withAlpha(80)),
-                            ],
+                            ),
                           ),
-                        ));
+                        );
                         if (i < list.length - 1) {
                           items.add(const Divider(indent: 56, height: 1));
                         }
@@ -1786,61 +2004,78 @@ class _BalancesTab extends ConsumerWidget {
                       for (var i = 0; i < balances.length; i++) {
                         final mb = balances[i];
                         final isPositive = mb.netBalance >= 0;
-                        final color = mb.netBalance.abs() < 0.01
-                            ? Colors.grey
-                            : isPositive
+                        final color =
+                            mb.netBalance.abs() < 0.01
+                                ? Colors.grey
+                                : isPositive
                                 ? AppTheme.positiveColor
                                 : AppTheme.negativeColor;
                         final isSettled = mb.netBalance.abs() < 0.01;
-                        items.add(ListTile(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              sharedAxisRoute(MemberDetailScreen(
-                                memberId: mb.member.id,
-                                groupId: groupId,
-                                memberName: mb.member.name,
-                              )),
-                            );
-                          },
-                          leading: CircleAvatar(
-                            backgroundColor: color.withAlpha(40),
-                            child: Text(
-                              (mb.member.name.isNotEmpty ? mb.member.name[0] : '?')
-                                  .toUpperCase(),
-                              style: TextStyle(
-                                color: color,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          title: Text(mb.member.name),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (isSettled)
-                                Icon(CupertinoIcons.checkmark_circle, size: 16, color: Colors.grey)
-                              else
-                                Icon(
-                                  isPositive ? CupertinoIcons.arrow_up : CupertinoIcons.arrow_down,
-                                  size: 16,
-                                  color: color,
+                        items.add(
+                          ListTile(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                sharedAxisRoute(
+                                  MemberDetailScreen(
+                                    memberId: mb.member.id,
+                                    groupId: groupId,
+                                    memberName: mb.member.name,
+                                  ),
                                 ),
-                              const SizedBox(width: 4),
-                              Text(
-                                formatCurrency(mb.netBalance.abs(), currency),
+                              );
+                            },
+                            leading: CircleAvatar(
+                              backgroundColor: color.withAlpha(40),
+                              child: Text(
+                                (mb.member.name.isNotEmpty
+                                        ? mb.member.name[0]
+                                        : '?')
+                                    .toUpperCase(),
                                 style: TextStyle(
                                   color: color,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              const SizedBox(width: 4),
-                              Icon(CupertinoIcons.chevron_right,
+                            ),
+                            title: Text(mb.member.name),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (isSettled)
+                                  Icon(
+                                    CupertinoIcons.checkmark_circle,
+                                    size: 16,
+                                    color: Colors.grey,
+                                  )
+                                else
+                                  Icon(
+                                    isPositive
+                                        ? CupertinoIcons.arrow_up
+                                        : CupertinoIcons.arrow_down,
+                                    size: 16,
+                                    color: color,
+                                  ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  formatCurrency(mb.netBalance.abs(), currency),
+                                  style: TextStyle(
+                                    color: color,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  CupertinoIcons.chevron_right,
                                   size: 18,
-                                  color: Theme.of(context).colorScheme.onSurface.withAlpha(80)),
-                            ],
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface.withAlpha(80),
+                                ),
+                              ],
+                            ),
                           ),
-                        ));
+                        );
                         if (i < balances.length - 1) {
                           items.add(const Divider(indent: 56, height: 1));
                         }
@@ -1850,7 +2085,12 @@ class _BalancesTab extends ConsumerWidget {
                   // ── Stitch "Schulden vereinfacht" banner ──────────────
                   if (hasSettlements)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(AppTheme.paddingM, AppTheme.paddingL, AppTheme.paddingM, AppTheme.paddingS),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTheme.paddingM,
+                        AppTheme.paddingL,
+                        AppTheme.paddingM,
+                        AppTheme.paddingS,
+                      ),
                       child: Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
@@ -1874,10 +2114,9 @@ class _BalancesTab extends ConsumerWidget {
                                 l10n.groupDetailDebtsSimplified,
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurface
-                                      .withAlpha(210),
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface.withAlpha(210),
                                   height: 1.3,
                                 ),
                               ),
@@ -1896,16 +2135,20 @@ class _BalancesTab extends ConsumerWidget {
                 right: 16,
                 bottom: 16,
                 child: CupertinoButton.filled(
-                  onPressed: () => Navigator.push(
-                    context,
-                    slideUpRoute(SettleUpScreen(group: group)),
-                  ),
+                  onPressed:
+                      () => Navigator.push(
+                        context,
+                        slideUpRoute(SettleUpScreen(group: group)),
+                      ),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   borderRadius: BorderRadius.circular(28),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(CupertinoIcons.arrow_right_arrow_left, size: 20),
+                      const Icon(
+                        CupertinoIcons.arrow_right_arrow_left,
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
                       Text(l10n.groupDetailSettleUp),
                     ],
@@ -1916,12 +2159,12 @@ class _BalancesTab extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CupertinoActivityIndicator()),
-      error: (e, _) => AppErrorHandler.errorWidget(
-        e,
-        context,
-        () => ref.invalidate(groupComputedDataProvider(groupId)),
-      ),
+      error:
+          (e, _) => AppErrorHandler.errorWidget(
+            e,
+            context,
+            () => ref.invalidate(groupComputedDataProvider(groupId)),
+          ),
     );
   }
-
 }

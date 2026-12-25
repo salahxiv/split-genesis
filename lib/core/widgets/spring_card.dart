@@ -38,10 +38,7 @@ class _SpringCardState extends State<SpringCard>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
     _scaleAnimation = Tween<double>(
       begin: 1.0,
       end: widget.scale,
@@ -73,10 +70,9 @@ class _SpringCardState extends State<SpringCard>
       onTapCancel: widget.onTap != null ? _handleTapCancel : null,
       child: AnimatedBuilder(
         animation: _scaleAnimation,
-        builder: (context, child) => Transform.scale(
-          scale: _scaleAnimation.value,
-          child: child,
-        ),
+        builder:
+            (context, child) =>
+                Transform.scale(scale: _scaleAnimation.value, child: child),
         child: ClipRRect(
           borderRadius: widget.borderRadius ?? BorderRadius.circular(12),
           child: widget.child,
@@ -119,9 +115,10 @@ class _ScaleFadeInState extends State<ScaleFadeIn>
     super.initState();
     _ctrl = AnimationController(vsync: this, duration: widget.baseDuration);
     _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
-    _scale = Tween(begin: 0.94, end: 1.0).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack),
-    );
+    _scale = Tween(
+      begin: 0.94,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack));
 
     final delay = widget.stagger * widget.index;
     Future.delayed(delay, () {
@@ -143,4 +140,3 @@ class _ScaleFadeInState extends State<ScaleFadeIn>
     );
   }
 }
-

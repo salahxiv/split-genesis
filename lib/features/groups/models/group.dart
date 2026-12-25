@@ -46,9 +46,10 @@ class Group {
       createdByUserId: map['created_by_user_id'] as String?,
       currency: map['currency'] as String? ?? 'USD',
       type: map['type'] as String? ?? 'other',
-      updatedAt: map['updated_at'] != null
-          ? DateTime.parse(map['updated_at'] as String)
-          : null,
+      updatedAt:
+          map['updated_at'] != null
+              ? DateTime.parse(map['updated_at'] as String)
+              : null,
       syncStatus: map['sync_status'] as String? ?? 'pending',
     );
   }

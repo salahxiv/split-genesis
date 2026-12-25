@@ -42,13 +42,13 @@ dependencies:
   share_plus: ^10.1.4
   flutter_local_notifications: ^18.0.1
   supabase_flutter: ^2.8.0
-  app_links: ^6.3.0
+  app_links: ^7.0.0
   connectivity_plus: ^6.1.0
   shared_preferences: ^2.3.4
   flutter_secure_storage: ^9.2.2
   http: ^1.2.2
   qr_flutter: ^4.1.0
-  mobile_scanner: ^5.2.3
+  mobile_scanner: ^7.0.0
   pdf: ^3.11.1
   image_picker: ^1.1.2
   flutter_image_compress: ^2.3.0
@@ -58,7 +58,10 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   mocktail: ^1.0.4
+  sqflite_common_ffi: ^2.3.4
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

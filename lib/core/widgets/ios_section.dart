@@ -19,7 +19,8 @@ class IosSection extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final bgColor = isDark ? AppTheme.darkCard : Colors.white;
-    final dividerColor = isDark ? const Color(0xFF38383A) : const Color(0xFFD1D1D6);
+    final dividerColor =
+        isDark ? const Color(0xFF38383A) : const Color(0xFFD1D1D6);
 
     return Padding(
       padding: margin,
@@ -93,10 +94,7 @@ class IosSectionRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
         child: Row(
           children: [
-            if (leading != null) ...[
-              leading!,
-              const SizedBox(width: 12),
-            ],
+            if (leading != null) ...[leading!, const SizedBox(width: 12)],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

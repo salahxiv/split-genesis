@@ -10,8 +10,7 @@ extension ThemeContextExtension on BuildContext {
       isDark ? AppTheme.oledBlack : AppTheme.surfaceColor;
 
   /// iOS-style card / inset grouped row background (white light / 1C1C1E dark)
-  Color get iosCardBackground =>
-      isDark ? AppTheme.darkCard : Colors.white;
+  Color get iosCardBackground => isDark ? AppTheme.darkCard : Colors.white;
 
   /// Second-level card (white light / 2C2C2E dark)
   Color get iosCardHigherBackground =>

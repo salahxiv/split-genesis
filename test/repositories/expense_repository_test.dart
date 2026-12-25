@@ -66,19 +66,31 @@ void main() {
   group('getExpensesByGroup', () {
     test('online: calls api.select with correct params', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.select('expenses',
-              filters: {'group_id': 'g1'}, orderBy: 'created_at'))
-          .thenAnswer((_) async => [testExpenseMap]);
-      when(() => mockDatabase.query('expenses',
-              where: 'group_id = ?',
-              whereArgs: ['g1'],
-              orderBy: 'created_at DESC'))
-          .thenAnswer((_) async => [testExpenseMap]);
+      when(
+        () => mockApi.select(
+          'expenses',
+          filters: {'group_id': 'g1'},
+          orderBy: 'created_at',
+        ),
+      ).thenAnswer((_) async => [testExpenseMap]);
+      when(
+        () => mockDatabase.query(
+          'expenses',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+          orderBy: 'created_at DESC',
+        ),
+      ).thenAnswer((_) async => [testExpenseMap]);
 
       final result = await repo.getExpensesByGroup('g1');
 
-      verify(() => mockApi.select('expenses',
-          filters: {'group_id': 'g1'}, orderBy: 'created_at')).called(1);
+      verify(
+        () => mockApi.select(
+          'expenses',
+          filters: {'group_id': 'g1'},
+          orderBy: 'created_at',
+        ),
+      ).called(1);
       expect(result, hasLength(1));
       expect(result.first.description, 'Lunch');
       expect(result.first.amount, 25.50);
@@ -86,11 +98,14 @@ void main() {
 
     test('offline: reads from SQLite', () async {
       when(() => mockConnectivity.isOnline).thenReturn(false);
-      when(() => mockDatabase.query('expenses',
-              where: 'group_id = ?',
-              whereArgs: ['g1'],
-              orderBy: 'created_at DESC'))
-          .thenAnswer((_) async => [testExpenseMap]);
+      when(
+        () => mockDatabase.query(
+          'expenses',
+          where: 'group_id = ?',
+          whereArgs: ['g1'],
+          orderBy: 'created_at DESC',
+        ),
+      ).thenAnswer((_) async => [testExpenseMap]);
 
       final result = await repo.getExpensesByGroup('g1');
 
@@ -101,20 +116,24 @@ void main() {
   group('insertExpense', () {
     test('online: calls api.rpc with upsert_expense', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.rpc<void>('upsert_expense', params: any(named: 'params')))
-          .thenAnswer((_) async {});
-      when(() => mockTxn.insert('expenses', any()))
-          .thenAnswer((_) async => 1);
-      when(() => mockTxn.insert('expense_splits', any()))
-          .thenAnswer((_) async => 1);
-      when(() => mockTxn.insert('expense_payers', any()))
-          .thenAnswer((_) async => 1);
-      when(() => mockDatabase.update(
-            'expenses',
-            any(),
-            where: any(named: 'where'),
-            whereArgs: any(named: 'whereArgs'),
-          )).thenAnswer((_) async => 1);
+      when(
+        () => mockApi.rpc<void>('upsert_expense', params: any(named: 'params')),
+      ).thenAnswer((_) async {});
+      when(() => mockTxn.insert('expenses', any())).thenAnswer((_) async => 1);
+      when(
+        () => mockTxn.insert('expense_splits', any()),
+      ).thenAnswer((_) async => 1);
+      when(
+        () => mockTxn.insert('expense_payers', any()),
+      ).thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.update(
+          'expenses',
+          any(),
+          where: any(named: 'where'),
+          whereArgs: any(named: 'whereArgs'),
+        ),
+      ).thenAnswer((_) async => 1);
 
       final expense = Expense(
         id: 'e1',
@@ -139,10 +158,14 @@ void main() {
 
       await repo.insertExpense(expense, [split], payers: [payer]);
 
-      final captured = verify(() => mockApi.rpc<void>('upsert_expense',
-              params: captureAny(named: 'params')))
-          .captured
-          .single as Map<String, dynamic>;
+      final captured =
+          verify(
+                () => mockApi.rpc<void>(
+                  'upsert_expense',
+                  params: captureAny(named: 'params'),
+                ),
+              ).captured.single
+              as Map<String, dynamic>;
       expect(captured.containsKey('p_expense'), isTrue);
       expect(captured.containsKey('p_splits'), isTrue);
       expect(captured.containsKey('p_payers'), isTrue);
@@ -150,10 +173,10 @@ void main() {
 
     test('offline: writes to SQLite only via transaction', () async {
       when(() => mockConnectivity.isOnline).thenReturn(false);
-      when(() => mockTxn.insert('expenses', any()))
-          .thenAnswer((_) async => 1);
-      when(() => mockTxn.insert('expense_splits', any()))
-          .thenAnswer((_) async => 1);
+      when(() => mockTxn.insert('expenses', any())).thenAnswer((_) async => 1);
+      when(
+        () => mockTxn.insert('expense_splits', any()),
+      ).thenAnswer((_) async => 1);
 
       final expense = Expense(
         id: 'e2',
@@ -172,8 +195,7 @@ void main() {
 
       await repo.insertExpense(expense, [split]);
 
-      verifyNever(
-          () => mockApi.rpc<void>(any(), params: any(named: 'params')));
+      verifyNever(() => mockApi.rpc<void>(any(), params: any(named: 'params')));
       verify(() => mockTxn.insert('expenses', any())).called(1);
       verify(() => mockTxn.insert('expense_splits', any())).called(1);
     });
@@ -182,25 +204,42 @@ void main() {
   group('updateExpense', () {
     test('online: calls api.rpc and updates SQLite via transaction', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.rpc<void>('upsert_expense', params: any(named: 'params')))
-          .thenAnswer((_) async {});
-      when(() => mockTxn.update('expenses', any(),
-              where: any(named: 'where'), whereArgs: any(named: 'whereArgs')))
-          .thenAnswer((_) async => 1);
-      when(() => mockTxn.delete('expense_splits',
-              where: any(named: 'where'), whereArgs: any(named: 'whereArgs')))
-          .thenAnswer((_) async => 1);
-      when(() => mockTxn.delete('expense_payers',
-              where: any(named: 'where'), whereArgs: any(named: 'whereArgs')))
-          .thenAnswer((_) async => 1);
-      when(() => mockTxn.insert('expense_splits', any()))
-          .thenAnswer((_) async => 1);
-      when(() => mockDatabase.update(
-            'expenses',
-            any(),
-            where: any(named: 'where'),
-            whereArgs: any(named: 'whereArgs'),
-          )).thenAnswer((_) async => 1);
+      when(
+        () => mockApi.rpc<void>('upsert_expense', params: any(named: 'params')),
+      ).thenAnswer((_) async {});
+      when(
+        () => mockTxn.update(
+          'expenses',
+          any(),
+          where: any(named: 'where'),
+          whereArgs: any(named: 'whereArgs'),
+        ),
+      ).thenAnswer((_) async => 1);
+      when(
+        () => mockTxn.delete(
+          'expense_splits',
+          where: any(named: 'where'),
+          whereArgs: any(named: 'whereArgs'),
+        ),
+      ).thenAnswer((_) async => 1);
+      when(
+        () => mockTxn.delete(
+          'expense_payers',
+          where: any(named: 'where'),
+          whereArgs: any(named: 'whereArgs'),
+        ),
+      ).thenAnswer((_) async => 1);
+      when(
+        () => mockTxn.insert('expense_splits', any()),
+      ).thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.update(
+          'expenses',
+          any(),
+          where: any(named: 'where'),
+          whereArgs: any(named: 'whereArgs'),
+        ),
+      ).thenAnswer((_) async => 1);
 
       final expense = Expense(
         id: 'e1',
@@ -219,21 +258,25 @@ void main() {
 
       await repo.updateExpense(expense, [split]);
 
-      verify(() =>
-              mockApi.rpc<void>('upsert_expense', params: any(named: 'params')))
-          .called(1);
+      verify(
+        () => mockApi.rpc<void>('upsert_expense', params: any(named: 'params')),
+      ).called(1);
     });
   });
 
   group('getSplitsByExpense', () {
     test('online: fetches from api and caches', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() =>
-              mockApi.select('expense_splits', filters: {'expense_id': 'e1'}))
-          .thenAnswer((_) async => [testSplitMap]);
-      when(() => mockDatabase.query('expense_splits',
-              where: 'expense_id = ?', whereArgs: ['e1']))
-          .thenAnswer((_) async => [testSplitMap]);
+      when(
+        () => mockApi.select('expense_splits', filters: {'expense_id': 'e1'}),
+      ).thenAnswer((_) async => [testSplitMap]);
+      when(
+        () => mockDatabase.query(
+          'expense_splits',
+          where: 'expense_id = ?',
+          whereArgs: ['e1'],
+        ),
+      ).thenAnswer((_) async => [testSplitMap]);
 
       final result = await repo.getSplitsByExpense('e1');
 
@@ -245,12 +288,16 @@ void main() {
   group('getPayersByExpense', () {
     test('online: fetches from api and caches', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() =>
-              mockApi.select('expense_payers', filters: {'expense_id': 'e1'}))
-          .thenAnswer((_) async => [testPayerMap]);
-      when(() => mockDatabase.query('expense_payers',
-              where: 'expense_id = ?', whereArgs: ['e1']))
-          .thenAnswer((_) async => [testPayerMap]);
+      when(
+        () => mockApi.select('expense_payers', filters: {'expense_id': 'e1'}),
+      ).thenAnswer((_) async => [testPayerMap]);
+      when(
+        () => mockDatabase.query(
+          'expense_payers',
+          where: 'expense_id = ?',
+          whereArgs: ['e1'],
+        ),
+      ).thenAnswer((_) async => [testPayerMap]);
 
       final result = await repo.getPayersByExpense('e1');
 
@@ -262,18 +309,24 @@ void main() {
   group('getSplitsByGroup', () {
     test('online: calls secure RPC instead of unprotected view', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.rpc<List<dynamic>>(
-              'get_splits_by_group',
-              params: {'p_group_id': 'g1'}))
-          .thenAnswer((_) async => [testSplitMap]);
-      when(() => mockDatabase.rawQuery(any(), any()))
-          .thenAnswer((_) async => [testSplitMap]);
+      when(
+        () => mockApi.rpc<List<dynamic>>(
+          'get_splits_by_group',
+          params: {'p_group_id': 'g1'},
+        ),
+      ).thenAnswer((_) async => [testSplitMap]);
+      when(
+        () => mockDatabase.rawQuery(any(), any()),
+      ).thenAnswer((_) async => [testSplitMap]);
 
       final result = await repo.getSplitsByGroup('g1');
 
-      verify(() => mockApi.rpc<List<dynamic>>(
+      verify(
+        () => mockApi.rpc<List<dynamic>>(
           'get_splits_by_group',
-          params: {'p_group_id': 'g1'})).called(1);
+          params: {'p_group_id': 'g1'},
+        ),
+      ).called(1);
       expect(result, hasLength(1));
     });
   });
@@ -281,18 +334,24 @@ void main() {
   group('getPayersByGroup', () {
     test('online: calls secure RPC instead of unprotected view', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.rpc<List<dynamic>>(
-              'get_payers_by_group',
-              params: {'p_group_id': 'g1'}))
-          .thenAnswer((_) async => [testPayerMap]);
-      when(() => mockDatabase.rawQuery(any(), any()))
-          .thenAnswer((_) async => [testPayerMap]);
+      when(
+        () => mockApi.rpc<List<dynamic>>(
+          'get_payers_by_group',
+          params: {'p_group_id': 'g1'},
+        ),
+      ).thenAnswer((_) async => [testPayerMap]);
+      when(
+        () => mockDatabase.rawQuery(any(), any()),
+      ).thenAnswer((_) async => [testPayerMap]);
 
       final result = await repo.getPayersByGroup('g1');
 
-      verify(() => mockApi.rpc<List<dynamic>>(
+      verify(
+        () => mockApi.rpc<List<dynamic>>(
           'get_payers_by_group',
-          params: {'p_group_id': 'g1'})).called(1);
+          params: {'p_group_id': 'g1'},
+        ),
+      ).called(1);
       expect(result, hasLength(1));
     });
   });
@@ -301,9 +360,10 @@ void main() {
     test('online: calls api.delete and SQLite delete', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
       when(() => mockApi.delete('expenses', 'e1')).thenAnswer((_) async {});
-      when(() => mockDatabase.delete('expenses',
-              where: 'id = ?', whereArgs: ['e1']))
-          .thenAnswer((_) async => 1);
+      when(
+        () =>
+            mockDatabase.delete('expenses', where: 'id = ?', whereArgs: ['e1']),
+      ).thenAnswer((_) async => 1);
 
       await repo.deleteExpense('e1');
 
@@ -314,24 +374,37 @@ void main() {
   group('memberHasExpenses', () {
     test('online: calls RPC and returns result', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.rpc<bool>('member_has_expenses',
-              params: {'p_member_id': 'm1'}))
-          .thenAnswer((_) async => true);
+      when(
+        () => mockApi.rpc<bool>(
+          'member_has_expenses',
+          params: {'p_member_id': 'm1'},
+        ),
+      ).thenAnswer((_) async => true);
 
       final result = await repo.memberHasExpenses('m1');
 
       expect(result, isTrue);
-      verify(() => mockApi.rpc<bool>('member_has_expenses',
-          params: {'p_member_id': 'm1'})).called(1);
+      verify(
+        () => mockApi.rpc<bool>(
+          'member_has_expenses',
+          params: {'p_member_id': 'm1'},
+        ),
+      ).called(1);
     });
 
     test('online RPC error: falls back to SQLite EXISTS query', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockApi.rpc<bool>('member_has_expenses',
-              params: {'p_member_id': 'm1'}))
-          .thenThrow(Exception('RPC error'));
-      when(() => mockDatabase.rawQuery(any(), any()))
-          .thenAnswer((_) async => [{'has_expenses': 1}]);
+      when(
+        () => mockApi.rpc<bool>(
+          'member_has_expenses',
+          params: {'p_member_id': 'm1'},
+        ),
+      ).thenThrow(Exception('RPC error'));
+      when(() => mockDatabase.rawQuery(any(), any())).thenAnswer(
+        (_) async => [
+          {'has_expenses': 1},
+        ],
+      );
 
       final result = await repo.memberHasExpenses('m1');
 
@@ -340,20 +413,25 @@ void main() {
 
     test('offline: uses single SQLite EXISTS query', () async {
       when(() => mockConnectivity.isOnline).thenReturn(false);
-      when(() => mockDatabase.rawQuery(any(), any()))
-          .thenAnswer((_) async => [{'has_expenses': 0}]);
+      when(() => mockDatabase.rawQuery(any(), any())).thenAnswer(
+        (_) async => [
+          {'has_expenses': 0},
+        ],
+      );
 
       final result = await repo.memberHasExpenses('m1');
 
       expect(result, isFalse);
-      verifyNever(
-          () => mockApi.rpc<bool>(any(), params: any(named: 'params')));
+      verifyNever(() => mockApi.rpc<bool>(any(), params: any(named: 'params')));
     });
 
     test('SQLite fallback: single query, true when EXISTS matches', () async {
       when(() => mockConnectivity.isOnline).thenReturn(false);
-      when(() => mockDatabase.rawQuery(any(), any()))
-          .thenAnswer((_) async => [{'has_expenses': 1}]);
+      when(() => mockDatabase.rawQuery(any(), any())).thenAnswer(
+        (_) async => [
+          {'has_expenses': 1},
+        ],
+      );
 
       final result = await repo.memberHasExpenses('m1');
 

@@ -94,12 +94,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                     width: _currentPage == i ? 24 : 6,
                     height: 6,
                     decoration: BoxDecoration(
-                      color: _currentPage == i
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withAlpha(40),
+                      color:
+                          _currentPage == i
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withAlpha(40),
                       borderRadius: BorderRadius.circular(3),
                     ),
                   );
@@ -268,25 +268,34 @@ class _SplitIllustrationState extends State<_SplitIllustration>
                           color: primary.withAlpha(20),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(CupertinoIcons.doc_text,
-                            color: primary, size: 24),
+                        child: Icon(
+                          CupertinoIcons.doc_text,
+                          color: primary,
+                          size: 24,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       // Fake receipt lines
-                      ...[0.7, 0.5, 0.6, 0.4].map((w) => Padding(
-                            padding: const EdgeInsets.only(
-                                bottom: 6, left: 20, right: 20),
-                            child: Container(
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? Colors.white.withAlpha(20)
-                                    : Colors.grey.withAlpha(40),
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                              width: 80 * w,
+                      ...[0.7, 0.5, 0.6, 0.4].map(
+                        (w) => Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: 6,
+                            left: 20,
+                            right: 20,
+                          ),
+                          child: Container(
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color:
+                                  isDark
+                                      ? Colors.white.withAlpha(20)
+                                      : Colors.grey.withAlpha(40),
+                              borderRadius: BorderRadius.circular(3),
                             ),
-                          )),
+                            width: 80 * w,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -298,7 +307,10 @@ class _SplitIllustrationState extends State<_SplitIllustration>
                 child: Transform.translate(
                   offset: Offset(-4 * math.sin(t * math.pi * 0.7), 0),
                   child: _AvatarBubble(
-                      letter: 'A', color: Colors.orange, primary: primary),
+                    letter: 'A',
+                    color: Colors.orange,
+                    primary: primary,
+                  ),
                 ),
               ),
               Positioned(
@@ -307,7 +319,10 @@ class _SplitIllustrationState extends State<_SplitIllustration>
                 child: Transform.translate(
                   offset: Offset(4 * math.sin(t * math.pi * 0.9), 0),
                   child: _AvatarBubble(
-                      letter: 'B', color: Colors.purple, primary: primary),
+                    letter: 'B',
+                    color: Colors.purple,
+                    primary: primary,
+                  ),
                 ),
               ),
               Positioned(
@@ -316,7 +331,10 @@ class _SplitIllustrationState extends State<_SplitIllustration>
                 child: Transform.translate(
                   offset: Offset(0, 4 * math.sin(t * math.pi * 0.8)),
                   child: _AvatarBubble(
-                      letter: 'C', color: Colors.teal, primary: primary),
+                    letter: 'C',
+                    color: Colors.teal,
+                    primary: primary,
+                  ),
                 ),
               ),
             ],
@@ -332,8 +350,11 @@ class _AvatarBubble extends StatelessWidget {
   final Color color;
   final Color primary;
 
-  const _AvatarBubble(
-      {required this.letter, required this.color, required this.primary});
+  const _AvatarBubble({
+    required this.letter,
+    required this.color,
+    required this.primary,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -347,13 +368,21 @@ class _AvatarBubble extends StatelessWidget {
         border: Border.all(color: color.withAlpha(180), width: 2),
         boxShadow: [
           BoxShadow(
-              color: color.withAlpha(60), blurRadius: 8, offset: Offset(0, 4))
+            color: color.withAlpha(60),
+            blurRadius: 8,
+            offset: Offset(0, 4),
+          ),
         ],
       ),
       alignment: Alignment.center,
-      child: Text(letter,
-          style: TextStyle(
-              color: color, fontWeight: FontWeight.bold, fontSize: 16)),
+      child: Text(
+        letter,
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.bold,
+          fontSize: 16,
+        ),
+      ),
     );
   }
 }
@@ -406,7 +435,10 @@ class _WelcomePage extends StatelessWidget {
           const Spacer(flex: 2),
           _AnimatedEntrance(
             delay: const Duration(milliseconds: 400),
-            child: _PrimaryButton(label: l10n.onboardingGetStarted, onPressed: onNext),
+            child: _PrimaryButton(
+              label: l10n.onboardingGetStarted,
+              onPressed: onNext,
+            ),
           ),
           const SizedBox(height: 12),
           _AnimatedEntrance(
@@ -498,7 +530,10 @@ class _SettleUpUSPPage extends StatelessWidget {
           const Spacer(flex: 2),
           _AnimatedEntrance(
             delay: const Duration(milliseconds: 400),
-            child: _PrimaryButton(label: l10n.onboardingNext, onPressed: onNext),
+            child: _PrimaryButton(
+              label: l10n.onboardingNext,
+              onPressed: onNext,
+            ),
           ),
           const Spacer(),
         ],
@@ -512,8 +547,11 @@ class _FeatureRow extends StatelessWidget {
   final Color color;
   final String label;
 
-  const _FeatureRow(
-      {required this.icon, required this.color, required this.label});
+  const _FeatureRow({
+    required this.icon,
+    required this.color,
+    required this.label,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -521,16 +559,16 @@ class _FeatureRow extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppTheme.paddingM, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTheme.paddingM,
+        vertical: 12,
+      ),
       decoration: BoxDecoration(
-        color: isDark
-            ? AppTheme.darkCard
-            : Colors.white.withAlpha(200),
+        color: isDark ? AppTheme.darkCard : Colors.white.withAlpha(200),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isDark
-              ? Colors.white.withAlpha(15)
-              : Colors.black.withAlpha(8),
+          color:
+              isDark ? Colors.white.withAlpha(15) : Colors.black.withAlpha(8),
         ),
       ),
       child: Row(
@@ -604,7 +642,10 @@ class _DebtSimplificationDiagramState extends State<_DebtSimplificationDiagram>
 
     return Container(
       height: 130,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: AppTheme.paddingM),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: AppTheme.paddingM,
+      ),
       decoration: BoxDecoration(
         color: isDark ? AppTheme.darkCard : Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -620,22 +661,25 @@ class _DebtSimplificationDiagramState extends State<_DebtSimplificationDiagram>
         animation: _fadeBeforeAfter,
         builder: (context, _) {
           final showBefore = _fadeBeforeAfter.value < 0.5;
-          final opacity = showBefore
-              ? 1.0 - (_fadeBeforeAfter.value * 2)
-              : (_fadeBeforeAfter.value - 0.5) * 2;
+          final opacity =
+              showBefore
+                  ? 1.0 - (_fadeBeforeAfter.value * 2)
+                  : (_fadeBeforeAfter.value - 0.5) * 2;
 
           return Stack(
             children: [
               Opacity(
-                opacity: showBefore
-                    ? opacity.clamp(0.0, 1.0)
-                    : (1 - opacity).clamp(0.0, 1.0),
+                opacity:
+                    showBefore
+                        ? opacity.clamp(0.0, 1.0)
+                        : (1 - opacity).clamp(0.0, 1.0),
                 child: _buildBeforeLayout(theme, l10n),
               ),
               Opacity(
-                opacity: showBefore
-                    ? (1 - opacity).clamp(0.0, 1.0)
-                    : opacity.clamp(0.0, 1.0),
+                opacity:
+                    showBefore
+                        ? (1 - opacity).clamp(0.0, 1.0)
+                        : opacity.clamp(0.0, 1.0),
                 child: _buildAfterLayout(theme, primary, l10n),
               ),
             ],
@@ -681,7 +725,11 @@ class _DebtSimplificationDiagramState extends State<_DebtSimplificationDiagram>
     );
   }
 
-  Widget _buildAfterLayout(ThemeData theme, Color primary, AppLocalizations l10n) {
+  Widget _buildAfterLayout(
+    ThemeData theme,
+    Color primary,
+    AppLocalizations l10n,
+  ) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -735,7 +783,10 @@ class _PersonNode extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-            fontWeight: FontWeight.bold, color: color, fontSize: 16),
+          fontWeight: FontWeight.bold,
+          color: color,
+          fontSize: 16,
+        ),
       ),
     );
   }
@@ -756,7 +807,10 @@ class _Arrow extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-                fontSize: 11, color: color, fontWeight: FontWeight.w600),
+              fontSize: 11,
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 2),
           Icon(CupertinoIcons.arrow_right, size: 18, color: color),
@@ -855,24 +909,29 @@ class _GetStartedPage extends StatelessWidget {
               onSubmitted: (_) => onGetStarted(),
               onChanged: (_) => onChanged(),
               placeholder: l10n.onboardingNamePlaceholder,
-              padding: const EdgeInsets.symmetric(horizontal: AppTheme.paddingM, vertical: 14),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTheme.paddingM,
+                vertical: 14,
+              ),
               style: TextStyle(
                 fontSize: 17,
                 color: isDark ? Colors.white : Colors.black,
               ),
               placeholderStyle: TextStyle(
                 fontSize: 17,
-                color: isDark
-                    ? Colors.white.withAlpha(80)
-                    : Colors.black.withAlpha(80),
+                color:
+                    isDark
+                        ? Colors.white.withAlpha(80)
+                        : Colors.black.withAlpha(80),
               ),
               decoration: BoxDecoration(
                 color: isDark ? AppTheme.darkCardHigher : Colors.white,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: isDark
-                      ? Colors.white.withAlpha(20)
-                      : Colors.black.withAlpha(12),
+                  color:
+                      isDark
+                          ? Colors.white.withAlpha(20)
+                          : Colors.black.withAlpha(12),
                 ),
               ),
               prefix: Padding(
@@ -880,9 +939,10 @@ class _GetStartedPage extends StatelessWidget {
                 child: Icon(
                   CupertinoIcons.person,
                   size: 18,
-                  color: isDark
-                      ? Colors.white.withAlpha(100)
-                      : Colors.black.withAlpha(80),
+                  color:
+                      isDark
+                          ? Colors.white.withAlpha(100)
+                          : Colors.black.withAlpha(80),
                 ),
               ),
             ),
@@ -892,9 +952,10 @@ class _GetStartedPage extends StatelessWidget {
             delay: const Duration(milliseconds: 400),
             child: _PrimaryButton(
               label: isSubmitting ? null : l10n.onboardingGetStarted,
-              onPressed: nameController.text.trim().isEmpty || isSubmitting
-                  ? null
-                  : onGetStarted,
+              onPressed:
+                  nameController.text.trim().isEmpty || isSubmitting
+                      ? null
+                      : onGetStarted,
               loading: isSubmitting,
             ),
           ),
@@ -930,21 +991,21 @@ class _PrimaryButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppTheme.radiusL),
           ),
         ),
-        child: loading
-            ? const SizedBox(
-                width: 22,
-                height: 22,
-                child: CupertinoActivityIndicator(
-                    color: Colors.white),
-              )
-            : Text(
-                label ?? '',
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.2,
+        child:
+            loading
+                ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CupertinoActivityIndicator(color: Colors.white),
+                )
+                : Text(
+                  label ?? '',
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.2,
+                  ),
                 ),
-              ),
       ),
     );
   }

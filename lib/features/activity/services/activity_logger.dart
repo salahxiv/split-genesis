@@ -17,7 +17,8 @@ class ActivityLogger {
     await _log(
       groupId: groupId,
       type: ActivityType.expenseCreated,
-      description: '$paidByName added "$description" for \$${amount.toStringAsFixed(2)}',
+      description:
+          '$paidByName added "$description" for \$${amount.toStringAsFixed(2)}',
       memberName: paidByName,
       metadata: {'amount': amount, 'expense_description': description},
     );
@@ -73,7 +74,8 @@ class ActivityLogger {
     await _log(
       groupId: groupId,
       type: ActivityType.settlementDeleted,
-      description: 'Deleted payment: $fromName to $toName (\$${amount.toStringAsFixed(2)})',
+      description:
+          'Deleted payment: $fromName to $toName (\$${amount.toStringAsFixed(2)})',
       metadata: {'amount': amount, 'from': fromName, 'to': toName},
     );
   }

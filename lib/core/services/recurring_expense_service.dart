@@ -43,11 +43,14 @@ class RecurringExpenseService {
       // Find recurring templates that are due
       final maps = await db.query(
         'expenses',
-        where: 'is_recurring = 1 AND next_due_date IS NOT NULL AND next_due_date <= ?',
+        where:
+            'is_recurring = 1 AND next_due_date IS NOT NULL AND next_due_date <= ?',
         whereArgs: [todayStr],
       );
 
-      debugPrint('[RecurringExpenseService] ${maps.length} due recurring expense(s)');
+      debugPrint(
+        '[RecurringExpenseService] ${maps.length} due recurring expense(s)',
+      );
 
       for (final map in maps) {
         final template = Expense.fromMap(map);
@@ -83,27 +86,31 @@ class RecurringExpenseService {
           recurringParentId: template.id,
         );
 
-        final newSplits = splits.map((s) {
-          final splitMap = Map<String, dynamic>.from(s);
-          splitMap['id'] = _uuid.v4();
-          splitMap['expense_id'] = newId;
-          return ExpenseSplit.fromMap(splitMap);
-        }).toList();
+        final newSplits =
+            splits.map((s) {
+              final splitMap = Map<String, dynamic>.from(s);
+              splitMap['id'] = _uuid.v4();
+              splitMap['expense_id'] = newId;
+              return ExpenseSplit.fromMap(splitMap);
+            }).toList();
 
-        final newPayers = payers.map((p) {
-          final payerMap = Map<String, dynamic>.from(p);
-          payerMap['id'] = _uuid.v4();
-          payerMap['expense_id'] = newId;
-          return ExpensePayer.fromMap(payerMap);
-        }).toList();
+        final newPayers =
+            payers.map((p) {
+              final payerMap = Map<String, dynamic>.from(p);
+              payerMap['id'] = _uuid.v4();
+              payerMap['expense_id'] = newId;
+              return ExpensePayer.fromMap(payerMap);
+            }).toList();
 
         // Insert new expense
         final repo = ExpenseRepository();
         await repo.insertExpense(newExpense, newSplits, payers: newPayers);
 
         // Advance nextDueDate on template
-        final advancedDue =
-            nextDue(template.recurrenceInterval!, template.nextDueDate!);
+        final advancedDue = nextDue(
+          template.recurrenceInterval!,
+          template.nextDueDate!,
+        );
         await db.update(
           'expenses',
           {'next_due_date': advancedDue.toIso8601String()},
@@ -111,7 +118,9 @@ class RecurringExpenseService {
           whereArgs: [template.id],
         );
 
-        debugPrint('[RecurringExpenseService] Created recurring copy $newId for template ${template.id}, next due: $advancedDue');
+        debugPrint(
+          '[RecurringExpenseService] Created recurring copy $newId for template ${template.id}, next due: $advancedDue',
+        );
       }
     } catch (e, stack) {
       debugPrint('[RecurringExpenseService] ERROR: $e\n$stack');

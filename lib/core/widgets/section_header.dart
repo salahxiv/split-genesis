@@ -26,11 +26,7 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         children: [
           if (icon != null) ...[
-            Icon(
-              icon,
-              size: 16,
-              color: colorScheme.primary,
-            ),
+            Icon(icon, size: 16, color: colorScheme.primary),
             const SizedBox(width: 6),
           ],
           Text(

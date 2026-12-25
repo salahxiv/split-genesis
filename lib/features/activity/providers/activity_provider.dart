@@ -5,8 +5,10 @@ import '../repositories/activity_repository.dart';
 
 final activityRepositoryProvider = Provider((ref) => ActivityRepository());
 
-final activityProvider = AsyncNotifierProvider.autoDispose.family<ActivityNotifier,
-    List<ActivityEntry>, String>(ActivityNotifier.new);
+final activityProvider = AsyncNotifierProvider.autoDispose
+    .family<ActivityNotifier, List<ActivityEntry>, String>(
+      ActivityNotifier.new,
+    );
 
 class ActivityNotifier
     extends AutoDisposeFamilyAsyncNotifier<List<ActivityEntry>, String> {

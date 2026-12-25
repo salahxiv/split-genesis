@@ -9,40 +9,41 @@ import '../models/expense.dart';
 import '../models/expense_comment.dart';
 
 class ExpenseRepository with ApiFirstRepository {
-  ExpenseRepository({DatabaseHelper? db, SupabaseDataSource? api, ConnectivityService? connectivity}) {
+  ExpenseRepository({
+    DatabaseHelper? db,
+    SupabaseDataSource? api,
+    ConnectivityService? connectivity,
+  }) {
     initDeps(db: db, api: api, connectivity: connectivity);
   }
   Future<List<Expense>> getExpensesByGroup(String groupId) async {
     return fetchAndCache(
-      apiCall: () => api.select(
-        'expenses',
-        filters: {'group_id': groupId},
-        orderBy: 'created_at',
-      ),
+      apiCall:
+          () => api.select(
+            'expenses',
+            filters: {'group_id': groupId},
+            orderBy: 'created_at',
+          ),
       cacheWriter: (database, rows) async {
         final batch = database.batch();
         for (final row in rows) {
           final double rawAmount = (row['amount'] as num?)?.toDouble() ?? 0.0;
           final int cents = (rawAmount * 100).round();
-          batch.insert(
-            'expenses',
-            {
-              'id': row['id'],
-              'description': row['description'],
-              'amount': rawAmount,
-              'amount_cents': cents,
-              'paid_by_id': row['paid_by_id'],
-              'group_id': row['group_id'],
-              'created_at': row['created_at'],
-              'expense_date': row['expense_date'],
-              'category': row['category'] ?? 'general',
-              'split_type': row['split_type'] ?? 'equal',
-              'currency': row['currency'] ?? 'USD',
-              'updated_at': row['updated_at'],
-              'sync_status': 'synced',
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          batch.insert('expenses', {
+            'id': row['id'],
+            'description': row['description'],
+            'amount': rawAmount,
+            'amount_cents': cents,
+            'paid_by_id': row['paid_by_id'],
+            'group_id': row['group_id'],
+            'created_at': row['created_at'],
+            'expense_date': row['expense_date'],
+            'category': row['category'] ?? 'general',
+            'split_type': row['split_type'] ?? 'equal',
+            'currency': row['currency'] ?? 'USD',
+            'updated_at': row['updated_at'],
+            'sync_status': 'synced',
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
         await batch.commit(noResult: true);
       },
@@ -65,11 +66,15 @@ class ExpenseRepository with ApiFirstRepository {
     List<ExpensePayer> payers = const [],
   }) async {
     await writeThrough(
-      apiCall: () => api.rpc('upsert_expense', params: {
-        'p_expense': jsonDecode(jsonEncode(expense.toApiMap())),
-        'p_splits': splits.map((s) => s.toMap()).toList(),
-        'p_payers': payers.map((p) => p.toMap()).toList(),
-      }),
+      apiCall:
+          () => api.rpc(
+            'upsert_expense',
+            params: {
+              'p_expense': jsonDecode(jsonEncode(expense.toApiMap())),
+              'p_splits': splits.map((s) => s.toMap()).toList(),
+              'p_payers': payers.map((p) => p.toMap()).toList(),
+            },
+          ),
       sqliteCall: (database) async {
         await database.transaction((txn) async {
           await txn.insert('expenses', expense.toMap());
@@ -92,19 +97,33 @@ class ExpenseRepository with ApiFirstRepository {
     List<ExpensePayer> payers = const [],
   }) async {
     await writeThrough(
-      apiCall: () => api.rpc('upsert_expense', params: {
-        'p_expense': jsonDecode(jsonEncode(expense.toApiMap())),
-        'p_splits': splits.map((s) => s.toMap()).toList(),
-        'p_payers': payers.map((p) => p.toMap()).toList(),
-      }),
+      apiCall:
+          () => api.rpc(
+            'upsert_expense',
+            params: {
+              'p_expense': jsonDecode(jsonEncode(expense.toApiMap())),
+              'p_splits': splits.map((s) => s.toMap()).toList(),
+              'p_payers': payers.map((p) => p.toMap()).toList(),
+            },
+          ),
       sqliteCall: (database) async {
         await database.transaction((txn) async {
-          await txn.update('expenses', expense.toMap(),
-              where: 'id = ?', whereArgs: [expense.id]);
-          await txn.delete('expense_splits',
-              where: 'expense_id = ?', whereArgs: [expense.id]);
-          await txn.delete('expense_payers',
-              where: 'expense_id = ?', whereArgs: [expense.id]);
+          await txn.update(
+            'expenses',
+            expense.toMap(),
+            where: 'id = ?',
+            whereArgs: [expense.id],
+          );
+          await txn.delete(
+            'expense_splits',
+            where: 'expense_id = ?',
+            whereArgs: [expense.id],
+          );
+          await txn.delete(
+            'expense_payers',
+            where: 'expense_id = ?',
+            whereArgs: [expense.id],
+          );
           for (final split in splits) {
             await txn.insert('expense_splits', split.toMap());
           }
@@ -120,29 +139,30 @@ class ExpenseRepository with ApiFirstRepository {
 
   Future<List<ExpenseSplit>> getSplitsByExpense(String expenseId) async {
     return fetchAndCache(
-      apiCall: () => api.select('expense_splits', filters: {'expense_id': expenseId}),
+      apiCall:
+          () =>
+              api.select('expense_splits', filters: {'expense_id': expenseId}),
       cacheWriter: (database, rows) async {
         final batch = database.batch();
         for (final row in rows) {
           final double rawAmount = (row['amount'] as num?)?.toDouble() ?? 0.0;
-          batch.insert(
-            'expense_splits',
-            {
-              'id': row['id'],
-              'expense_id': row['expense_id'],
-              'member_id': row['member_id'],
-              'amount': rawAmount,
-              'amount_cents': (rawAmount * 100).round(),
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          batch.insert('expense_splits', {
+            'id': row['id'],
+            'expense_id': row['expense_id'],
+            'member_id': row['member_id'],
+            'amount': rawAmount,
+            'amount_cents': (rawAmount * 100).round(),
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
         await batch.commit(noResult: true);
       },
       sqliteCall: () async {
         final database = await db.database;
-        final maps = await database.query('expense_splits',
-            where: 'expense_id = ?', whereArgs: [expenseId]);
+        final maps = await database.query(
+          'expense_splits',
+          where: 'expense_id = ?',
+          whereArgs: [expenseId],
+        );
         return maps.map((map) => ExpenseSplit.fromMap(map)).toList();
       },
     );
@@ -150,29 +170,30 @@ class ExpenseRepository with ApiFirstRepository {
 
   Future<List<ExpensePayer>> getPayersByExpense(String expenseId) async {
     return fetchAndCache(
-      apiCall: () => api.select('expense_payers', filters: {'expense_id': expenseId}),
+      apiCall:
+          () =>
+              api.select('expense_payers', filters: {'expense_id': expenseId}),
       cacheWriter: (database, rows) async {
         final batch = database.batch();
         for (final row in rows) {
           final double rawAmount = (row['amount'] as num?)?.toDouble() ?? 0.0;
-          batch.insert(
-            'expense_payers',
-            {
-              'id': row['id'],
-              'expense_id': row['expense_id'],
-              'member_id': row['member_id'],
-              'amount': rawAmount,
-              'amount_cents': (rawAmount * 100).round(),
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          batch.insert('expense_payers', {
+            'id': row['id'],
+            'expense_id': row['expense_id'],
+            'member_id': row['member_id'],
+            'amount': rawAmount,
+            'amount_cents': (rawAmount * 100).round(),
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
         await batch.commit(noResult: true);
       },
       sqliteCall: () async {
         final database = await db.database;
-        final maps = await database.query('expense_payers',
-            where: 'expense_id = ?', whereArgs: [expenseId]);
+        final maps = await database.query(
+          'expense_payers',
+          where: 'expense_id = ?',
+          whereArgs: [expenseId],
+        );
         return maps.map((map) => ExpensePayer.fromMap(map)).toList();
       },
     );
@@ -192,27 +213,26 @@ class ExpenseRepository with ApiFirstRepository {
         final batch = database.batch();
         for (final row in rows) {
           final double rawAmount = (row['amount'] as num?)?.toDouble() ?? 0.0;
-          batch.insert(
-            'expense_payers',
-            {
-              'id': row['id'],
-              'expense_id': row['expense_id'],
-              'member_id': row['member_id'],
-              'amount': rawAmount,
-              'amount_cents': (rawAmount * 100).round(),
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          batch.insert('expense_payers', {
+            'id': row['id'],
+            'expense_id': row['expense_id'],
+            'member_id': row['member_id'],
+            'amount': rawAmount,
+            'amount_cents': (rawAmount * 100).round(),
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
         await batch.commit(noResult: true);
       },
       sqliteCall: () async {
         final database = await db.database;
-        final maps = await database.rawQuery('''
+        final maps = await database.rawQuery(
+          '''
           SELECT ep.* FROM expense_payers ep
           INNER JOIN expenses e ON ep.expense_id = e.id
           WHERE e.group_id = ?
-        ''', [groupId]);
+        ''',
+          [groupId],
+        );
         return maps.map((map) => ExpensePayer.fromMap(map)).toList();
       },
     );
@@ -232,27 +252,26 @@ class ExpenseRepository with ApiFirstRepository {
         final batch = database.batch();
         for (final row in rows) {
           final double rawAmount = (row['amount'] as num?)?.toDouble() ?? 0.0;
-          batch.insert(
-            'expense_splits',
-            {
-              'id': row['id'],
-              'expense_id': row['expense_id'],
-              'member_id': row['member_id'],
-              'amount': rawAmount,
-              'amount_cents': (rawAmount * 100).round(),
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          batch.insert('expense_splits', {
+            'id': row['id'],
+            'expense_id': row['expense_id'],
+            'member_id': row['member_id'],
+            'amount': rawAmount,
+            'amount_cents': (rawAmount * 100).round(),
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
         await batch.commit(noResult: true);
       },
       sqliteCall: () async {
         final database = await db.database;
-        final maps = await database.rawQuery('''
+        final maps = await database.rawQuery(
+          '''
           SELECT es.* FROM expense_splits es
           INNER JOIN expenses e ON es.expense_id = e.id
           WHERE e.group_id = ?
-        ''', [groupId]);
+        ''',
+          [groupId],
+        );
         return maps.map((map) => ExpenseSplit.fromMap(map)).toList();
       },
     );
@@ -267,18 +286,14 @@ class ExpenseRepository with ApiFirstRepository {
       cacheWriter: (database, rows) async {
         final batch = database.batch();
         for (final row in rows) {
-          batch.insert(
-            'expense_comments',
-            {
-              'id': row['id'],
-              'expense_id': row['expense_id'],
-              'member_name': row['member_name'],
-              'content': row['content'],
-              'created_at': row['created_at'],
-              'sync_status': 'synced',
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          batch.insert('expense_comments', {
+            'id': row['id'],
+            'expense_id': row['expense_id'],
+            'member_name': row['member_name'],
+            'content': row['content'],
+            'created_at': row['created_at'],
+            'sync_status': 'synced',
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
         await batch.commit(noResult: true);
       },
@@ -329,13 +344,16 @@ class ExpenseRepository with ApiFirstRepository {
         );
         return result;
       } catch (e) {
-        debugPrint('[API-FIRST] memberHasExpenses RPC error, falling back to SQLite: $e');
+        debugPrint(
+          '[API-FIRST] memberHasExpenses RPC error, falling back to SQLite: $e',
+        );
       }
     }
 
     // SQLite fallback — single query instead of 3 sequential ones
     final database = await db.database;
-    final result = await database.rawQuery('''
+    final result = await database.rawQuery(
+      '''
       SELECT EXISTS(
         SELECT 1 FROM expenses WHERE paid_by_id = ?
         UNION ALL
@@ -343,7 +361,9 @@ class ExpenseRepository with ApiFirstRepository {
         UNION ALL
         SELECT 1 FROM expense_splits WHERE member_id = ?
       ) as has_expenses
-    ''', [memberId, memberId, memberId]);
+    ''',
+      [memberId, memberId, memberId],
+    );
     return (result.first['has_expenses'] as int) > 0;
   }
 }

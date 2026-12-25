@@ -105,7 +105,9 @@ class CurrencyConverter {
           'EUR': 1.0,
           ...decoded.map((k, v) => MapEntry(k, (v as num).toDouble())),
         };
-        debugPrint('[Currency] Using cached rates (age: ${(now - cachedTs) ~/ 60000}min)');
+        debugPrint(
+          '[Currency] Using cached rates (age: ${(now - cachedTs) ~/ 60000}min)',
+        );
         return;
       }
 
@@ -145,11 +147,17 @@ class CurrencyConverter {
 
       await prefs.setString(_cacheKey, jsonEncode(rates));
       await prefs.setInt(
-          _cacheTimestampKey, DateTime.now().millisecondsSinceEpoch);
+        _cacheTimestampKey,
+        DateTime.now().millisecondsSinceEpoch,
+      );
 
-      debugPrint('[Currency] Live rates updated (${_liveRates!.length} currencies)');
+      debugPrint(
+        '[Currency] Live rates updated (${_liveRates!.length} currencies)',
+      );
     } else {
-      debugPrint('[Currency] API returned ${response.statusCode}, using fallback rates');
+      debugPrint(
+        '[Currency] API returned ${response.statusCode}, using fallback rates',
+      );
     }
   }
 
@@ -181,8 +189,7 @@ class CurrencyConverter {
   static bool isSupported(String currency) => _rates.containsKey(currency);
 
   /// Sorted list of supported currency codes.
-  static List<String> get supportedCurrencies =>
-      _rates.keys.toList()..sort();
+  static List<String> get supportedCurrencies => _rates.keys.toList()..sort();
 
   /// True when live rates have been loaded successfully.
   static bool get hasLiveRates => _liveRates != null;

@@ -75,7 +75,10 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         children: [
           // Zeit-Filter: CupertinoSlidingSegmentedControl
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppTheme.paddingM, vertical: 12),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.paddingM,
+              vertical: 12,
+            ),
             child: CupertinoSlidingSegmentedControl<int>(
               groupValue: _filterIndex,
               onValueChanged: (int? value) {
@@ -96,38 +99,61 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
           Expanded(
             child: expensesAsync.when(
               loading: () => const Center(child: CupertinoActivityIndicator()),
-              error: (err, _) => Center(
-                child: Text(
-                  l10n.statsErrorStatistics,
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withAlpha(150)),
-                ),
-              ),
+              error:
+                  (err, _) => Center(
+                    child: Text(
+                      l10n.statsErrorStatistics,
+                      style: TextStyle(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withAlpha(150),
+                      ),
+                    ),
+                  ),
               data: (allExpenses) {
                 // Apply time filter
                 final now = DateTime.now();
-                final expenses = _filterIndex == 0
-                    ? allExpenses.where((e) =>
-                        e.expenseDate.year == now.year &&
-                        e.expenseDate.month == now.month).toList()
-                    : allExpenses;
+                final expenses =
+                    _filterIndex == 0
+                        ? allExpenses
+                            .where(
+                              (e) =>
+                                  e.expenseDate.year == now.year &&
+                                  e.expenseDate.month == now.month,
+                            )
+                            .toList()
+                        : allExpenses;
 
                 return payersAsync.when(
-                  loading: () => const Center(child: CupertinoActivityIndicator()),
-                  error: (err, _) => Center(
-                    child: Text(
-                      l10n.statsErrorPayerData,
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withAlpha(150)),
-                    ),
-                  ),
-                  data: (payers) {
-                    return membersAsync.when(
-                      loading: () => const Center(child: CupertinoActivityIndicator()),
-                      error: (err, _) => Center(
+                  loading:
+                      () => const Center(child: CupertinoActivityIndicator()),
+                  error:
+                      (err, _) => Center(
                         child: Text(
-                          l10n.statsErrorMemberData,
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withAlpha(150)),
+                          l10n.statsErrorPayerData,
+                          style: TextStyle(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withAlpha(150),
+                          ),
                         ),
                       ),
+                  data: (payers) {
+                    return membersAsync.when(
+                      loading:
+                          () =>
+                              const Center(child: CupertinoActivityIndicator()),
+                      error:
+                          (err, _) => Center(
+                            child: Text(
+                              l10n.statsErrorMemberData,
+                              style: TextStyle(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface.withAlpha(150),
+                              ),
+                            ),
+                          ),
                       data: (members) {
                         // Empty state
                         if (expenses.isEmpty) {
@@ -138,19 +164,19 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                 Icon(
                                   CupertinoIcons.chart_bar,
                                   size: 80,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurface
-                                      .withAlpha(60),
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface.withAlpha(60),
                                 ),
                                 const SizedBox(height: 16),
                                 Text(
                                   l10n.statsEmptyTitle,
-                                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurface
-                                        .withAlpha(120),
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.titleLarge?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface.withAlpha(120),
                                   ),
                                 ),
                               ],
@@ -167,10 +193,12 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                         final Map<String, double> categoryTotals = {};
                         for (final expense in expenses) {
                           final key = expense.category;
-                          categoryTotals[key] = (categoryTotals[key] ?? 0.0) + expense.amount;
+                          categoryTotals[key] =
+                              (categoryTotals[key] ?? 0.0) + expense.amount;
                         }
-                        final sortedCategories = categoryTotals.entries.toList()
-                          ..sort((a, b) => b.value.compareTo(a.value));
+                        final sortedCategories =
+                            categoryTotals.entries.toList()
+                              ..sort((a, b) => b.value.compareTo(a.value));
 
                         // Monthly breakdown (last 6 months)
                         final Map<String, double> monthlyTotals = {};
@@ -183,28 +211,39 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                           final date = expense.expenseDate;
                           final key = DateFormat('MMM yyyy').format(date);
                           if (monthlyTotals.containsKey(key)) {
-                            monthlyTotals[key] = (monthlyTotals[key] ?? 0.0) + expense.amount;
+                            monthlyTotals[key] =
+                                (monthlyTotals[key] ?? 0.0) + expense.amount;
                           }
                         }
 
                         // Per-member breakdown using payers
                         final expenseIds = expenses.map((e) => e.id).toSet();
-                        final filteredPayers = _filterIndex == 0
-                            ? payers.where((p) => expenseIds.contains(p.expenseId)).toList()
-                            : payers;
+                        final filteredPayers =
+                            _filterIndex == 0
+                                ? payers
+                                    .where(
+                                      (p) => expenseIds.contains(p.expenseId),
+                                    )
+                                    .toList()
+                                : payers;
 
                         final Map<String, double> memberTotals = {};
                         for (final payer in filteredPayers) {
                           memberTotals[payer.memberId] =
-                              (memberTotals[payer.memberId] ?? 0.0) + payer.amount;
+                              (memberTotals[payer.memberId] ?? 0.0) +
+                              payer.amount;
                         }
 
-                        final currencySymbol = expenses.isNotEmpty
-                            ? _getCurrencySymbol(expenses.first.currency)
-                            : '\$';
+                        final currencySymbol =
+                            expenses.isNotEmpty
+                                ? _getCurrencySymbol(expenses.first.currency)
+                                : '\$';
 
                         return ListView(
-                          padding: const EdgeInsets.symmetric(horizontal: AppTheme.paddingM, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppTheme.paddingM,
+                            vertical: 12,
+                          ),
                           children: [
                             // Total Spend Card
                             _TotalSpendCard(
@@ -309,10 +348,7 @@ class _TotalSpendCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            AppTheme.primaryColor,
-            AppTheme.primaryColor.withAlpha(191),
-          ],
+          colors: [AppTheme.primaryColor, AppTheme.primaryColor.withAlpha(191)],
         ),
         borderRadius: BorderRadius.circular(AppTheme.radiusL),
         boxShadow: [
@@ -395,7 +431,8 @@ class _CategoryBreakdownCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final maxValue = categoryTotals.isNotEmpty ? categoryTotals.first.value : 1.0;
+    final maxValue =
+        categoryTotals.isNotEmpty ? categoryTotals.first.value : 1.0;
 
     return _StatCard(
       isDark: isDark,
@@ -410,7 +447,8 @@ class _CategoryBreakdownCard extends StatelessWidget {
           const SizedBox(height: 16),
           ...categoryTotals.take(8).map((entry) {
             final categoryData = getCategoryData(entry.key);
-            final percent = totalSpend > 0 ? (entry.value / totalSpend * 100) : 0.0;
+            final percent =
+                totalSpend > 0 ? (entry.value / totalSpend * 100) : 0.0;
             final barFraction = maxValue > 0 ? entry.value / maxValue : 0.0;
             final formatted = NumberFormat.currency(
               symbol: currencySymbol,
@@ -491,70 +529,93 @@ class _MonthlySpendingCardState extends State<_MonthlySpendingCard>
             height: 160,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
-              children: entries.map((entry) {
-                final fraction = maxValue > 0 ? entry.value / maxValue : 0.0;
-                final shortLabel = entry.key.split(' ').first;
-                final isCurrentMonth = entry.key ==
-                    DateFormat('MMM yyyy').format(DateTime.now());
+              children:
+                  entries.map((entry) {
+                    final fraction =
+                        maxValue > 0 ? entry.value / maxValue : 0.0;
+                    final shortLabel = entry.key.split(' ').first;
+                    final isCurrentMonth =
+                        entry.key ==
+                        DateFormat('MMM yyyy').format(DateTime.now());
 
-                return Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        if (entry.value > 0)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Text(
-                              _formatCompact(entry.value, widget.currencySymbol),
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w600,
-                                color: isCurrentMonth
-                                    ? AppTheme.primaryColor
-                                    : (widget.isDark
-                                        ? Colors.white54
-                                        : Theme.of(context).colorScheme.onSurface.withAlpha(150)),
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            if (entry.value > 0)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Text(
+                                  _formatCompact(
+                                    entry.value,
+                                    widget.currencySymbol,
+                                  ),
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w600,
+                                    color:
+                                        isCurrentMonth
+                                            ? AppTheme.primaryColor
+                                            : (widget.isDark
+                                                ? Colors.white54
+                                                : Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurface
+                                                    .withAlpha(150)),
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 600),
+                              curve: Curves.easeOutCubic,
+                              height:
+                                  _animated
+                                      ? (fraction * 110).clamp(2.0, 110.0)
+                                      : 2.0,
+                              decoration: BoxDecoration(
+                                color:
+                                    isCurrentMonth
+                                        ? AppTheme.primaryColor
+                                        : (widget.isDark
+                                            ? Colors.white24
+                                            : AppTheme.primaryColor.withAlpha(
+                                              64,
+                                            )),
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(6),
+                                ),
+                              ),
                             ),
-                          ),
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 600),
-                          curve: Curves.easeOutCubic,
-                          height: _animated ? (fraction * 110).clamp(2.0, 110.0) : 2.0,
-                          decoration: BoxDecoration(
-                            color: isCurrentMonth
-                                ? AppTheme.primaryColor
-                                : (widget.isDark
-                                    ? Colors.white24
-                                    : AppTheme.primaryColor.withAlpha(64)),
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(6),
+                            const SizedBox(height: 8),
+                            Text(
+                              shortLabel,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight:
+                                    isCurrentMonth
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
+                                color:
+                                    isCurrentMonth
+                                        ? AppTheme.primaryColor
+                                        : (widget.isDark
+                                            ? Colors.white54
+                                            : Theme.of(context)
+                                                .colorScheme
+                                                .onSurface
+                                                .withAlpha(150)),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          shortLabel,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: isCurrentMonth ? FontWeight.w600 : FontWeight.w400,
-                            color: isCurrentMonth
-                                ? AppTheme.primaryColor
-                                : (widget.isDark
-                                    ? Colors.white54
-                                    : Theme.of(context).colorScheme.onSurface.withAlpha(150)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
+                      ),
+                    );
+                  }).toList(),
             ),
           ),
         ],
@@ -590,16 +651,22 @@ class _MemberBreakdownCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final totalPaid = memberTotals.values.fold<double>(0.0, (sum, v) => sum + v);
+    final totalPaid = memberTotals.values.fold<double>(
+      0.0,
+      (sum, v) => sum + v,
+    );
     final maxValue = memberTotals.values.fold<double>(
       0.0,
       (max, v) => v > max ? v : max,
     );
 
-    final sortedMembers = memberTotals.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+    final sortedMembers =
+        memberTotals.entries.toList()
+          ..sort((a, b) => b.value.compareTo(a.value));
 
-    final memberMap = {for (final m in members) m.id as String: m.name as String};
+    final memberMap = {
+      for (final m in members) m.id as String: m.name as String,
+    };
 
     final avatarColors = [
       const Color(0xFF5E81F4),
@@ -625,7 +692,8 @@ class _MemberBreakdownCard extends StatelessWidget {
             final index = mapEntry.key;
             final entry = mapEntry.value;
             final name = memberMap[entry.key] ?? l10n.statsUnknownMember;
-            final percent = totalPaid > 0 ? (entry.value / totalPaid * 100) : 0.0;
+            final percent =
+                totalPaid > 0 ? (entry.value / totalPaid * 100) : 0.0;
             final barFraction = maxValue > 0 ? entry.value / maxValue : 0.0;
             final color = avatarColors[index % avatarColors.length];
             final formatted = NumberFormat.currency(
@@ -676,7 +744,9 @@ class _MemberBreakdownCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
-                                color: Theme.of(context).colorScheme.onSurface.withAlpha(150),
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface.withAlpha(150),
                               ),
                             ),
                           ],
@@ -758,11 +828,7 @@ class _SectionHeader extends StatelessWidget {
             color: AppTheme.primaryColor.withAlpha(31),
             borderRadius: BorderRadius.circular(AppTheme.radiusS),
           ),
-          child: Icon(
-            icon,
-            color: AppTheme.primaryColor,
-            size: 16,
-          ),
+          child: Icon(icon, color: AppTheme.primaryColor, size: 16),
         ),
         const SizedBox(width: 10),
         Text(
@@ -825,11 +891,7 @@ class _HorizontalBar extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 6),
-        _AnimatedBar(
-          fraction: barFraction,
-          color: color,
-          isDark: isDark,
-        ),
+        _AnimatedBar(fraction: barFraction, color: color, isDark: isDark),
       ],
     );
   }
@@ -867,7 +929,10 @@ class _AnimatedBarState extends State<_AnimatedBar>
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth;
-        final targetWidth = (_started ? widget.fraction * maxWidth : 0.0).clamp(0.0, maxWidth);
+        final targetWidth = (_started ? widget.fraction * maxWidth : 0.0).clamp(
+          0.0,
+          maxWidth,
+        );
 
         return Stack(
           children: [
@@ -875,7 +940,8 @@ class _AnimatedBarState extends State<_AnimatedBar>
               height: 7,
               width: maxWidth,
               decoration: BoxDecoration(
-                color: widget.isDark ? Colors.white12 : Colors.black.withAlpha(15),
+                color:
+                    widget.isDark ? Colors.white12 : Colors.black.withAlpha(15),
                 borderRadius: BorderRadius.circular(4),
               ),
             ),

@@ -147,12 +147,14 @@ void main() {
   group('writeThrough', () {
     test('online success: calls API, writes SQLite, marks synced', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
-      when(() => mockDatabase.update(
-            any(),
-            any(),
-            where: any(named: 'where'),
-            whereArgs: any(named: 'whereArgs'),
-          )).thenAnswer((_) async => 1);
+      when(
+        () => mockDatabase.update(
+          any(),
+          any(),
+          where: any(named: 'where'),
+          whereArgs: any(named: 'whereArgs'),
+        ),
+      ).thenAnswer((_) async => 1);
 
       var apiCalled = false;
       var sqliteCalled = false;
@@ -170,28 +172,29 @@ void main() {
 
       expect(apiCalled, isTrue);
       expect(sqliteCalled, isTrue);
-      verify(() => mockDatabase.update(
-            'groups',
-            {'sync_status': 'synced'},
-            where: 'id = ?',
-            whereArgs: ['g1'],
-          )).called(1);
+      verify(
+        () => mockDatabase.update(
+          'groups',
+          {'sync_status': 'synced'},
+          where: 'id = ?',
+          whereArgs: ['g1'],
+        ),
+      ).called(1);
     });
 
     test('online success without syncTable: no sync_status update', () async {
       when(() => mockConnectivity.isOnline).thenReturn(true);
 
-      await repo.writeThrough(
-        apiCall: () async {},
-        sqliteCall: (db) async {},
-      );
+      await repo.writeThrough(apiCall: () async {}, sqliteCall: (db) async {});
 
-      verifyNever(() => mockDatabase.update(
-            any(),
-            any(),
-            where: any(named: 'where'),
-            whereArgs: any(named: 'whereArgs'),
-          ));
+      verifyNever(
+        () => mockDatabase.update(
+          any(),
+          any(),
+          where: any(named: 'where'),
+          whereArgs: any(named: 'whereArgs'),
+        ),
+      );
     });
 
     test('online API error: writes SQLite only (pending)', () async {
@@ -209,12 +212,14 @@ void main() {
       );
 
       expect(sqliteCalled, isTrue);
-      verifyNever(() => mockDatabase.update(
-            any(),
-            any(),
-            where: any(named: 'where'),
-            whereArgs: any(named: 'whereArgs'),
-          ));
+      verifyNever(
+        () => mockDatabase.update(
+          any(),
+          any(),
+          where: any(named: 'where'),
+          whereArgs: any(named: 'whereArgs'),
+        ),
+      );
     });
 
     test('offline: writes SQLite only', () async {

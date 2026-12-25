@@ -11,9 +11,7 @@ abstract class AppSettingsKeys {
 /// All settings are persisted locally and survive app restarts.
 /// Default values match the product spec (simplify debts: ON).
 class AppSettings {
-  const AppSettings({
-    this.simplifyDebts = true,
-  });
+  const AppSettings({this.simplifyDebts = true});
 
   /// When `true` (default), the "Simplify Debts" algorithm minimises the
   /// number of transactions needed to settle all balances.
@@ -23,9 +21,7 @@ class AppSettings {
   final bool simplifyDebts;
 
   AppSettings copyWith({bool? simplifyDebts}) {
-    return AppSettings(
-      simplifyDebts: simplifyDebts ?? this.simplifyDebts,
-    );
+    return AppSettings(simplifyDebts: simplifyDebts ?? this.simplifyDebts);
   }
 }
 
@@ -59,5 +55,5 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
 /// ```
 final appSettingsProvider =
     StateNotifierProvider<AppSettingsNotifier, AppSettings>(
-  (_) => AppSettingsNotifier(),
-);
+      (_) => AppSettingsNotifier(),
+    );

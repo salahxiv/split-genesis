@@ -28,10 +28,7 @@ class SplitGenesisApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: const [
-        Locale('en'),
-        Locale('de'),
-      ],
+      supportedLocales: const [Locale('en'), Locale('de')],
       home: onboardingAsync.when(
         data: (completed) {
           // Skip onboarding if deep link is present or already completed
@@ -40,9 +37,10 @@ class SplitGenesisApp extends ConsumerWidget {
           }
           return const OnboardingScreen();
         },
-        loading: () => const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
+        loading:
+            () => const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            ),
         error: (_, __) => const MainShell(),
       ),
       debugShowCheckedModeBanner: false,

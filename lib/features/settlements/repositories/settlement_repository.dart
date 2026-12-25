@@ -6,35 +6,36 @@ import '../../../core/services/connectivity_service.dart';
 import '../models/settlement_record.dart';
 
 class SettlementRepository with ApiFirstRepository {
-  SettlementRepository({DatabaseHelper? db, SupabaseDataSource? api, ConnectivityService? connectivity}) {
+  SettlementRepository({
+    DatabaseHelper? db,
+    SupabaseDataSource? api,
+    ConnectivityService? connectivity,
+  }) {
     initDeps(db: db, api: api, connectivity: connectivity);
   }
   Future<List<SettlementRecord>> getSettlementsByGroup(String groupId) async {
     return fetchAndCache(
-      apiCall: () => api.select(
-        'settlements',
-        filters: {'group_id': groupId},
-        orderBy: 'created_at',
-      ),
+      apiCall:
+          () => api.select(
+            'settlements',
+            filters: {'group_id': groupId},
+            orderBy: 'created_at',
+          ),
       cacheWriter: (database, rows) async {
         final batch = database.batch();
         for (final row in rows) {
-          batch.insert(
-            'settlements',
-            {
-              'id': row['id'],
-              'group_id': row['group_id'],
-              'from_member_id': row['from_member_id'],
-              'to_member_id': row['to_member_id'],
-              'amount': row['amount'],
-              'created_at': row['created_at'],
-              'updated_at': row['updated_at'],
-              'from_member_name': row['from_member_name'],
-              'to_member_name': row['to_member_name'],
-              'sync_status': 'synced',
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          batch.insert('settlements', {
+            'id': row['id'],
+            'group_id': row['group_id'],
+            'from_member_id': row['from_member_id'],
+            'to_member_id': row['to_member_id'],
+            'amount': row['amount'],
+            'created_at': row['created_at'],
+            'updated_at': row['updated_at'],
+            'from_member_name': row['from_member_name'],
+            'to_member_name': row['to_member_name'],
+            'sync_status': 'synced',
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
         await batch.commit(noResult: true);
       },

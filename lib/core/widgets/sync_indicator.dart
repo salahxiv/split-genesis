@@ -31,18 +31,17 @@ class SyncIndicator extends ConsumerWidget {
         return _StatusBadge(
           icon: CupertinoIcons.wifi_slash,
           label: 'Offline',
-          color: isDark
-              ? AppTheme.iosSecondaryLabel
-              : colorScheme.onSurface.withAlpha(160),
-          backgroundColor: isDark
-              ? AppTheme.darkCard
-              : colorScheme.surfaceContainerHighest.withAlpha(180),
+          color:
+              isDark
+                  ? AppTheme.iosSecondaryLabel
+                  : colorScheme.onSurface.withAlpha(160),
+          backgroundColor:
+              isDark
+                  ? AppTheme.darkCard
+                  : colorScheme.surfaceContainerHighest.withAlpha(180),
         );
       case SyncState.syncing:
-        return _SyncingBadge(
-          label: 'Syncing',
-          color: colorScheme.primary,
-        );
+        return _SyncingBadge(label: 'Syncing', color: colorScheme.primary);
       case SyncState.error:
         return _StatusBadge(
           icon: CupertinoIcons.exclamationmark_triangle,
@@ -54,9 +53,10 @@ class SyncIndicator extends ConsumerWidget {
         return _StatusBadge(
           icon: CupertinoIcons.cloud_upload,
           label: 'Synced',
-          color: isDark
-              ? const Color(0xFF8E8E93) // iOS tertiaryLabel dark
-              : colorScheme.onSurface.withAlpha(100),
+          color:
+              isDark
+                  ? const Color(0xFF8E8E93) // iOS tertiaryLabel dark
+                  : colorScheme.onSurface.withAlpha(100),
           backgroundColor: Colors.transparent,
         );
     }
@@ -145,7 +145,11 @@ class _SyncingBadgeState extends State<_SyncingBadge>
         children: [
           RotationTransition(
             turns: _controller,
-            child: Icon(CupertinoIcons.arrow_2_circlepath, size: 13, color: widget.color),
+            child: Icon(
+              CupertinoIcons.arrow_2_circlepath,
+              size: 13,
+              color: widget.color,
+            ),
           ),
           const SizedBox(width: 4),
           Text(

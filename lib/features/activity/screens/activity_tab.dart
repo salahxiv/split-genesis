@@ -56,7 +56,8 @@ class ActivityTab extends ConsumerWidget {
     final today = DateTime(now.year, now.month, now.day);
     final d = DateTime(date.year, date.month, date.day);
     if (d == today) return l10n.activityToday;
-    if (d == today.subtract(const Duration(days: 1))) return l10n.activityYesterday;
+    if (d == today.subtract(const Duration(days: 1)))
+      return l10n.activityYesterday;
     return DateFormat.MMMd().format(date);
   }
 
@@ -84,21 +85,19 @@ class ActivityTab extends ConsumerWidget {
                 Text(
                   l10n.activityEmpty,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withAlpha(120),
-                      ),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withAlpha(120),
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   l10n.activityEmptyHint,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withAlpha(100),
-                      ),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withAlpha(100),
+                  ),
                 ),
               ],
             ),
@@ -130,20 +129,19 @@ class ActivityTab extends ConsumerWidget {
                 child: Text(
                   item.toUpperCase(),
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withAlpha(150),
-                        letterSpacing: 0.5,
-                      ),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withAlpha(150),
+                    letterSpacing: 0.5,
+                  ),
                 ),
               );
             }
 
             final activityEntry = item as ActivityEntry;
             final nextIndex = index + 1;
-            final isLast = nextIndex >= flatItems.length ||
-                flatItems[nextIndex] is String;
+            final isLast =
+                nextIndex >= flatItems.length || flatItems[nextIndex] is String;
 
             return _buildActivityItem(
               context,
@@ -174,7 +172,8 @@ class ActivityTab extends ConsumerWidget {
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.vertical(
           top: isFirst ? const Radius.circular(AppTheme.radiusM) : Radius.zero,
-          bottom: isLast ? const Radius.circular(AppTheme.radiusM) : Radius.zero,
+          bottom:
+              isLast ? const Radius.circular(AppTheme.radiusM) : Radius.zero,
         ),
       ),
       child: Column(
@@ -198,17 +197,15 @@ class ActivityTab extends ConsumerWidget {
                 Text(
                   _relativeTime(l10n, activity.timestamp),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withAlpha(120),
-                      ),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withAlpha(120),
+                  ),
                 ),
               ],
             ),
           ),
-          if (!isLast)
-            const Divider(height: 1, indent: 58),
+          if (!isLast) const Divider(height: 1, indent: 58),
         ],
       ),
     );

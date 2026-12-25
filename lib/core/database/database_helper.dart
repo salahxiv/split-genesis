@@ -175,23 +175,57 @@ class DatabaseHelper {
   }
 
   Future<void> _createIndexes(Database db) async {
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_members_group_id ON members(group_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_expenses_group_id ON expenses(group_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_expenses_created_at ON expenses(created_at)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_expense_splits_expense_id ON expense_splits(expense_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_expense_splits_member_id ON expense_splits(member_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_expense_payers_expense_id ON expense_payers(expense_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_expense_payers_member_id ON expense_payers(member_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_settlements_group_id ON settlements(group_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_activity_log_group_id ON activity_log(group_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_groups_share_code ON groups(share_code)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_groups_sync_status ON groups(sync_status)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_members_sync_status ON members(sync_status)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_expenses_sync_status ON expenses(sync_status)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_settlements_sync_status ON settlements(sync_status)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_activity_log_sync_status ON activity_log(sync_status)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_expense_comments_expense_id ON expense_comments(expense_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_members_user_id ON members(user_id)');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_members_group_id ON members(group_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_expenses_group_id ON expenses(group_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_expenses_created_at ON expenses(created_at)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_expense_splits_expense_id ON expense_splits(expense_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_expense_splits_member_id ON expense_splits(member_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_expense_payers_expense_id ON expense_payers(expense_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_expense_payers_member_id ON expense_payers(member_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_settlements_group_id ON settlements(group_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_activity_log_group_id ON activity_log(group_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_groups_share_code ON groups(share_code)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_groups_sync_status ON groups(sync_status)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_members_sync_status ON members(sync_status)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_expenses_sync_status ON expenses(sync_status)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_settlements_sync_status ON settlements(sync_status)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_activity_log_sync_status ON activity_log(sync_status)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_expense_comments_expense_id ON expense_comments(expense_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_members_user_id ON members(user_id)',
+    );
   }
 
   /// Idempotent ALTER TABLE ADD COLUMN — silently swallows "duplicate column"
@@ -208,9 +242,11 @@ class DatabaseHelper {
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       await db.execute(
-          "ALTER TABLE expenses ADD COLUMN category TEXT NOT NULL DEFAULT 'general'");
+        "ALTER TABLE expenses ADD COLUMN category TEXT NOT NULL DEFAULT 'general'",
+      );
       await db.execute(
-          "ALTER TABLE expenses ADD COLUMN split_type TEXT NOT NULL DEFAULT 'equal'");
+        "ALTER TABLE expenses ADD COLUMN split_type TEXT NOT NULL DEFAULT 'equal'",
+      );
       await db.execute('''
         CREATE TABLE settlements (
           id TEXT PRIMARY KEY,
@@ -230,28 +266,34 @@ class DatabaseHelper {
     }
     if (oldVersion < 4) {
       await db.execute(
-          'ALTER TABLE settlements ADD COLUMN from_member_name TEXT');
+        'ALTER TABLE settlements ADD COLUMN from_member_name TEXT',
+      );
       await db.execute(
-          'ALTER TABLE settlements ADD COLUMN to_member_name TEXT');
+        'ALTER TABLE settlements ADD COLUMN to_member_name TEXT',
+      );
     }
     if (oldVersion < 5) {
       // Add sync columns to all tables
       await db.execute('ALTER TABLE groups ADD COLUMN created_by_user_id TEXT');
       await db.execute('ALTER TABLE groups ADD COLUMN updated_at TEXT');
       await db.execute(
-          "ALTER TABLE groups ADD COLUMN sync_status TEXT DEFAULT 'pending'");
+        "ALTER TABLE groups ADD COLUMN sync_status TEXT DEFAULT 'pending'",
+      );
 
       await db.execute('ALTER TABLE members ADD COLUMN updated_at TEXT');
       await db.execute(
-          "ALTER TABLE members ADD COLUMN sync_status TEXT DEFAULT 'pending'");
+        "ALTER TABLE members ADD COLUMN sync_status TEXT DEFAULT 'pending'",
+      );
 
       await db.execute('ALTER TABLE expenses ADD COLUMN updated_at TEXT');
       await db.execute(
-          "ALTER TABLE expenses ADD COLUMN sync_status TEXT DEFAULT 'pending'");
+        "ALTER TABLE expenses ADD COLUMN sync_status TEXT DEFAULT 'pending'",
+      );
 
       await db.execute('ALTER TABLE settlements ADD COLUMN updated_at TEXT');
       await db.execute(
-          "ALTER TABLE settlements ADD COLUMN sync_status TEXT DEFAULT 'pending'");
+        "ALTER TABLE settlements ADD COLUMN sync_status TEXT DEFAULT 'pending'",
+      );
 
       // Create activity_log table
       await db.execute('''
@@ -282,13 +324,27 @@ class DatabaseHelper {
           FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE CASCADE
         )
       ''');
-      await db.execute('CREATE INDEX IF NOT EXISTS idx_expense_payers_expense_id ON expense_payers(expense_id)');
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_expense_payers_expense_id ON expense_payers(expense_id)',
+      );
     }
     if (oldVersion < 8) {
-      await _safeAddColumn(db, 'ALTER TABLE expenses ADD COLUMN expense_date TEXT');
-      await _safeAddColumn(db, "ALTER TABLE expenses ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'");
-      await _safeAddColumn(db, "ALTER TABLE groups ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'");
-      await _safeAddColumn(db, "ALTER TABLE groups ADD COLUMN type TEXT NOT NULL DEFAULT 'other'");
+      await _safeAddColumn(
+        db,
+        'ALTER TABLE expenses ADD COLUMN expense_date TEXT',
+      );
+      await _safeAddColumn(
+        db,
+        "ALTER TABLE expenses ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'",
+      );
+      await _safeAddColumn(
+        db,
+        "ALTER TABLE groups ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'",
+      );
+      await _safeAddColumn(
+        db,
+        "ALTER TABLE groups ADD COLUMN type TEXT NOT NULL DEFAULT 'other'",
+      );
       await db.execute('''
         CREATE TABLE IF NOT EXISTS expense_comments (
           id TEXT PRIMARY KEY,
@@ -300,20 +356,39 @@ class DatabaseHelper {
           FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE CASCADE
         )
       ''');
-      await db.execute('CREATE INDEX IF NOT EXISTS idx_expense_comments_expense_id ON expense_comments(expense_id)');
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_expense_comments_expense_id ON expense_comments(expense_id)',
+      );
       // Backfill expense_date from created_at for existing rows
-      await db.execute('UPDATE expenses SET expense_date = created_at WHERE expense_date IS NULL');
+      await db.execute(
+        'UPDATE expenses SET expense_date = created_at WHERE expense_date IS NULL',
+      );
     }
     if (oldVersion < 9) {
       // Add integer cent columns; backfill from existing float columns.
-      await _safeAddColumn(db, 'ALTER TABLE expenses ADD COLUMN amount_cents INTEGER NOT NULL DEFAULT 0');
-      await db.execute('UPDATE expenses SET amount_cents = CAST(ROUND(amount * 100) AS INTEGER)');
+      await _safeAddColumn(
+        db,
+        'ALTER TABLE expenses ADD COLUMN amount_cents INTEGER NOT NULL DEFAULT 0',
+      );
+      await db.execute(
+        'UPDATE expenses SET amount_cents = CAST(ROUND(amount * 100) AS INTEGER)',
+      );
 
-      await _safeAddColumn(db, 'ALTER TABLE expense_splits ADD COLUMN amount_cents INTEGER NOT NULL DEFAULT 0');
-      await db.execute('UPDATE expense_splits SET amount_cents = CAST(ROUND(amount * 100) AS INTEGER)');
+      await _safeAddColumn(
+        db,
+        'ALTER TABLE expense_splits ADD COLUMN amount_cents INTEGER NOT NULL DEFAULT 0',
+      );
+      await db.execute(
+        'UPDATE expense_splits SET amount_cents = CAST(ROUND(amount * 100) AS INTEGER)',
+      );
 
-      await _safeAddColumn(db, 'ALTER TABLE expense_payers ADD COLUMN amount_cents INTEGER NOT NULL DEFAULT 0');
-      await db.execute('UPDATE expense_payers SET amount_cents = CAST(ROUND(amount * 100) AS INTEGER)');
+      await _safeAddColumn(
+        db,
+        'ALTER TABLE expense_payers ADD COLUMN amount_cents INTEGER NOT NULL DEFAULT 0',
+      );
+      await db.execute(
+        'UPDATE expense_payers SET amount_cents = CAST(ROUND(amount * 100) AS INTEGER)',
+      );
     }
     if (oldVersion < 10) {
       // v10: Offline queue for LWW conflict resolution
@@ -340,19 +415,36 @@ class DatabaseHelper {
     }
     if (oldVersion < 12) {
       // v12: Receipt photo URL for expenses (Issue #47).
-      await _safeAddColumn(db, 'ALTER TABLE expenses ADD COLUMN receipt_url TEXT');
+      await _safeAddColumn(
+        db,
+        'ALTER TABLE expenses ADD COLUMN receipt_url TEXT',
+      );
     }
     if (oldVersion < 13) {
       // v13: Recurring expenses (Issue #48).
-      await _safeAddColumn(db, 'ALTER TABLE expenses ADD COLUMN is_recurring INTEGER NOT NULL DEFAULT 0');
-      await _safeAddColumn(db, 'ALTER TABLE expenses ADD COLUMN recurrence_interval TEXT');
-      await _safeAddColumn(db, 'ALTER TABLE expenses ADD COLUMN next_due_date TEXT');
-      await _safeAddColumn(db, 'ALTER TABLE expenses ADD COLUMN recurring_parent_id TEXT');
+      await _safeAddColumn(
+        db,
+        'ALTER TABLE expenses ADD COLUMN is_recurring INTEGER NOT NULL DEFAULT 0',
+      );
+      await _safeAddColumn(
+        db,
+        'ALTER TABLE expenses ADD COLUMN recurrence_interval TEXT',
+      );
+      await _safeAddColumn(
+        db,
+        'ALTER TABLE expenses ADD COLUMN next_due_date TEXT',
+      );
+      await _safeAddColumn(
+        db,
+        'ALTER TABLE expenses ADD COLUMN recurring_parent_id TEXT',
+      );
     }
     if (oldVersion < 14) {
       // v14: Link members to Supabase user IDs for robust identity matching
       await _safeAddColumn(db, 'ALTER TABLE members ADD COLUMN user_id TEXT');
-      await db.execute('CREATE INDEX IF NOT EXISTS idx_members_user_id ON members(user_id)');
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_members_user_id ON members(user_id)',
+      );
     }
     if (oldVersion < 15) {
       // v15: Indexes on member_id for split/payer aggregation in DebtCalculator.
