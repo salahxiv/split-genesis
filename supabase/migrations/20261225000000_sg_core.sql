@@ -543,12 +543,20 @@ language plpgsql security definer set search_path = ''
 as $$
 declare
   v_me public.sg_memberships := sg_private.enter(p_group_id);
+  v_member_id text;
 begin
   if v_me.role <> 'owner' or v_me.id = p_access_id then
     raise exception 'sg_denied' using errcode = '42501';
   end if;
-  delete from public.sg_memberships
+  select member_id into v_member_id from public.sg_memberships
     where group_id = p_group_id and id = p_access_id;
+  -- A person can have several devices, and all of them have to go. For
+  -- themselves the owner picks single devices, such as a lost phone.
+  delete from public.sg_memberships
+    where group_id = p_group_id and id <> v_me.id and (
+      id = p_access_id
+      or (member_id = v_member_id and member_id is distinct from v_me.member_id)
+    );
   update public.sg_invites set revoked_at = now()
     where group_id = p_group_id and revoked_at is null;
 end

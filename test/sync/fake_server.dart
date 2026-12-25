@@ -2,21 +2,34 @@ import 'package:split_genesis/domain/models.dart';
 import 'package:split_genesis/sync/merge.dart';
 import 'package:split_genesis/sync/sync_server.dart';
 
+/// What the sync scenarios need from a server, real or not.
+abstract interface class TestServer {
+  Future<SyncServer> connect(String memberId);
+  Future<void> addAccess(String groupId, String memberId);
+  Future<void> removeAccess(String groupId, String memberId);
+
+  /// Everything the server stored for the group. Fails for unknown groups.
+  Future<List<RemoteChange>> log(String groupId);
+}
+
 /// In-memory server with the same rules as the SQL functions `sg_push` and
-/// `sg_pull`. The SQL side is tested separately against a real database.
-class FakeServer {
+/// `sg_pull`. The scenarios also run against the real ones, see test/server.
+class FakeServer implements TestServer {
   final _groups = <String, _Group>{};
-  int accepted = 0;
 
-  SyncServer connect(String memberId) => _Client(this, memberId);
+  @override
+  Future<SyncServer> connect(String memberId) async => _Client(this, memberId);
 
-  void removeAccess(String groupId, String memberId) =>
+  @override
+  Future<void> removeAccess(String groupId, String memberId) async =>
       _groups[groupId]!.members.remove(memberId);
 
-  void addAccess(String groupId, String memberId) =>
+  @override
+  Future<void> addAccess(String groupId, String memberId) async =>
       _groups[groupId]!.members.add(memberId);
 
-  List<RemoteChange> log(String groupId) => _groups[groupId]!.log;
+  @override
+  Future<List<RemoteChange>> log(String groupId) async => _groups[groupId]!.log;
 }
 
 class _Group {
@@ -88,7 +101,6 @@ class _Client implements SyncServer {
     assert(current == null || !jsonEquals(change.opId, current.opId));
     g.log.add(change);
     g.current[key] = change;
-    server.accepted++;
     return PushAccepted(op.opId, change.version);
   }
 

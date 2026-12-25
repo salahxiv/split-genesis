@@ -47,3 +47,35 @@ jobs:
         with:
           files: coverage/lcov.info
         continue-on-error: true
+
+  server:
+    name: Server rules & sync
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.7'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Start a local Supabase
+        run: npx --yes supabase@3.8.0 start
+
+      - name: Access rules (SQL)
+        run: >
+          psql "$(npx supabase@3.8.0 status -o env | sed -n 's/^DB_URL="\(.*\)"$/\1/p')"
+          -qAtX -f supabase/tests/access_test.sql
+
+      - name: Two devices against the real server
+        run: |
+          eval "$(npx supabase@3.8.0 status -o env | grep -E '^(API_URL|ANON_KEY)=')"
+          SG_TEST_URL="$API_URL" SG_TEST_KEY="$ANON_KEY" SG_TEST_REALTIME=1 \
+            flutter test --no-pub test/server

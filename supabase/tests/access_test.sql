@@ -225,6 +225,19 @@ select t.ok(t.run('b', 'select string_agg(member_id || role, '','') from public.
 insert into t.vars values ('rec2', t.run('a', 'select public.sg_create_recovery_code()'));
 select t.ok(t.run('c', format('select public.sg_redeem_recovery_code(%L)', value))::jsonb ->> 'status' = 'invalid', 'a new code replaces the old one') from t.vars where name = 'rec';
 
+-- C joins as Ben and adds a second device. Removing Ben has to end both.
+insert into auth.users (id) values ('00000000-0000-0000-0000-00000000000d');
+insert into t.vars select 'inv3', t.run('a', format('select public.sg_create_invite(%L)', :g1));
+select t.run('c', format('select public.sg_redeem_invite(%L)', value::jsonb ->> 'code')) from t.vars where name = 'inv3';
+select t.run('c', format('select public.sg_set_my_member(%L, %L)', :g1, 'mb'));
+insert into t.vars values ('rec3', t.run('c', 'select public.sg_create_recovery_code()'));
+select t.run('d', format('select public.sg_redeem_recovery_code(%L)', value)) from t.vars where name = 'rec3';
+select t.ok((t.run('d', format('select public.sg_pull(%L, 0)', :g1))::jsonb ->> 'cursor')::int > 0, 'the second device has access');
+select t.run('a', format('select public.sg_remove_access(%L, (select id from public.sg_list_access(%L) where member_id = ''mb'' limit 1))', :g1, :g1));
+select t.denied(u, format('select public.sg_pull(%L, 0)', :g1), 'removing a person ends every device: ' || u) from unnest(array['c', 'd']) u;
+select t.ok(t.run('a', format('select count(*) from public.sg_list_access(%L)', :g1)) = '2', 'both devices of the owner are still there');
+delete from sg_attempts;
+
 -- ------------------------------------------------------------- guessing
 do $$
 begin
