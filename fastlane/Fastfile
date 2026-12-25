@@ -40,8 +40,12 @@ platform :ios do
       UI.user_error!("#{name} is missing") if value.empty?
       "--dart-define=#{name}=#{value}"
     end
+    # Outside of Bundler, because Flutter calls CocoaPods and the Gemfile has none.
     Dir.chdir("..") do
-      sh("flutter", "build", "ios", "--config-only", "--release", "--no-codesign", *server, log: false)
+      Bundler.with_unbundled_env do
+        system("flutter", "build", "ios", "--config-only", "--release", "--no-codesign", *server) ||
+          UI.user_error!("flutter could not prepare the build")
+      end
     end
 
     build_app(
